@@ -492,6 +492,17 @@ b,strong,.lv-t b{font-weight:400!important;font-family:"Jua","Gowun Dodum",sans-
 .mode small{font-size:15px;color:#5a6b85}
 @media (min-width:700px){.hero.hm .ht{font-size:32px!important}}
 
+.bt{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0}
+.say{font-size:18px;color:#4a5b78;margin:4px 0}
+@keyframes vshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-3deg)}75%{transform:translateX(5px) rotate(3deg)}}
+.vil{animation:vshake .5s infinite}.vfall{opacity:.7}
+.emap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ecell{border-radius:14px;padding:6px 2px;text-align:center;border:2px solid #e3eaf2;background:#f4f7fb}
+.ecell .ei{display:block;font-size:24px}.ecell small{display:block;font-size:12px;line-height:1.2;color:#4a5b78}
+.ecell.on{background:#e3f8e9;border-color:#9fe0b5}.ecell.cur{background:#fff3c0;border-color:#ffd35e}.ecell.off{filter:grayscale(1);opacity:.55}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}.gi{text-align:center}.gi small{display:block;font-size:12px;color:#4a5b78}
+.vg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.vc{margin:0!important;padding:6px 2px!important;background:#f4f7fb!important;color:#2b3a55!important;box-shadow:0 3px 0 #dbe5f0!important;border-radius:14px!important}.vc small{display:block;font-size:11px;line-height:1.15;font-family:inherit}
+
 </style>
 </head>
 <body>
@@ -686,12 +697,19 @@ function mcolor(k){const v=mval(k);return v==null?"#eef2f6":v>=0.8?"#bfe8d1":v>=
 function dueIn(k,days){const d=new Date();d.setDate(d.getDate()+days);S.due[k]=isoDay(d)}
 
 /* ---------- 레벨·XP·로봇 ---------- */
-const XPL=100, LMAX=80, DAY_CAP=100;
-const lvOf=xp=>Math.min(LMAX,1+Math.floor(xp/XPL));
+const XPL=100, LMAX=100, DAY_CAP=100;
+const xpCost=L=>L<=80?100:L<=90?150:200;
+const lvStart=L=>{let x=0;for(let i=1;i<L;i++)x+=xpCost(i);return x};
+const lvOf=xp=>{let L=1;while(L<LMAX&&xp>=lvStart(L+1))L++;return L};
+function lvProg(xp){const L=lvOf(xp),need=xpCost(L);return {L,need,cur:L>=LMAX?need:xp-lvStart(L)}}
+const UPR=[1,2,3,4,5,6,7,8,1,2,3,4,5,6,7,8,1,2,3,4];
+const UPN=["빛나는 검","에너지 방패","금빛 오라"];
+function robotUp(r,L){const n=Math.max(0,Math.min(20,L-80));let c=0;for(let i=0;i<n;i++)if(UPR[i]===r)c++;return c}
 const RC=[["파랑","#2f80ed"],["초록","#2e9e6a"],["검정","#3d4452"],["빨강","#e04b4b"],["보라","#8a5be0"],["금색","#e8b42a"],["은색","#aab4c2"],["분홍","#f06fa8"]];
 const PARTS=["다리","몸통","왼팔","오른팔","왼쪽 날개","오른쪽 날개","왼쪽 어깨","오른쪽 어깨","가슴 장식","투구"];
 function shade(h,p){const n=parseInt(h.slice(1),16);let r=(n>>16)+p,g=(n>>8&255)+p,b=(n&255)+p;const c=v=>Math.max(0,Math.min(255,v));return "#"+((1<<24)+(c(r)<<16)+(c(g)<<8)+c(b)).toString(16).slice(1)}
-function robotSVG(r,parts,w,ghost){
+function robotSVG(r,parts,w,ghost,up){
+  if(up===undefined)up=parts>=10?robotUp(r,lvOf(S.xp)):0;
   const c=RC[r-1][1], d=shade(c,-45), l=shade(c,40), g="#ffd34e";
   const P={
    5:`<path d="M30 56 L10 20 L18 44 L2 34 L14 58 L0 56 L16 74 L4 80 L22 88 L30 86Z" fill="${l}" fill-opacity=".75" stroke="${d}" stroke-width="1.5" stroke-linejoin="round"/>`,
@@ -706,15 +724,19 @@ function robotSVG(r,parts,w,ghost){
    10:`<path d="M33 16 L36 3 L43 13 L50 0 L57 13 L64 3 L67 16Z" fill="${g}" stroke="${d}" stroke-width="1.5" stroke-linejoin="round"/><rect x="31" y="14" width="38" height="38" rx="9" fill="${c}" stroke="${d}" stroke-width="2"/><rect x="36" y="27" width="28" height="11" rx="3" fill="#fff"/><circle cx="44" cy="32.5" r="2.6" fill="${d}"/><circle cx="56" cy="32.5" r="2.6" fill="${d}"/><path d="M42 44 q8 5 16 0" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round"/>`
   };
   let out="";
+  if(up>=3)out+=`<ellipse cx="50" cy="66" rx="54" ry="66" fill="#ffe27a" opacity=".3"/><ellipse cx="50" cy="66" rx="44" ry="56" fill="#fff6c8" opacity=".35"/>`;
   [5,6,3,4,1,2,7,8,9,10].forEach(i=>{
     if(i<=parts) out+=P[i];
     else if(ghost) out+=`<g opacity=".28" style="filter:grayscale(1)">${P[i]}</g>`;
   });
+  if(up>=1)out+=`<rect x="75" y="6" width="11" height="66" rx="5" fill="#8fe6ff" opacity=".55"/><rect x="77.5" y="8" width="6" height="62" rx="3" fill="#fff" stroke="#35c8ff" stroke-width="2"/><rect x="72" y="68" width="17" height="6" rx="2" fill="${g}" stroke="${d}" stroke-width="1.5"/>`;
+  if(up>=2)out+=`<path d="M-2 50 h26 v28 q0 15 -13 22 q-13 -7 -13 -22Z" fill="${l}" stroke="${d}" stroke-width="2.5"/><path d="M11 58 l5 10 h-10z" fill="${g}" stroke="${d}" stroke-width="1"/>`;
+  if(up>=3)out+=`<circle cx="44" cy="32.5" r="3.4" fill="#ffe27a" stroke="#ff9d00" stroke-width="1"/><circle cx="56" cy="32.5" r="3.4" fill="#ffe27a" stroke="#ff9d00" stroke-width="1"/>`;
   return `<svg viewBox="0 0 100 130" width="${w||80}" height="${Math.round((w||80)*1.3)}" xmlns="http://www.w3.org/2000/svg" role="img">${out}</svg>`;
 }
-function robotInfo(L){return {r:Math.min(8,Math.ceil(L/10)),part:((L-1)%10)+1}}
+function robotInfo(L){return L>80?{r:8,part:10}:{r:Math.min(8,Math.ceil(L/10)),part:((L-1)%10)+1}}
 function robotName(r){return S.names[r]||`${r}호 ${RC[r-1][0]}`}
-function doneRobots(L){return Math.floor(L/10)}
+function doneRobots(L){return Math.min(8,Math.floor(L/10))}
 function addXP(n){
   const d=today(), cur=S.dayxp[d]||0, g=Math.max(0,Math.min(n,DAY_CAP-cur));
   const oldL=lvOf(S.xp); S.xp+=g; S.dayxp[d]=cur+g; save();
@@ -726,6 +748,7 @@ function modal(html,cls){
   document.body.appendChild(m); return m;
 }
 function levelUpModal(newL,then){
+  if(newL>80)return battleScene(newL,then);
   const {r,part}=robotInfo(newL);
   if(part===10||newL%10===0){
     const m=modal(`<div style="font-size:46px">🎉</div>${robotSVG(r,10,120,false)}<b>${r}호 로봇 완성!</b><div class="muted">레벨 ${newL} · 투구까지 씌웠어요</div><input id="nm" maxlength="8" placeholder="이름을 지어 줘 (8글자)" value="${esc(S.names[r]||"")}" style="width:100%;font-size:22px;padding:10px;border-radius:12px;border:2px solid var(--line);margin-top:10px;font-family:inherit;text-align:center"><button id="ok">이름 정하기</button><button class="soft" id="later">나중에 지을래요</button>`,"up");
@@ -737,8 +760,8 @@ function levelUpModal(newL,then){
   }
 }
 function lvBar(){
-  const L=lvOf(S.xp), cur=L>=LMAX?XPL:S.xp%XPL, {r,part}=robotInfo(L), td=S.dayxp[today()]||0;
-  return `<div class="lv"><div style="flex:none">${robotSVG(r,part,46,true)}</div><div class="lv-b"><div class="lv-t">레벨 <b>${L}</b> · ${r}호 ${RC[r-1][0]} ${part}/10</div><div class="xpbar"><i style="width:${cur/XPL*100}%"></i></div><div class="lv-x">다음 부품까지 ${XPL-cur} XP · 오늘 ${td}/${DAY_CAP}</div></div></div>`;
+  const {L,cur,need}=lvProg(S.xp), {r,part}=robotInfo(L), td=S.dayxp[today()]||0;
+  return `<div class="lv"><div style="flex:none">${robotSVG(r,part,46,true)}</div><div class="lv-b"><div class="lv-t">레벨 <b>${L}</b> · ${L>80?"🌍 지구 되찾기 "+(L-80)+"/20":r+"호 "+RC[r-1][0]+" "+part+"/10"}</div><div class="xpbar"><i style="width:${cur/need*100}%"></i></div><div class="lv-x">${L>=LMAX?"모든 지구를 되찾았어요!":(L>=80?"다음 악당까지 ":"다음 부품까지 ")+(need-cur)+" XP"} · 오늘 ${td}/${DAY_CAP}</div></div></div>`;
 }
 /* ---------- 문제 만들기 (그림 없이) ---------- */
 function hlWord(x){
@@ -1121,7 +1144,7 @@ function renderRobots(){
   const inv=RC.map((c,i)=>{const r=i+1,comp=r<=dn,isCur=!comp&&r===cur;
     return `<button class="inv ${robSel===r?"sel":""} ${comp?"":"dim"}" data-r="${r}">${robotSVG(r,comp?10:isCur?part:0,54,true)}<small>${comp?esc(robotName(r)):isCur?`조립 중 ${part}/10`:"🔒"}</small></button>`}).join("");
   const selInfo=robSel&&robSel<=dn?`<div class="card" style="margin-top:8px"><b>${esc(robotName(robSel))}</b> 선택됨 — 위 진열칸을 누르면 놓아요.<div class="row"><button class="soft" id="rn">이름 바꾸기</button>${S.shelf.includes(robSel)?`<button class="soft" id="rm">진열장에서 빼기</button>`:""}</div></div>`:"";
-  $app.innerHTML=`<button class="back" id="bk">← 홈</button><div class="card"><h2>🤖 내 로봇 진열장</h2><div class="shelf">${shelf}</div></div>${selInfo}<div class="card"><h2>🎒 내 인벤토리</h2><div class="muted">레벨 ${L} · 완성 ${dn}/8 · 레벨이 1 오를 때마다 부품 1개!</div><div class="invg">${inv}</div></div>`;
+  $app.innerHTML=`<button class="back" id="bk">← 홈</button><div class="card"><h2>🤖 내 로봇 진열장</h2><div class="shelf">${shelf}</div></div>${selInfo}<div class="card"><h2>🎒 내 인벤토리</h2><div class="muted">레벨 ${L} · 완성 ${dn}/8 · 레벨이 1 오를 때마다 ${L>=80?"악당을 물리치고 로봇 강화!":"부품 1개!"}</div><div class="invg">${inv}</div></div>${L>=80?`<div class="card"><h2>🌍 지구 되찾기 ${Math.min(20,L-80)}/20</h2>${earthMapHTML(L)}</div>`:""}`;
   document.getElementById("bk").onclick=()=>go("home");
   document.querySelectorAll(".inv").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;if(r<=dn){robSel=robSel===r?0:r;renderRobots()}});
   document.querySelectorAll(".slotb").forEach(b=>b.onclick=()=>{
@@ -1696,12 +1719,88 @@ function renderAdmin(){
   <div class="card"><b>🎯 영역별 첫 도전 최고점 (낮은 순)</b>${bank.length?bank.map(x=>`<div style="margin:6px 0;text-align:left">${esc(x.n)} <b style="float:right;color:${x.v>=80?"var(--ok,#2a9d5c)":x.v>=60?"#c98a00":"var(--no)"}">${x.v}%</b></div>`).join(""):`<div class="muted">아직 문제 기록이 없어요</div>`}</div>
   ${weak.length?`<div class="card"><b>🔤 약한 파닉스 소리 TOP5</b><div class="muted" style="text-align:left;margin-top:6px">${weak.slice(0,5).map(x=>esc(x.k)+" "+Math.round(x.m*100)+"%").join(" · ")}</div></div>`:""}
   ${dq.length?`<div class="card"><b>✏️ 받아쓰기 최고점</b>${dq.map(x=>`<div style="margin:6px 0;text-align:left">${esc(x.title)} <b style="float:right">${x.best}점</b></div>`).join("")}</div>`:""}
-  <div class="card"><b>🛠 관리</b><div class="modes"><button class="mode" id="a1"><span class="ic">🍚</span><span>급식·알림장<small>학교 등록, 알림장 쓰기</small></span></button><button class="mode" id="a2"><span class="ic">✏️</span><span>받아쓰기 목록<small>학교 급수표 넣기</small></span></button><button class="mode" id="a3"><span class="ic">📋</span><span>기록 복사<small>문자·메일에 붙여 넣기</small></span></button></div><div class="muted" id="am"></div><button class="ghost" id="al">🔒 잠그기</button></div>`;
+  <div class="card"><b>🛠 관리</b><div class="modes"><button class="mode" id="a1"><span class="ic">🍚</span><span>급식·알림장<small>학교 등록, 알림장 쓰기</small></span></button><button class="mode" id="a2"><span class="ic">✏️</span><span>받아쓰기 목록<small>학교 급수표 넣기</small></span></button><button class="mode" id="a4"><span class="ic">🤖</span><span>로봇·악당 전시관<small>모든 로봇, 강화, 전투 장면 미리 보기</small></span></button><button class="mode" id="a3"><span class="ic">📋</span><span>기록 복사<small>문자·메일에 붙여 넣기</small></span></button></div><div class="muted" id="am"></div><button class="ghost" id="al">🔒 잠그기</button></div>`;
   const q=id=>document.getElementById(id);
   q("bk").onclick=()=>go("home");
-  q("a1").onclick=()=>go("note");q("a2").onclick=()=>go("dict");
+  q("a4").onclick=renderGallery;q("a1").onclick=()=>go("note");q("a2").onclick=()=>go("dict");
   q("a3").onclick=async()=>{try{await navigator.clipboard.writeText(adminReport());q("am").textContent="복사했어요!"}catch(e){q("am").textContent="복사가 안 되면 화면을 길게 눌러 선택해 주세요"}};
   q("al").onclick=()=>{window.__adm=0;go("home")};
+}
+/* ---------- 레벨 81~100 · 지구 되찾기 (악당 20곳) ---------- */
+const REG=[
+ {p:"반짝 숲",e:"🌲",v:"찌릿 벌레",s:"내가 이 숲을 차지했다!"},
+ {p:"불꽃 화산섬",e:"🌋",v:"용암 두더지",s:"뜨겁게 구워 주지!"},
+ {p:"얼음 성",e:"🏰",v:"꽁꽁 유령",s:"모두 얼려 버릴 거야!"},
+ {p:"구름 마을",e:"☁️",v:"먹구름 괴물",s:"비를 내려 망쳐 주마!"},
+ {p:"어둠 동굴",e:"🦇",v:"박쥐 대장 깜깜이",s:"여기는 내 구역이다!",boss:1},
+ {p:"모래 피라미드",e:"🏜️",v:"모래 전갈 로봇",s:"모래 속에 묻어 주지!"},
+ {p:"바닷속 도시",e:"🌊",v:"문어 기계",s:"먹물 폭탄 발사!"},
+ {p:"솜사탕 마을",e:"🍭",v:"끈적 슬라임",s:"끈적끈적 달라붙어라!"},
+ {p:"높은 산",e:"⛰️",v:"바위 거인",s:"쿵쿵! 지나가지 못해!"},
+ {p:"번개 탑",e:"⚡",v:"번개 용 우르릉",s:"찌지직! 번개를 받아라!",boss:1},
+ {p:"장난감 나라",e:"🧸",v:"고장 인형 군단",s:"다 부숴 버려!"},
+ {p:"별빛 호수",e:"🌌",v:"안개 해파리",s:"안개로 가려 주마!"},
+ {p:"정글 신전",e:"🌴",v:"덩굴 괴물",s:"꽁꽁 묶어 주지!"},
+ {p:"우주 정거장",e:"🛰️",v:"별똥 해적",s:"이 별은 내 거야!"},
+ {p:"검은 구름 성",e:"🏯",v:"철갑 대왕 쿵쿵이",s:"나는 무적이다!",boss:1},
+ {p:"거울 숲",e:"🪞",v:"그림자 쌍둥이",s:"둘이서 덤빈다!"},
+ {p:"시계탑",e:"🕰️",v:"시간 도둑",s:"시간을 멈춰 주마!"},
+ {p:"하늘 섬",e:"🏝️",v:"바람 매",s:"휘이잉! 날려 버려!"},
+ {p:"어둠 달 기지",e:"🌙",v:"달 괴물",s:"달빛을 삼켜 주지!"},
+ {p:"검은별 본부",e:"🌑",v:"대마왕 검은별",s:"지구는 영원히 내 것이다!",boss:1,fin:1}
+];
+function villainSVG(i,w,down){
+  const pal=["#7a4fd0","#d4492f","#3fa7c9","#6b7a8f","#4a4570","#d9a23a","#2a8f8f","#d65fa6","#8a7a62","#c93a3a"];
+  const c=pal[i%10],d=shade(c,-55),boss=!!REG[i].boss,fin=!!REG[i].fin,v=i%4;
+  const eye=(x)=>down?`<path d="M${x-7} 46 l14 14 M${x+7} 46 l-14 14" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="53" rx="8" ry="9" fill="#fff" stroke="${d}" stroke-width="1.5"/><circle cx="${x+(x<50?2:-2)}" cy="55" r="4" fill="#222"/>`;
+  let s=`<g transform="${down?"rotate(-22 50 60)":""}">`;
+  if(v===3)s+=`<path d="M22 50 L8 40 L20 62Z M78 50 L92 40 L80 62Z" fill="${d}"/>`;
+  s+=`<path d="M26 36 L14 8 L42 28Z M74 36 L86 8 L58 28Z" fill="${d}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(v===1)s+=`<line x1="50" y1="26" x2="50" y2="8" stroke="${d}" stroke-width="3"/><circle cx="50" cy="6" r="4.5" fill="#ffe27a" stroke="${d}"/>`;
+  s+=`<path d="M16 64 Q8 28 50 24 Q92 28 84 64 Q82 94 50 95 Q18 94 16 64Z" fill="${c}" stroke="${d}" stroke-width="3"/>`;
+  if(v===2)s+=`<circle cx="26" cy="74" r="5" fill="${shade(c,-25)}"/><circle cx="74" cy="74" r="5" fill="${shade(c,-25)}"/>`;
+  s+=eye(36)+eye(64);
+  if(!down)s+=`<path d="M26 42 L46 49 M74 42 L54 49" stroke="#222" stroke-width="4" stroke-linecap="round"/>`;
+  if(boss)s+=`<path d="M30 20 L34 6 L42 16 L50 2 L58 16 L66 6 L70 20Z" fill="#ffd34e" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(fin)s+=`<circle cx="50" cy="38" r="6" fill="#ff4d4d" stroke="#222" stroke-width="2"/>`;
+  s+=down?`<path d="M36 78 Q50 70 64 78" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>`:`<path d="M32 73 Q50 84 68 73 L63 82 L57 75 L50 84 L43 75 L37 82Z" fill="#fff" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 100 100" width="${w||90}" height="${w||90}" xmlns="http://www.w3.org/2000/svg" role="img">${s}</g></svg>`;
+}
+function battleScene(newL,then,preview){
+  const i=newL-81,g=REG[i],r=UPR[i];let tier=0;for(let k=0;k<=i;k++)if(UPR[k]===r)tier++;
+  const nm=preview?`${r}호 ${RC[r-1][0]}`:robotName(r);
+  const head=g.fin?"최종 보스!":g.boss?"보스 등장!":"악당 등장!";
+  const m=modal(`<div class="muted">레벨 ${newL} · 📍 ${g.e} ${esc(g.p)}</div><b style="font-size:24px">${head}</b>
+   <div class="bt"><div class="vil" id="vl">${villainSVG(i,g.boss?120:96)}</div><div>${robotSVG(r,10,86,false,tier-1)}</div></div>
+   <div class="say">${esc(g.v)}: “${esc(g.s)}”</div><button id="atk">⚔️ 공격!</button>`,"up");
+  m.querySelector("#atk").onclick=()=>{
+    const box=m.querySelector(".toast-in");
+    box.innerHTML=`<div style="font-size:38px">💥</div><div class="bt"><div class="vfall">${villainSVG(i,g.boss?120:96,true)}</div><div>${robotSVG(r,10,86,false,tier)}</div></div>
+     <b style="font-size:22px">${g.fin?"지구를 완전히 되찾았어요! 🎉":esc(g.p)+" 되찾기 성공!"}</b>
+     <div class="muted"><b style="display:inline;font-size:18px">${esc(nm)}</b>이(가) <b style="display:inline;font-size:18px">${UPN[tier-1]}</b>을(를) 얻었어요! (${newL-80}/20)</div>
+     ${g.fin?`<div style="display:flex;flex-wrap:wrap;justify-content:center">${RC.map((_,k)=>robotSVG(k+1,10,44,false,robotUp(k+1,preview?100:newL))).join("")}</div>`:""}
+     <button id="ok2">좋아요!</button>`;
+    box.querySelector("#ok2").onclick=()=>{m.remove();then&&then()};
+  };
+}
+function earthMapHTML(L){
+  const n=Math.max(0,Math.min(20,L-80));
+  return `<div class="emap">${REG.map((g,i)=>{const done=i<n,cur=i===n&&n<20;
+    return `<div class="ecell ${done?"on":cur?"cur":"off"}"><span class="ei">${done?g.e:cur?"⚔️":"🔒"}</span><small>${esc(g.p)}${g.boss?" ★":""}</small></div>`}).join("")}</div><div class="muted" style="margin-top:6px">★ = 보스 · 밝은 곳은 되찾은 곳이에요</div>`;
+}
+let galTier=3,galLv=90;
+function renderGallery(){
+  $app.innerHTML=`<button class="back" id="bk">← 관리자</button><div class="card"><h2>🤖 로봇 전시관 (미리 보기)</h2><div class="muted">설훈이 기록은 바뀌지 않아요.</div>
+  <div class="row" style="margin:8px 0">${[0,1,2,3].map(t=>`<button class="${galTier===t?"":"soft"}" data-t="${t}" style="padding:8px 4px">${t?"강화 "+t:"기본"}</button>`).join("")}</div>
+  <div class="gal">${RC.map((c,k)=>`<div class="gi">${robotSVG(k+1,10,84,false,Math.min(galTier,k<4?3:2))}<small>${k+1}호 ${c[0]}</small></div>`).join("")}</div>
+  <div class="muted">강화 1 ${UPN[0]} · 2 ${UPN[1]} · 3 ${UPN[2]}+빛나는 눈 (로봇 1~4호는 3단계, 5~8호는 2단계까지)</div></div>
+  <div class="card"><h2>🌍 지구 되찾기 지도</h2><div class="muted" style="margin-bottom:6px">레벨 ${galLv} (${Math.max(0,galLv-80)}/20)</div><input type="range" id="gl" min="80" max="100" value="${galLv}" style="width:100%">${earthMapHTML(galLv)}</div>
+  <div class="card"><h2>👾 악당 도감 (눌러서 전투 장면)</h2><div class="vg">${REG.map((g,i)=>`<button class="vc" data-i="${i}">${villainSVG(i,54)}<small>${i+81}. ${esc(g.v)}</small></button>`).join("")}</div></div>`;
+  const q=s=>document.querySelector(s);
+  q("#bk").onclick=renderAdmin;
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{galTier=+b.dataset.t;renderGallery()});
+  q("#gl").oninput=e=>{galLv=+e.target.value;renderGallery()};
+  document.querySelectorAll(".vc").forEach(b=>b.onclick=()=>battleScene(+b.dataset.i+81,null,true));
 }
 /* ===================== 한자 · 한국사 · 새 홈 ===================== */
 const DAD_PHONE=""; // 아빠 휴대폰 번호 (예: "01012345678") 넣으면 문자에 번호가 자동으로 들어가요
@@ -1849,7 +1948,7 @@ function renderHome(){
   const now=new Date(),dow=now.getDay(),hm=pad(now.getHours())+":"+pad(now.getMinutes());
   const sch=schedFor(dow),nextS=sch.find(e=>e.t>=hm);
   const meal=mealOf(today());
-  const L=lvOf(S.xp),{r,part}=robotInfo(L),cur=L>=LMAX?XPL:S.xp%XPL,shelf=S.shelf.filter(Boolean);
+  const L=lvOf(S.xp),{r,part}=robotInfo(L),pg=lvProg(S.xp),cur=pg.cur,shelf=S.shelf.filter(Boolean);
   const sum=todaySummary();
   $app.innerHTML=`
   <div class="hero hm" style="position:relative"><button id="adm" type="button" aria-label="아빠 관리자" style="position:absolute;top:4px;right:4px;width:auto;margin:0;padding:2px 8px;font-size:14px;background:transparent;border:0;box-shadow:none;opacity:.5">🔒</button><img src="${BUDDY}" alt="수달 친구"><div style="flex:1;min-width:0"><div class="ht">설훈이의 공부방</div><div class="hero-say">${now.getMonth()+1}/${now.getDate()} ${DOW[dow]}요일 · <span id="clk"></span></div><div class="hero-wx" id="wx">${wxHTML(wxCache&&wxCache.day===today()?wxCache:null)}</div></div></div>
@@ -1866,7 +1965,7 @@ function renderHome(){
    <button class="big4 d1" id="tt"><span>🗓️</span>시간표<small>${nextS?esc(nextS.t)+" "+esc(nextS.n):sch.length?"오늘 일정 끝":"방과후 · 학원"}</small></button>
    <button class="big4 d2" id="nt"><span>🔔</span>학교 알림<small>${meal?"급식 "+esc(meal[0]):"급식 · 알림장"}</small></button>
   </div>
-  <button class="card hm-rob" id="rb"><div>${robotSVG(r,part,36,true)}</div><div class="lv-b" style="text-align:left"><div class="lv-t">🤖 레벨 <b>${L}</b> · ${r}호 ${part}/10</div><div class="xpbar"><i style="width:${cur/XPL*100}%"></i></div><div class="lv-x">완성 ${doneRobots(L)}/8 · 로봇 방 가기 ›</div></div>${shelf.length?`<div class="hm-shelf">${shelf.slice(0,3).map(x=>robotSVG(x,10,26,false)).join("")}</div>`:""}</button>
+  <button class="card hm-rob" id="rb"><div>${robotSVG(r,part,36,true)}</div><div class="lv-b" style="text-align:left"><div class="lv-t">🤖 레벨 <b>${L}</b> · ${L>80?"🌍 지구 되찾기 "+(L-80)+"/20":r+"호 "+part+"/10"}</div><div class="xpbar"><i style="width:${cur/pg.need*100}%"></i></div><div class="lv-x">${L>80?"악당을 물리치는 중 · ":"완성 "+doneRobots(L)+"/8 · "}로봇 방 가기 ›</div></div>${shelf.length?`<div class="hm-shelf">${shelf.slice(0,3).map(x=>robotSVG(x,10,26,false)).join("")}</div>`:""}</button>
   <div class="rep"><div class="repsum">${sum.length?"오늘: "+esc(sum.join(" · ")):"오늘 공부 결과가 여기 모여요"}</div><div class="repbtn"><button id="repsms" type="button">💬 아빠 문자</button><button id="repmail" class="m" type="button">📧 아빠 메일</button></div><div class="repmsg" id="repmsg"></div></div>`;
   const q=id=>document.getElementById(id);
   q("en").onclick=()=>go("english");q("ma").onclick=()=>go("math");q("ko").onclick=()=>go("korean");q("hs").onclick=()=>go("hist");q("hj").onclick=()=>go("hanja");
