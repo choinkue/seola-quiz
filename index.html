@@ -154,6 +154,7 @@
   .repsum{font-size:15px;color:var(--sub);line-height:1.5;margin-bottom:8px}.repsum b{color:var(--ink)}
   .repbtn{display:flex;gap:8px}.repbtn button{flex:1;margin:0;padding:9px 6px;font-size:16px;border-radius:16px;box-shadow:0 3px 0 rgba(150,70,20,.25)}
   .repbtn button.m{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  .repbtn button:disabled{opacity:1;background:#efe9df;color:#968c7c;border:2px solid #d9cfbf;box-shadow:none;cursor:not-allowed}
   .repmsg{font-size:14px;color:var(--sub);margin-top:6px;min-height:0}
 </style>
 <style>
@@ -198,6 +199,16 @@
   .m-hop svg{animation:mhop .8s ease-out}.m-wob svg{animation:mwob .8s ease-out}.m-spin svg{animation:mspin .8s ease-out}.m-chomp svg{animation:mchomp .8s ease-out}
   .fl .fs{animation:flop .9s ease-out}.fl .st{animation:up .9s ease-out forwards}
 </style>
+<style>
+  #homeplan{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  a.rvbadge{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:24px;border:3px solid #ffcf6e;background:#fff3c9;box-shadow:0 4px 0 #f0c06a;text-decoration:none;color:#5b3d12;font-size:20px}
+  a.rvbadge.zero{background:#f4eee4;border-color:#ddd2c0;box-shadow:0 4px 0 #ddd2c0;color:#8b8172}
+  a.rvbadge b{flex:1;font-weight:normal}a.rvbadge i{font-style:normal;background:#ff8f4d;color:#fff;border-radius:99px;padding:1px 12px}
+  a.weakbtn{display:block;margin-top:12px;padding:12px 16px;border-radius:24px;border:3px solid #f6a8a8;background:#ffe9e9;box-shadow:0 4px 0 #f6a8a8;text-decoration:none;color:#7a2a2a;font-size:20px}
+  a.weakbtn small{display:block;font-size:14px;color:#9a5a5a}
+  .mstr .mr{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:17px}.mstr .mr span:first-child{width:52px}.mstr .mr .pb{flex:1;height:10px;border-radius:6px;background:#f1e8dc;overflow:hidden}.mstr .mr .pb i{display:block;height:100%}.mstr .mr span:last-child{width:44px;text-align:right}
+  .mstr .wk2{font-size:15px;color:var(--sub);margin-top:8px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -206,6 +217,7 @@
   <div class="wx" id="wx" hidden><div class="tp"><span id="wxi"></span> <b id="wxt"></b></div><div class="ds" id="wxd"></div></div>
   <a class="dexb" href="#reward"><span class="pgi" id="dexpg"></span><span><b>조펭솜 보러 가기</b><small id="dexsub"></small></span></a>
   <a class="fishcard" href="#reward"><span class="ico" style="width:42px;height:42px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M38 24L46 14V34Z" fill="#ffb35c"/><ellipse cx="22" cy="24" rx="20" ry="13" fill="#ffc77a" stroke="#f0a040" stroke-width="2"/><circle cx="10" cy="21" r="2.6" fill="#2c3a4f"/><path d="M21 13q7 11 0 22" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/><path d="M36 6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L36 14l-3.3 2 .8-3.7-2.8-2.5 3.7-.4z" fill="#ffd23f" stroke="#f2b705" stroke-width="1"/></svg></span><b>오늘의 생선</b><span class="fc" id="homefish"></span></a>
+  <a class="rvbadge" id="homerv" href="study.html?s=review" hidden></a>
   <span class="lab2">바로 가기</span>
   <div class="tl g2">
     <a class="t c1" href="#eng"><span class="ico" style="width:54px;height:54px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><rect x="4" y="18" width="19" height="19" rx="4" fill="#ffd9d9" stroke="#f08a8a" stroke-width="2"/><rect x="25" y="18" width="19" height="19" rx="4" fill="#d9ecff" stroke="#6fb5e8" stroke-width="2"/><rect x="14" y="4" width="19" height="19" rx="4" fill="#fff0b3" stroke="#f0c040" stroke-width="2"/><text x="13.5" y="33" font-size="14" font-family="Jua,sans-serif" fill="#d65a5a">A</text><text x="34" y="33" font-size="14" font-family="Jua,sans-serif" fill="#3f8fc9">C</text><text x="23.5" y="19" font-size="14" font-family="Jua,sans-serif" fill="#b58a00">B</text></svg></span><b>영어 단어</b><small>단어시험 풀기</small></a>
@@ -217,6 +229,8 @@
 
 <div id="v-study" class="view" hidden>
   <div class="hdr"><h1>📚 공부</h1><div class="dt">오늘은 뭘 풀어 볼까?</div></div>
+  <a class="rvbadge" id="studyrv" href="study.html?s=review"></a>
+  <a class="weakbtn" href="study.html?s=weak">🎯 약점 집중 10문제<small>정답률이 낮은 단원 위주로 자동으로 골라요</small></a>
   <span class="lab2">📚 공부하기</span>
   <div class="tl g2">
     <a class="t c2" href="study.html?s=elem"><svg viewBox="0 0 64 64"><g stroke="#5a4630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="42" width="50" height="14" rx="5" fill="#ff8fb3"/><rect x="11" y="28" width="46" height="14" rx="5" fill="#7ed9a0"/><rect x="6" y="12" width="46" height="16" rx="6" fill="#ffd24d" transform="rotate(-4 29 20)"/><path d="M16 49h30M19 35h30" stroke-width="1.6" stroke="#fff"/></g><circle cx="21" cy="19" r="1.8" fill="#5a4630"/><circle cx="33" cy="18" r="1.8" fill="#5a4630"/><path d="M23 23q4 3 8 0" fill="none" stroke="#5a4630" stroke-width="1.8" stroke-linecap="round"/></svg><b>초등과정</b><small>(국영수과사)</small></a>
@@ -229,6 +243,7 @@
 
   <a class="engbig" href="#eng"><span class="ico" style="width:74px;height:74px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><rect x="4" y="18" width="19" height="19" rx="4" fill="#ffd9d9" stroke="#f08a8a" stroke-width="2"/><rect x="25" y="18" width="19" height="19" rx="4" fill="#d9ecff" stroke="#6fb5e8" stroke-width="2"/><rect x="14" y="4" width="19" height="19" rx="4" fill="#fff0b3" stroke="#f0c040" stroke-width="2"/><text x="13.5" y="33" font-size="14" font-family="Jua,sans-serif" fill="#d65a5a">A</text><text x="34" y="33" font-size="14" font-family="Jua,sans-serif" fill="#3f8fc9">C</text><text x="23.5" y="19" font-size="14" font-family="Jua,sans-serif" fill="#b58a00">B</text></svg></span><span><b>영어 단어</b><small>단어시험 · 6회차까지</small></span><i>›</i></a>
   <div class="card tdy" id="studytoday"></div>
+  <div class="card tdy mstr" id="mastery"></div>
 </div>
 <div id="v-plan" class="view" hidden>
   <div class="hdr"><h1>🗓️ 일정</h1><div class="dt">학교 · 학원 · 공부 체크</div></div>
@@ -312,7 +327,7 @@
 <div class="muted" style="text-align:center;margin-top:20px">별과 기록은 이 폰의 브라우저에 저장돼요</div>
 </div>
 <nav id="tabs" aria-label="메뉴"><a href="#home" data-t="home"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M6 24L24 8l18 16z" fill="#ff8f8f" stroke="#e86a6a" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="23" width="26" height="18" rx="3" fill="#fff3d6" stroke="#f0c06a" stroke-width="2"/><rect x="20" y="29" width="8" height="12" rx="2" fill="#ffb35c"/><circle cx="36" cy="14" r="3" fill="#ffd23f"/></svg></span><span>홈</span></a><a href="#study" data-t="study"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M24 12C19 8 11 8 6 10v26c5-2 13-2 18 2 5-4 13-4 18-2V10c-5-2-13-2-18 2z" fill="#e6f5ff" stroke="#6fb5e8" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 12v26" stroke="#6fb5e8" stroke-width="2.5"/><path d="M11 17h8M11 23h8M29 17h8M29 23h8" stroke="#9fd0f2" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>공부</span></a><a href="#plan" data-t="plan"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><rect x="7" y="9" width="34" height="32" rx="6" fill="#fff" stroke="#b79cf0" stroke-width="2.5"/><path d="M7 19h34V15a6 6 0 0 0-6-6H13a6 6 0 0 0-6 6z" fill="#c9b6f7" stroke="#b79cf0" stroke-width="2.5"/><path d="M16 5v8M32 5v8" stroke="#8d6ee0" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="28" r="2.6" fill="#ff8f8f"/><circle cx="24" cy="28" r="2.6" fill="#ffd23f"/><circle cx="32" cy="28" r="2.6" fill="#7fc8ff"/><circle cx="16" cy="35" r="2.6" fill="#8fd694"/><circle cx="24" cy="35" r="2.6" fill="#ffb35c"/></svg></span><span>일정</span></a><a href="#reward" data-t="reward"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M38 24L46 14V34Z" fill="#ffb35c"/><ellipse cx="22" cy="24" rx="20" ry="13" fill="#ffc77a" stroke="#f0a040" stroke-width="2"/><circle cx="10" cy="21" r="2.6" fill="#2c3a4f"/><path d="M21 13q7 11 0 22" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/><path d="M36 6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L36 14l-3.3 2 .8-3.7-2.8-2.5 3.7-.4z" fill="#ffd23f" stroke="#f2b705" stroke-width="1"/></svg></span><span>보상</span></a></nav>
-<script src="common.js?v=20261129a"></script>
+<script src="common.js?v=20261130a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const DAYS=["일","월","화","수","목","금","토"];
@@ -364,7 +379,7 @@ function route(){
   if(h!=="admin") adminOn=false;
   if(h==="admin") paintAdmin();
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===TABOF[h]));
-  if(h==="home"){ homeSubs(); paintDexPg(); paintRep(); paintHomeFish(); paintHomePlan(); }
+  if(h==="home"){ homeSubs(); paintDexPg(); paintRep(); paintHomeFish(); paintHomePlan(); paintReviewBadges(); }
   if(h==="study") paintStudy();
   if(h==="plan") paintPlan();
   if(h==="reward") paintReward();
@@ -376,10 +391,35 @@ const FISHSVG=c=>`<svg class="fs" viewBox="0 0 64 40" width="56" height="35" ari
 const STARSVG='<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.8 6.6 21.5l1.7-7.2L3 9.6 10 9z" fill="#ffd23f" stroke="#f2b705" stroke-width="1.2"/></svg>';
 function fishToday(){ return Math.min(5,getDayLog().items.length); }
 function paintHomeFish(){ $("homefish").textContent=fishToday()+" / 5마리"; }
+function mealLine(){
+  const c=ld("seola_meal",null); if(!c||c.date!==TODAY) return "";
+  const d=document.createElement("div"); d.innerHTML=c.html||"";
+  const m=[...d.querySelectorAll(".meal")].find(x=>/^오늘/.test(x.textContent)); if(!m) return "";
+  const hb=m.querySelector("b"); if(hb) hb.remove(); const t=m.textContent.trim(); return t.split(" · ").slice(0,3).join(" · ");
+}
 function paintHomePlan(){
-  const t=acadToday(); $("homeplan").textContent=t.length?(escH(t[0].a.n)+" "+t[0].a.s):"학원 · 급식";
+  const t=acadToday(); let s="";
+  const nx=t.find(x=>x.cl==="now")||t.find(x=>x.cl==="soon");
+  if(nx) s=(nx.cl==="now"?"수업 중 · ":"다음 학원 ")+nx.a.s+" "+nx.a.n;
+  if(!s){ const m=mealLine(); if(m) s="급식 · "+m; }
+  if(!s){ const bag=(ld("seola_bag",{items:[]}).items||[]).map(i=>i.t); if(bag.length) s="챙길 것 · "+bag.slice(0,3).join(", "); }
+  if(!s&&t.length) s="오늘 학원 끝! 🎉";
+  $("homeplan").textContent=s||"학원 · 급식";
+}
+function paintReviewBadges(){
+  const n=reviewDue().length, h=$("homerv"), st=$("studyrv");
+  h.hidden=!n; h.innerHTML=`<span>🔁</span><b>오늘의 오답 복습</b><i>${n}개</i>`;
+  st.className="rvbadge"+(n?"":" zero"); st.innerHTML=n?`<span>🔁</span><b>오늘의 오답 복습</b><i>${n}개</i>`:`<span>🔁</span><b>오늘 복습할 문제가 없어요 🎉</b>`;
+}
+function paintMastery(){
+  const M=getMastery(), g={}, us=[];
+  for(const u in M){const k=u.split("|")[0], m=M[u]; (g[k]=g[k]||{ok:0,n:0}); g[k].ok+=m.ok; g[k].n+=m.n; if(m.n>=2) us.push([u,m.ok/m.n,m.n])}
+  const rows=Object.keys(MK_NAME).filter(k=>g[k]).map(k=>{const p=Math.round(g[k].ok/g[k].n*100),c=p>=80?"#8fd694":p>=60?"#ffd23f":"#ff8f8f";return `<div class="mr"><span>${MK_NAME[k]}</span><div class="pb"><i style="width:${p}%;background:${c}"></i></div><span>${p}%</span></div>`}).join("");
+  us.sort((a,b)=>a[1]-b[1]);
+  $("mastery").innerHTML='<div style="font-size:19px">📊 정복도 (누적 정답률)</div>'+(rows||'<div class="muted" style="margin-top:8px">문제를 풀면 과목별 정복도가 나와요</div>')+(us.length?`<div class="wk2">약한 단원: ${us.slice(0,3).map(x=>escH(uName(x[0]))+" "+Math.round(x[1]*100)+"%").join(" · ")}</div>`:"");
 }
 function paintStudy(){
+  paintReviewBadges(); paintMastery();
   const L=getDayLog().items, cols=["#7fc8ff","#ffb35c","#8fd694","#c9b6f7","#ffd23f"];
   $("studytoday").innerHTML='<div style="font-size:19px">✅ 오늘 학습한 것</div>'+(L.length?L.slice(-4).reverse().map((e,i)=>{const pc=e.n?Math.round(e.ok/e.n*100):0;return `<div class="tr"><div class="bx"><div class="nm"><span>${escH(e.label)}</span><span>${e.ok} / ${e.n}</span></div><div class="pb"><i style="width:${pc}%;background:${cols[i%5]}"></i></div></div></div>`}).join(""):'<div class="muted" style="margin-top:8px">아직 푼 문제가 없어요. 위에서 골라 볼까?</div>');
 }
@@ -471,7 +511,7 @@ function paintAcad(){
   const t=acadToday();
   $("acadlist").innerHTML = t.length ? t.map(({a,st,cl})=>`<div class="acad"><div class="t">${escH(a.n)} <span class="st ${cl}">${st}</span></div><div class="muted">${a.s} ~ ${a.e}</div></div>`).join("")
     : `<div class="muted">${ACAD.length?"오늘은 학원이 없어요 🎉":"아래에 학원 시간표를 넣으면 오늘 시간을 알려 줘요"}</div>`;
-  paintWeek(); homeSubs();
+  paintWeek(); homeSubs(); if(typeof paintHomePlan==="function"&&$("homeplan")) paintHomePlan();
 }
 
 /* 오늘 푼 결과 → 아빠에게 보내기 */
@@ -533,13 +573,13 @@ async function loadMeal(){
   $("schoolnow").textContent=sc?`등록된 학교: ${sc.name}`:"아직 학교가 없어요";
   if(!sc){ $("meallist").textContent="아래에서 학교를 등록하면 오늘 급식이 나와요"; return; }
   const cache=ld("seola_meal",null);
-  if(cache&&cache.date===TODAY&&cache.code===sc.code){ $("meallist").innerHTML=cache.html; return; }
+  if(cache&&cache.date===TODAY&&cache.code===sc.code){ $("meallist").innerHTML=cache.html; paintHomePlan(); return; }
   try{
     const tm=new Date(NOW.getTime()+86400000);
     const rows=await neis("mealServiceDietInfo",{ATPT_OFCDC_SC_CODE:sc.atpt,SD_SCHUL_CODE:sc.code,MLSV_FROM_YMD:TODAY,MLSV_TO_YMD:ymd(tm)});
     if(!rows.length){ $("meallist").textContent="오늘·내일 급식 정보가 없어요 (방학이나 휴일일 수 있어요)"; return; }
     const html=rows.map(r=>`<div class="meal"><b>${r.MLSV_YMD===TODAY?"오늘":"내일"} ${escH(r.MMEAL_SC_NM)}</b>${cleanDish(r.DDISH_NM).map(escH).join(" · ")}</div>`).join("");
-    $("meallist").innerHTML=html; sv("seola_meal",{date:TODAY,code:sc.code,html});
+    $("meallist").innerHTML=html; sv("seola_meal",{date:TODAY,code:sc.code,html}); paintHomePlan();
   }catch(e){ $("meallist").textContent="급식 정보를 불러오지 못했어요. 학교 앱에서 확인해 줘 🍚"; }
 }
 $("schoolbtn").onclick=async()=>{

@@ -87,6 +87,7 @@
   .logov table{width:100%;border-collapse:collapse;font-size:18px}
   .logov td,.logov th{padding:6px 4px;border-bottom:1px solid #f3e9c6;text-align:left;vertical-align:top}
   .logov .chip{display:inline-block;background:#ffe3e3;border:2px solid #ef8f8f;color:#8a1f1f;border-radius:14px;padding:4px 10px;margin:3px;font-weight:bold;font-size:18px}
+  .spkb{width:auto;margin:0 0 0 8px;padding:3px 12px;font-size:16px;border-radius:99px;background:#e6f5ff;color:#2a6a98;border:2px solid #b9defa;font-weight:bold}
 </style>
 </head>
 <body>
@@ -189,6 +190,7 @@ const RATIO = 0.8;
 
 
 const CHEER=["화이팅! 🐧","할 수 있어!","천천히 생각해 봐","설아 최고!","거의 다 왔어!"];
+function speakEn(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
 const $app = document.getElementById("app");
 let qs = [], idx = 0, results = [], answered = false, dbRef = null;
 
@@ -240,7 +242,7 @@ function renderQ(){
   <div class="top"><span>${idx+1} / ${qs.length}</span><span>맞은 개수 ${results.filter(r=>r.ok).length}</span><button type="button" class="logbtn" id="logb">📒 틀린 단어</button></div>
   <div class="pg" id="pg">${penguin("normal")}<div class="bubble" id="bub">${CHEER[Math.floor(Math.random()*CHEER.length)]}</div></div>
   <div class="card">
-    <span class="tag ${isSp?"sp":""}">${isSp?"철자 쓰기":"뜻 쓰기"}</span>${REVIEW.has(w[0])?' <span class="tag rv">🔁 복습</span>':""}
+    <span class="tag ${isSp?"sp":""}">${isSp?"철자 쓰기":"뜻 쓰기"}</span>${isSp?"":`<button type="button" class="spkb" id="spk">🔊 듣기</button>`}${REVIEW.has(w[0])?' <span class="tag rv">🔁 복습</span>':""}
     <div class="prompt ${isSp?"ko":""}">${esc(isSp?w[2]:w[0])}</div>
     <div class="hint">${esc(hint)}</div>
     <form id="f" autocomplete="off">
@@ -250,6 +252,7 @@ function renderQ(){
     <div class="fb" id="fb"></div>
   </div>`;
   document.getElementById("logb").onclick = showLog;
+  if(document.getElementById("spk")) document.getElementById("spk").onclick = ()=>speakEn(w[0]);
   const inp = document.getElementById("a"); inp.focus();
   document.getElementById("f").onsubmit = e=>{
     e.preventDefault();
@@ -265,8 +268,9 @@ function renderQ(){
     const fb = document.getElementById("fb");
     fb.className = "fb " + (ok?"ok":"no");
     fb.innerHTML = ok
-      ? `<b>정답! 🎉</b><div class="ans">${esc(w[0])} = ${esc(w[2])}</div>`
-      : `<b>아쉬워요 😢</b><div class="ans">정답: <b>${esc(w[0])}</b> = ${esc(w[2])}</div>`;
+      ? `<b>정답! 🎉</b><div class="ans">${esc(w[0])} = ${esc(w[2])} <button type="button" class="spkb" id="spk2">🔊</button></div>`
+      : `<b>아쉬워요 😢</b><div class="ans">정답: <b>${esc(w[0])}</b> = ${esc(w[2])} <button type="button" class="spkb" id="spk2">🔊</button></div>`;
+    document.getElementById("spk2").onclick = ()=>speakEn(w[0]);
     document.getElementById("btn").textContent = idx+1<qs.length ? "다음 문제 →" : "결과 보기";
     document.getElementById("btn").focus();
   };

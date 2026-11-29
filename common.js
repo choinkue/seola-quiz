@@ -227,3 +227,28 @@ function penguin(mood, st, gen){
 function dayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function getDayLog(){try{const v=JSON.parse(localStorage.getItem("seola_day_log")||"null");return v&&v.date===dayKey()?v:{date:dayKey(),items:[]}}catch(e){return {date:dayKey(),items:[]}}}
 function dayLog(e){try{const v=getDayLog();const d=new Date();e.time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");v.items.push(e);v.items=v.items.slice(-40);localStorage.setItem("seola_day_log",JSON.stringify(v))}catch(x){}}
+
+/* ===== 오답 복습 큐(에빙하우스 1·3·7일) · 단원별 정복도 ===== */
+const RV_STEPS=[1,3,7], MK_NAME={elem:"초등",mid:"중등",hanja:"한자",hist:"한국사"};
+function _ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function _sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function dnum(d){d=d||new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function dplus(n){const d=new Date();d.setDate(d.getDate()+n);return dnum(d)}
+function qid(q){const s=q.q+"|"+q.c[q.a];let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "q"+(h>>>0).toString(36)}
+function getReview(){const r=_ld("seola_review",[]);return Array.isArray(r)?r:[]}
+function reviewDue(){const t=dnum();return getReview().filter(x=>x.due<=t)}
+function reviewWrong(o){
+  const L=getReview(), id=qid(o), it=L.find(x=>x.id===id);
+  if(it){it.st=0;it.due=dplus(RV_STEPS[0]);it.d=dnum()}
+  else L.push({id,q:o.q,c:o.c,a:o.a,e:o.e||"",u:o._u||"",d:dnum(),st:0,due:dplus(RV_STEPS[0])});
+  _sv("seola_review",L.slice(-300));
+}
+function reviewRight(o){
+  const L=getReview(), i=L.findIndex(x=>x.id===qid(o)); if(i<0) return false;
+  const it=L[i]; it.st++; let grad=false;
+  if(it.st>=RV_STEPS.length){L.splice(i,1);grad=true} else it.due=dplus(RV_STEPS[it.st]);
+  _sv("seola_review",L); return grad;
+}
+function getMastery(){return _ld("seola_mastery",{})}
+function masteryAdd(u,ok){if(!u)return;const M=getMastery(),m=M[u]||{ok:0,n:0};m.n++;if(ok)m.ok++;M[u]=m;_sv("seola_mastery",M)}
+function uName(u){const p=u.split("|");return (MK_NAME[p[0]]||"")+" · "+p.slice(1).join(" · ")}
