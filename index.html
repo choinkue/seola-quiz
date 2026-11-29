@@ -259,6 +259,12 @@ tickClock(); setInterval(tickClock,20000);
 
 /* 관리자(PIN) — 별 조정·기록 비우기. PIN은 화면 잠금용(코드에 들어 있어 보안용 아님) */
 const ADMIN_PIN="1955"; let adminOn=false;
+function jumpOpts(){
+  let o=STAGES.map((s,i)=>`<option value="${s[0]}">Lv.${i+1} ${s[1]} (⭐${s[0]})</option>`);
+  const last=STAGES.length-1;
+  STOPS.forEach((st,k)=>{ if(k>0||STAGES[last][0]!==TRIP_START) o.push(`<option value="${TRIP_START+k*TRIP_STEP}">🌍 여행 ${k+1}번째: ${escH(st.ct.n)} (⭐${TRIP_START+k*TRIP_STEP})</option>`); else o.push(`<option value="${TRIP_START}">🌍 여행 1번째: ${escH(st.ct.n)} (⭐${TRIP_START})</option>`); });
+  return o.join("");
+}
 function paintAdmin(){
   const b=$("adminbox");
   if(!adminOn){
@@ -268,11 +274,14 @@ function paintAdmin(){
   }
   b.innerHTML='<div style="font-size:18px;margin-bottom:10px">현재 모은 별 <b id="adxp">⭐'+getXP()+'</b></div>'
    +'<div style="display:flex;gap:8px;margin-bottom:10px"><input id="adn" type="number" inputmode="numeric" placeholder="별 개수" style="flex:1;font-size:18px;padding:8px;border:3px solid #ffe0a0;border-radius:14px;font-family:inherit"><button class="opt" id="adadd" style="width:auto;margin:0">＋ 주기</button><button class="opt" id="adsub" style="width:auto;margin:0">－ 빼기</button></div>'
+   +'<div style="margin:6px 0 4px;font-size:16px">🐧 레벨·세계여행 바로 보기</div><select id="adjump" style="width:100%;font-size:16px;padding:8px;border:3px solid #ffe0a0;border-radius:14px;font-family:inherit;margin-bottom:8px">'+jumpOpts()+'</select><div style="display:flex;gap:8px;margin-bottom:10px"><button class="opt" id="adgo" style="margin:0">이동해서 도감 보기</button><button class="opt" id="adback" style="margin:0">원래 별로 되돌리기</button></div>'
    +'<button class="opt" id="adday">🧹 오늘 푼 결과 비우기</button><button class="opt" id="adwrong">🧹 오답 기록 비우기</button><button class="opt" id="adlock">🔒 잠그기</button><div class="repmsg" id="admsg" style="display:block"></div>';
   const say=t=>{$("admsg").textContent=t;$("adxp").textContent="⭐"+getXP()};
   const n=()=>Math.max(0,Math.floor(+$("adn").value||0));
   $("adadd").onclick=()=>{const v=n();if(v){setXP(getXP()+v);say("⭐"+v+"개를 줬어요")}};
   $("adsub").onclick=()=>{const v=n();if(v){setXP(Math.max(0,getXP()-v));say("⭐"+v+"개를 뺐어요")}};
+  $("adgo").onclick=()=>{try{if(localStorage.getItem("seola_admin_bak")===null)localStorage.setItem("seola_admin_bak",String(getXP()))}catch(e){}setXP(+$("adjump").value);location.hash="#dex"};
+  $("adback").onclick=()=>{let v=null;try{v=localStorage.getItem("seola_admin_bak")}catch(e){} if(v===null){say("되돌릴 기록이 없어요");return} setXP(+v);try{localStorage.removeItem("seola_admin_bak")}catch(e){}say("원래 별 ⭐"+v+"(으)로 되돌렸어요")};
   $("adday").onclick=()=>{if(confirm("오늘 푼 결과를 비울까요?")){try{localStorage.removeItem("seola_day_log")}catch(e){}say("비웠어요")}};
   $("adwrong").onclick=()=>{if(confirm("오답 기록을 모두 비울까요?")){try{localStorage.removeItem("seola_wrong_log")}catch(e){}say("비웠어요")}};
   $("adlock").onclick=()=>{adminOn=false;paintAdmin()};
