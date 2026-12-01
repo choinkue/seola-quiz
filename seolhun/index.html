@@ -1319,6 +1319,7 @@ function renderSchool(){
   if(schoolTab==="meal")setupSchoolReg();
 }
 /* ---------- 국어 받아쓰기 ---------- */
+const PUN=s=>String(s).replace(/[.?!,]/g,"");
 function norm(s){return String(s).replace(/\s+/g," ").trim()}
 function diffHTML(ans,mine){
   const a=[...ans],b=[...mine];
@@ -1350,7 +1351,7 @@ function startDict(li){
     document.getElementById("bk").onclick=()=>askLeave(()=>go("dict"));
     document.getElementById("sp").onclick=()=>speakKo(w); setTimeout(()=>speakKo(w),300);
     const an=document.getElementById("an");
-    const chk=()=>{const mine=norm(an.value);if(!mine)return;const ok=mine===w;
+    const chk=()=>{const mine=norm(an.value);if(!mine)return;const ok=PUN(mine)===PUN(w);
       if(ok){i++;show();return}
       wrong.push({w,mine});
       document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 맞춤법을 같이 보자!","sm")}<div class="ans">정답: <span style="font-family:inherit">${diffHTML(w,mine)}</span><br><span class="muted">내가 쓴 것: ${esc(mine)}</span></div></div><button id="nx">다음 →</button></div>`;
@@ -1372,7 +1373,7 @@ function startDict(li){
     const w=list[k];let n=0;
     $app.innerHTML=`<div class="card center"><div class="tag">틀린 것 공부 ${k+1}/${list.length}</div><div class="word" style="font-size:36px;letter-spacing:0">${esc(w)}</div><button class="speak" id="sp">🔊 듣기</button><div class="muted" id="c">똑같이 3번 써 보세요 (0/3)</div><input id="an" class="inp" style="font-size:26px;text-align:center" autocomplete="off"><button id="ck">확인</button></div>`;
     document.getElementById("sp").onclick=()=>speakKo(w);speakKo(w);
-    document.getElementById("ck").onclick=()=>{const v=norm(document.getElementById("an").value);if(v!==w){document.getElementById("c").innerHTML=`<span style="color:var(--no)">다시 한 번 정확히 써 보세요</span>`;return}n++;document.getElementById("an").value="";document.getElementById("c").textContent=`똑같이 3번 써 보세요 (${n}/3)`;if(n>=3)studyWrong(list,k+1)};
+    document.getElementById("ck").onclick=()=>{const v=norm(document.getElementById("an").value);if(PUN(v)!==PUN(w)){document.getElementById("c").innerHTML=`<span style="color:var(--no)">다시 한 번 정확히 써 보세요</span>`;return}n++;document.getElementById("an").value="";document.getElementById("c").textContent=`똑같이 3번 써 보세요 (${n}/3)`;if(n>=3)studyWrong(list,k+1)};
   }
   show();
 }
@@ -1725,7 +1726,7 @@ function subjMenu(sub){
   <div class="modes">${L.map(u=>`<button class="mode" data-u="${u.id}"><span class="ic">${u.ic}</span><span>${esc(u.n)}<small>핵심정리 + 문제${B[sub+"_"+u.id]!=null?` · 첫 도전 최고 ${B[sub+"_"+u.id]}%`:""}</small></span></button>`).join("")}
   <button class="mode" id="mix"><span class="ic">🎲</span><span>전체 섞어 풀기<small>모든 단원에서 10문제</small></span></button>
   ${isM?`<button class="mode" id="pr"><span class="ic">🧮</span><span>계산 연습<small>덧셈·뺄셈·곱셈·나눗셈·시간 단위</small></span></button>`
-        :`<button class="mode" id="dk"><span class="ic">✏️</span><span>받아쓰기 항목<small>단원별 낱말·문장 보고 듣고 쓰기</small></span></button><button class="mode" id="dm"><span class="ic">📄</span><span>내가 만든 받아쓰기<small>학교 급수표를 직접 넣어요</small></span></button>`}</div></div>`;
+        :`<button class="mode" id="dk"><span class="ic">✏️</span><span>받아쓰기 항목<small>학교 급수표 1~10급 · 단원별</small></span></button><button class="mode" id="dm"><span class="ic">📄</span><span>내가 만든 받아쓰기<small>학교 급수표를 직접 넣어요</small></span></button>`}</div></div>`;
   document.getElementById("bk").onclick=()=>go("school");
   document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>renderUnit(sub,b.dataset.u));
   document.getElementById("mix").onclick=()=>{
@@ -2265,6 +2266,41 @@ function renderReward(){
     m.querySelector("#cn1").onclick=()=>m.remove();
     m.querySelector("#cy1").onclick=()=>{x.u=today();save();m.remove();renderReward()};
   });
+}
+/* ---------- 학교 받아쓰기 급수표 (2학년 2학기 2-2단계 '한글, 틀려도 괜찮아!') ---------- */
+const SHEETS=[
+{id:"g1",n:"1급 · 상상하며",ic:"1️⃣",words:["땀이 송골송골","함께 먹고 싶어.","급식은 짜장면이다!","하얗고 예쁜 집","새끼 고양이들이 있었어.","곯아떨어졌어.","시원한 산들바람","찾을 수가 없어서","많이 생겼거든.","침대 밑의 공간에"]},
+{id:"g2",n:"2급 · 서로 존중해요",ic:"2️⃣",words:["노력하는 모습","넌 잘하고 있어.","기분이 상하지 않게","앞으로 자주 연락하자.","물건이 쏟아져","긍정적으로 받아들이고","끝까지 듣고","여쭤보면 어떨까?","짖는 개를 보고","상황에 맞는 말을"]},
+{id:"g3",n:"3급 · 내용을 살펴요",ic:"3️⃣",words:["사과를 꼭 해야 해.","뉘우치고 있다는","받아 주든지 말든지","정중하게 물어본다.","말한 까닭을 찾는다.","엄지손가락 굵기만큼","줄기가 질겨져","음식을 청결하게","소매가 짧은 옷","어떻게 하면 시원할까요?"]},
+{id:"g4",n:"4급 · 마음을 전해요",ic:"4️⃣",words:["그린 것이에요.","뜻 깊은 작품을","우체국이 어디 있나요?","도와주어서 고마워!","냄새 맡은 값","눈을 동그랗게 뜨고","웃음을 터뜨렸답니다.","어깨를 들썩거렸습니다.","끝에 있습니다.","느릿한 목소리로"]},
+{id:"g5",n:"5급 · 바른 말로 이야기 나누어요",ic:"5️⃣",words:["축구를 가르쳐 주었어.","꾀를 부려","사진첩이 바랬다.","길을 잃어버렸다.","친구와 부딪치거나","머리를 갸우뚱거리며","꽃씨를 뿌렸습니다.","높이 자랄 거야.","줄넘기를 하고","국물이 시원하고"]},
+{id:"g6",n:"6급 · 매체를 경험해요",ic:"6️⃣",words:["책으로 읽으니","땅에 묻혀 있는","물을 계속 튼 채로","기분이 어땠니?","밑줄을 긋고","선생님을 만났습니다.","깨끗이 씻었습니다.","등산하기 딱 좋다고?","밝은 표정으로","글과 그림을 활용해"]},
+{id:"g7",n:"7급",ic:"7️⃣",words:["우리가 처음 합쳐","밥을 주고 있다.","반려견이 짖게 되면","귀찮고 힘들다는 생각","몸무게를 조절하는 데에도","학교 뒤뜰을 자유롭게","고구마 심어도 돼요?","뿌듯할 것 같습니다.","날이 참 맑다.","괜찮아."]},
+{id:"g8",n:"8급 · 나도 작가",ic:"8️⃣",words:["눈 내린 등굣길","눈 쌓인 운동장","널따란 호수","떡볶이집 지나서","노랫말로 써 볼 거야.","거센 바람이","풍덩이를 따라다니던","담요도 덮어 주고","낯선 손님에게는","흠뻑 젖은 채"]},
+{id:"g9",n:"9급 · 알쏭달쏭 맞춤법(단어)",ic:"9️⃣",words:["역할","고깔","설렘","곱빼기","쌀뜨물","육개장","껍데기","딱따구리","두루마리","낭떠러지"]},
+{id:"g10",n:"10급 · 알쏭달쏭 맞춤법(문장)",ic:"🔟",words:["대가를 치르다.","두 시에 봬요.","금세 먹어 치웠다.","반드시 끝내야 한다.","끈을 단단히 매어라.","가방을 메다.","방이 널찍하다.","껍질째 베어 먹었다.","기다란 줄을 잡다.","곰곰이 생각하다."]}
+];
+const DT=u=>"받아쓰기 · "+u.n;
+function renderDictBank(){
+  const row=(u,gm)=>{const d=(S.dict||[]).find(x=>x.title===DT(u));return `<button class="mode" data-u="${u.id}"><span class="ic">${u.ic}</span><span>${esc(u.n)}<small>${u.words.length}개${d&&d.best!=null?` · 첫 도전 최고 ${d.best}점`:""}</small></span></button>`};
+  $app.innerHTML=`<button class="back" id="bk">← 국어</button><div class="card"><h2>📖 학교 급수표 · 2-2단계</h2><div class="muted">‘한글, 틀려도 괜찮아!’ 1~10급 받아쓰기예요. 띄어쓰기도 잘 보며 써 봐요. (마침표·물음표는 안 써도 괜찮아요)</div><button id="rall" type="button">🎲 전체 급수 랜덤 10문제</button><div class="modes">${SHEETS.map(row).join("")}</div></div>
+  <div class="card"><h2>✏️ 단원별 받아쓰기</h2><div class="muted">단원마다 10개씩! 먼저 읽어 보고, 듣고 써 봐요.</div><div class="modes">${KO2.map(row).join("")}</div></div>`;
+  document.getElementById("bk").onclick=()=>subjMenu("ko");
+  document.getElementById("rall").onclick=()=>{const t="받아쓰기 · 급수 랜덤";const w=shuffle(SHEETS.flatMap(u=>u.words)).slice(0,10);let i=S.dict.findIndex(x=>x.title===t);if(i<0){S.dict.push({title:t,words:w,preset:1});i=S.dict.length-1}else S.dict[i].words=w;save();startDict(i)};
+  document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>renderDictUnit(b.dataset.u));
+}
+function renderDictUnit(id){
+  const u=SHEETS.find(x=>x.id===id)||unitOf("ko",id);
+  $app.innerHTML=`<button class="back" id="bk">← 받아쓰기 항목</button><div class="card"><h2>${u.ic} ${esc(u.n)}</h2><div class="muted">눌러서 소리를 들어 보세요. 시작하면 10개를 랜덤 순서로 불러줘요.</div>
+  <div class="modes">${u.words.map((w,i)=>`<button class="mode" data-w="${i}"><span class="ic">${i+1}</span><span>${esc(w)}</span></button>`).join("")}</div>
+  <button id="st">🎲 랜덤으로 불러주기</button></div>`;
+  document.getElementById("bk").onclick=renderDictBank;
+  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>speakKo(u.words[+b.dataset.w]));
+  document.getElementById("st").onclick=()=>{
+    const t=DT(u);let i=S.dict.findIndex(x=>x.title===t);
+    if(i<0){S.dict.push({title:t,words:u.words.slice(),preset:1});i=S.dict.length-1;save()}
+    startDict(i);
+  };
 }
 /* ===================== 한자 · 한국사 · 새 홈 ===================== */
 const DAD_PHONE=""; // 아빠 휴대폰 번호 (예: "01012345678") 넣으면 문자에 번호가 자동으로 들어가요
