@@ -132,6 +132,16 @@
   .rvnote{margin-top:8px;font-size:16px;color:#b98a12;font-weight:bold}
   .mp{font-size:14px;font-weight:bold;margin-left:4px}.mp.g{color:#2e9e6a}.mp.y{color:#c98a00}.mp.r{color:#d64545}
 </style>
+<style>
+.pad{margin:12px 0 4px;border:2px dashed #cdb9ee;border-radius:14px;background:#fffdf7;overflow:hidden}
+.pad .pt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#f3ecff}
+.pad .pt b{font-size:14px;margin-right:auto}
+.pad .pt button{border:0;border-radius:10px;padding:5px 9px;font:inherit;font-size:13px;background:#fff;box-shadow:0 1px 0 #d9c9f3}
+.pad .pt button.on{background:#7c5cd6;color:#fff}
+.pad .pt .cl{width:20px;height:20px;padding:0;border-radius:50%;box-shadow:none;border:2px solid #fff}
+.pad .pt .cl.on{outline:2px solid #7c5cd6}
+.pad canvas{display:block;width:100%;height:190px;touch-action:none;background-image:linear-gradient(#e8e2f5 1px,transparent 1px),linear-gradient(90deg,#e8e2f5 1px,transparent 1px);background-size:24px 24px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -263,6 +273,32 @@ function renderQ(){
   $("app").querySelectorAll("button.opt").forEach(b=>b.onclick=()=>finish("c",+b.dataset.i));
   if(typ){ $("tok").onclick=()=>{const v=$("ti").value.trim(); if(v) finish("t",0,v)}; $("ti").onkeydown=e=>{if(e.key==="Enter"){const v=$("ti").value.trim(); if(v) finish("t",0,v)}}; }
   $("unk").onclick=()=>finish("u");
+  try{ mountPad(q) }catch(e){}
+}
+
+/* 연습장 (손글씨 메모) — 문제 아래. 수학·과학은 펼쳐서 시작, 풀이는 저장하지 않음 */
+let padOpen={};
+function mountPad(q){
+  const card=document.querySelector("#app .card"), unk=$("unk"); if(!card||!unk) return;
+  const subj=((q.u||"").split("|")[1])||"기타", def=/수학|과학/.test(q.u||"");
+  const open=subj in padOpen?padOpen[subj]:def;
+  const d=document.createElement("div"); d.className="pad";
+  d.innerHTML=`<div class="pt"><b>✏️ 연습장</b><button type="button" class="cl on" data-c="#222" style="background:#222"></button><button type="button" class="cl" data-c="#2457d6" style="background:#2457d6"></button><button type="button" class="cl" data-c="#d62b2b" style="background:#d62b2b"></button><button type="button" id="pe">지우개</button><button type="button" id="pc">전체삭제</button><button type="button" id="pt">${open?"▲ 접기":"▼ 펼치기"}</button></div><canvas></canvas>`;
+  unk.parentNode.insertBefore(d,unk);
+  const cv=d.querySelector("canvas"), ctx=cv.getContext("2d"); let col="#222",er=false,dr=false,lx=0,ly=0;
+  function size(){const r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight; if(!w)return; cv.width=w*r; cv.height=h*r; ctx.setTransform(r,0,0,r,0,0); ctx.lineCap="round"; ctx.lineJoin="round"}
+  cv.hidden=!open; if(open) size();
+  const pos=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{e.preventDefault();dr=true;[lx,ly]=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    ctx.beginPath();ctx.fillStyle=er?"#fffdf7":col;ctx.arc(lx,ly,er?9:1.6,0,7);ctx.fill()};
+  cv.onpointermove=e=>{if(!dr)return;e.preventDefault();const [x,y]=pos(e);
+    if(er){ctx.globalCompositeOperation="destination-out";ctx.lineWidth=20}else{ctx.globalCompositeOperation="source-over";ctx.strokeStyle=col;ctx.lineWidth=2.6}
+    ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();ctx.globalCompositeOperation="source-over";lx=x;ly=y};
+  cv.onpointerup=cv.onpointercancel=()=>{dr=false};
+  d.querySelectorAll(".cl").forEach(b=>b.onclick=()=>{col=b.dataset.c;er=false;$("pe").classList.remove("on");d.querySelectorAll(".cl").forEach(x=>x.classList.toggle("on",x===b))});
+  $("pe").onclick=()=>{er=!er;$("pe").classList.toggle("on",er)};
+  $("pc").onclick=()=>ctx.clearRect(0,0,cv.width,cv.height);
+  $("pt").onclick=()=>{const o=cv.hidden;cv.hidden=!o;padOpen[subj]=o;$("pt").textContent=o?"▲ 접기":"▼ 펼치기";if(o)size()};
 }
 function finish(kind,i,typed){
   if(answered) return; answered=true; const q=qs[idx], ans=q.c[q.a];
