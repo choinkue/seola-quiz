@@ -605,6 +605,7 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 
 
 .hs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.hs span{background:#fff6e6;border:2px solid #ffb84d;border-radius:14px;padding:6px 12px;display:flex;flex-direction:column;align-items:center}.hs b{font-size:34px;color:#1f2d57}.hs small{font-size:17px;color:#c25b00}
+.rp{margin:10px 0}.rpr{display:flex;gap:8px;margin:8px 0}.rpr .speak{flex:1;margin:0}.rpr .opt{flex:1;margin:0;font-size:20px;padding:10px 6px}
 .exl{text-align:left;font-size:18px;line-height:1.7;padding-left:22px;margin:8px 0}
 .exbox{background:#eef4ff;border:2px solid #b9cdfa;border-radius:16px;padding:10px 12px;margin:10px 0;font-size:17px;line-height:1.5;text-align:left;color:#2b3a67}
 .exj{display:flex;flex-direction:column;gap:10px;margin-top:14px}.exj button{font-size:22px;padding:14px 8px;border-radius:18px;border:0;color:#fff;line-height:1.3}
@@ -1249,7 +1250,8 @@ function renderEnglish(){
    <div class="modes">
     <button class="mode start-btn" id="course"><span class="ic">🎯</span><span>오늘의 30분 코스<small>${ph==="done"?"오늘 완료! 결과 보기":ph==="start"?"시작 체크 → 약점 공부 → 마무리":"이어서 하기"}</small></span></button>
     <button class="mode" id="blk"><span class="ic">🔤</span><span>글자 블록 만들기<small>듣고 알파벳 블록을 순서대로 눌러요</small></span></button>
-    <button class="mode start-btn" id="lad"><span class="ic">🧱</span><span>소리 합치기 훈련<small>${(()=>{const s=S.rl||{pass:{}};const n=LADDER.findIndex((_,i)=>!s.pass[i]);return n<0?"모두 통과!":"지금 "+(n+1)+"단계 · "+LADDER[n].n})()}</small></span></button>
+    <button class="mode start-btn" id="rtn"><span class="ic">📅</span><span>오늘의 읽기 루틴<small>${(()=>{const t=S.rt||{lv:0,days:{}};const d=t.days[today()]||{};return d.cleared?"오늘 통과! 내일 다음 단계":`${Math.min(t.lv+1,13)}단계 · 혼자 시험 · 통과해야 다음 단계`})()}</small></span></button>
+    <button class="mode" id="lad"><span class="ic">🧱</span><span>소리 합치기 훈련<small>${(()=>{const s=S.rl||{pass:{}};const n=LADDER.findIndex((_,i)=>!s.pass[i]);return n<0?"모두 통과!":"지금 "+(n+1)+"단계 · "+LADDER[n].n})()}</small></span></button>
     <button class="mode" id="exam"><span class="ic">📝</span><span>파닉스 실력 평가<small>${(()=>{const e=lastExam();return e?`최근: 읽기 ${e.rd}% · 가짜 단어 ${e.np}%`:"진짜 읽기 실력 확인 · 아빠 판정"})()}</small></span></button>
     <button class="mode" id="chart"><span class="ic">📋</span><span>파닉스 정리표<small>소리와 글자를 한눈에 · 눌러서 공부</small></span></button>
    </div></div>
@@ -1262,6 +1264,7 @@ function renderEnglish(){
   document.getElementById("chart").onclick=()=>go("chart");
   document.getElementById("exam").onclick=renderExamIntro;
   document.getElementById("lad").onclick=renderLadder;
+  document.getElementById("rtn").onclick=renderRoutine;
   document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{chartDetail(c.dataset.k);const s=document.querySelector(".sheet");if(s){const st=document.querySelector("#st");if(st)st.onclick=()=>studySound(c.dataset.k,{free:true,onExit:renderEnglish},()=>renderEnglish());const w=document.querySelector("#wr");if(w)w.onclick=()=>renderTrace(c.dataset.k)}});
 }
 
@@ -2737,9 +2740,9 @@ function renderExamResult(r){
   ${r.slow?`<div class="muted">🐢 더듬더듬 읽은 단어 ${r.slow}개 — 빨리 읽을 때까지 같은 단어를 3번씩 읽어요</div>`:""}
   ${weak.length?`<div class="exbox">🔧 먼저 다시 할 단계: ${weak.map(s=>`<b>${esc(SNAME[s]||s)}</b>`).join(", ")}</div>`:""}${good.length?`<div class="muted">잘하는 단계: ${good.map(s=>esc(SNAME[s]||s)).join(", ")}</div>`:""}
   ${prev?`<div class="muted">지난번 ${prev.rd}% → 이번 ${r.rd}%</div>`:""}${trend?`<div class="muted">${trend}</div>`:""}
-  ${r.rd<70?`<button id="exl2" type="button">🧱 소리 합치기 훈련 시작</button>`:""}<button id="exb" type="button">영어 메뉴로</button><button class="ghost" id="exr" type="button">다시 평가하기</button></div>`;
+  ${r.rd<70?`<button id="exl2" type="button">📅 오늘의 읽기 루틴 시작</button>`:""}<button id="exb" type="button">영어 메뉴로</button><button class="ghost" id="exr" type="button">다시 평가하기</button></div>`;
   document.getElementById("exb").onclick=()=>go("english");
-  const l2=document.getElementById("exl2");if(l2)l2.onclick=renderLadder;
+  const l2=document.getElementById("exl2");if(l2)l2.onclick=renderRoutine;
   document.getElementById("exr").onclick=renderExamIntro;
 }
 
@@ -2786,6 +2789,167 @@ function runLadder(lv){
     document.getElementById("n1").onclick=()=>runLadder(pass&&lv<LADDER.length-1?lv+1:lv);document.getElementById("n2").onclick=renderLadder;
   }
   show();
+}
+
+/* ---------- 📅 오늘의 읽기 루틴: 혼자 시험 → 보완 → 통과해야 다음 단계 ---------- */
+const SR_API=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+const MAGIC={a:"에이",e:"이",i:"아이",o:"오",u:"유"};
+const KT={ee:"이",ea:"이",oa:"오",ai:"에이",oo:"우",ar:"아르",or:"오르",er:"어르",ir:"어르",ur:"어르",ow:"아우",ou:"아우",oi:"오이",oy:"오이"};
+const TOK2=/sh|ch|th|ck|ee|ea|oa|ai|oo|ar|or|er|ir|ur|ow|ou|oi|oy|bl|cl|fl|gl|pl|sl|br|cr|dr|fr|gr|pr|tr|st|sp|sn|sk|sw|./g;
+function stWords(sid,min,max){return [...new Set(ALL.filter(a=>a.st.id===sid&&/^[a-z]+$/.test(a.word)&&a.word.length>=min&&a.word.length<=max).map(a=>a.word))]}
+const RUNGS=LADDER.concat([
+ {n:"매직 e",d:"cake · kite · rose",magic:1,get words(){return stWords("s5",4,5)}},
+ {n:"모음 팀",d:"tree · boat · rain",get words(){return stWords("s6",3,6)}},
+ {n:"r 모음",d:"car · fork · bird",get words(){return stWords("s7",3,6)}},
+ {n:"이중모음",d:"cow · coin · boy",get words(){return stWords("s8",3,6)}},
+ {n:"특별한 소리",d:"city · giant · knee",get words(){return stWords("s9",3,6)}}]);
+const POOLW=()=>[...new Set([...ALL.map(a=>a.word).filter(w=>/^[a-z]{2,6}$/.test(w)),...RUNGS.flatMap(r=>r.words||[])])];
+function near(w,n){
+  const P=POOLW().filter(x=>x!==w&&x.length===w.length),d=x=>[...x].reduce((a,c,i)=>a+(c!==w[i]?1:0),0);
+  let c=shuffle(P.filter(x=>d(x)===1));if(c.length<n)c=c.concat(shuffle(P.filter(x=>d(x)===2&&!c.includes(x))));
+  if(c.length<n)c=c.concat(shuffle(POOLW().filter(x=>x!==w&&!c.includes(x))));
+  return c.slice(0,n);
+}
+function rt(){S.rt=S.rt||{lv:0,days:{},weak:[],hist:[]};return S.rt}
+function dayRt(){const t=rt();return t.days[today()]||(t.days[today()]={})}
+function hintOf(w,r){
+  const mg=r&&r.magic,tk=w.match(TOK2);
+  return tk.map((t,i)=>{let k=STAGES[2].ko[t]||KT[t]||t.split("").map(c=>K1[c]||c).join("");
+    if(mg){if(i===tk.length-1&&t==="e")k="(안 읽어요)";else if(MAGIC[t])k=MAGIC[t]}
+    return {t,k}});
+}
+function listenOnce(target,cb){
+  const SR=SR_API();if(!SR)return cb(null);let got=false;const rec=new SR();rec.lang="en-US";rec.maxAlternatives=5;rec.interimResults=false;
+  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript.toLowerCase().replace(/[^a-z ]/g,""));cb({ok:alts.some(a=>a.split(" ").includes(target)||a===target),heard:alts[0]})};
+  rec.onerror=()=>{if(!got){got=true;cb(null)}};rec.onend=()=>{if(!got){got=true;cb({ok:false,heard:""})}};
+  try{rec.start()}catch(e){cb(null)}
+}
+/* 공통 퀴즈 엔진 (자동 채점) */
+function quizSeq(items,tag,done,back){
+  let i=0;const res=[];
+  const hd=()=>`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(tag)}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>`;
+  function fin(){done(res)}
+  function nextBtn(ok,w,extra){
+    document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}" style="display:block">${ok?"✅ 맞았어요!":`❌ 정답: <b>${esc(w)}</b>`}${extra||""}</div><button id="nx" type="button">다음</button>`;
+    document.getElementById("nx").onclick=()=>{i++;show()};
+  }
+  function rec(it,ok){res.push({t:it.t,w:it.w,ok});}
+  function show(){
+    if(i>=items.length)return fin();
+    const it=items[i];document.body.classList.remove("night");
+    if(it.t==="readpick"||it.t==="lstart"){
+      const opts=it.opts;
+      $app.innerHTML=`${hd()}<div class="card center"><div class="tag">${it.t==="lstart"?"처음 소리 찾기":"읽고 소리 찾기"}</div><div class="q">${it.t==="lstart"?"이 글자로 시작하는 소리는?":"글자를 읽고 같은 소리를 찾으세요"}</div><div class="word" style="font-size:${it.t==="lstart"?88:60}px;margin:10px 0">${esc(it.w)}</div>
+      <div class="rp">${opts.map((o,k)=>`<div class="rpr"><button class="speak" data-p="${k}" type="button">🔊 ${k+1}번</button><button class="opt" data-c="${k}" type="button">이거예요</button></div>`).join("")}</div><div id="fb"></div></div>`;
+      document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>speak(opts[+b.dataset.p]));
+      document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.c],ok=o===it.a;document.querySelectorAll("[data-c],[data-p]").forEach(x=>x.disabled=true);rec(it,ok);speak(it.a);nextBtn(ok,it.a)});
+    }else if(it.t==="spell"){
+      $app.innerHTML=`${hd()}<div class="card center"><div class="tag">듣고 쓰기</div><div class="q">들려주는 단어를 영어로 써요</div><button class="speak" id="sp" type="button" style="font-size:26px;padding:12px 28px">🔊 듣기</button><input id="an" class="inp" autocomplete="off" autocapitalize="none" spellcheck="false" style="font-size:30px;text-align:center;letter-spacing:3px" placeholder="여기에 쓰기"><button id="ck" type="button">확인</button><div id="fb"></div></div>`;
+      document.getElementById("sp").onclick=()=>speak(it.w);setTimeout(()=>speak(it.w),250);
+      const an=document.getElementById("an"),ck=()=>{const v=an.value.trim().toLowerCase();if(!v)return;const ok=v===it.w;document.getElementById("ck").remove();an.disabled=true;rec(it,ok);nextBtn(ok,it.w,ok?"":`<div class="muted">내가 쓴 것: ${esc(v)}</div>`)};
+      document.getElementById("ck").onclick=ck;an.onkeydown=e=>{if(e.key==="Enter"&&document.getElementById("ck"))ck()};
+    }else if(it.t==="say"){
+      let tries=0;
+      $app.innerHTML=`${hd()}<div class="card center"><div class="tag">소리 내어 읽기 🎤</div><div class="q">버튼을 누르고 크게 읽어요</div><div class="word" style="font-size:64px;margin:12px 0">${esc(it.w)}</div><button id="mic" type="button">🎤 읽기 시작</button><div class="muted" id="heard"></div><div id="fb"></div></div>`;
+      document.getElementById("mic").onclick=()=>{const m=document.getElementById("mic");m.disabled=true;m.textContent="듣고 있어요…";
+        listenOnce(it.w,r=>{
+          if(r===null){rec(it,null);res.pop();i++;show();return}
+          tries++;if(r.ok){m.remove();rec(it,true);nextBtn(true,it.w)}
+          else if(tries>=2){m.remove();rec(it,false);speak(it.w);nextBtn(false,it.w,`<div class="muted">들린 소리: ${esc(r.heard||"…")}</div>`)}
+          else{m.disabled=false;m.textContent="🎤 한 번 더";document.getElementById("heard").textContent=`들린 소리: ${r.heard||"…"} · 다시 해 봐요`}});};
+    }
+    document.getElementById("bk").onclick=()=>askLeave(back,"지금 하던 것은 저장되지 않아요.");
+  }
+  show();
+}
+function mkItems(r,list,mix){
+  const out=[];
+  list.forEach((w,k)=>{
+    if(r.letters&&!mix){const L=ALL.filter(a=>a.st.id==="s1"&&a.word[0]!==w&&!(w==="c"&&a.word[0]==="k")&&!(w==="k"&&a.word[0]==="c"));const right=shuffle(ALL.filter(a=>a.st.id==="s1"&&a.word[0]===w&&/^[a-z]+$/.test(a.word)))[0];
+      if(!right)return;const wr=shuffle(L).slice(0,2).map(a=>a.word);out.push({t:"lstart",w,a:right.word,opts:shuffle([right.word,...wr])});return}
+    const ty=mix||["readpick","readpick","spell","readpick","say","spell","readpick","spell","say","readpick"][k%10];
+    if(ty==="say"&&!SR_API())return out.push({t:"spell",w});
+    if(ty==="readpick")out.push({t:"readpick",w,a:w,opts:shuffle([w,...near(w,2)])});else out.push({t:ty,w});
+  });
+  return out;
+}
+function rungWords(r,n){return r.letters?shuffle(r.letters).slice(0,n):shuffle(r.words).slice(0,n)}
+function renderRoutine(){
+  nightOn(0);const t=rt(),d=dayRt(),r=RUNGS[Math.min(t.lv,RUNGS.length-1)],all=t.lv>=RUNGS.length;
+  const days=Object.keys(t.days).filter(k=>t.days[k].cleared||t.days[k].t!=null).length;
+  const st=(ok,lock)=>ok?"✅":lock?"🔒":"▶️";
+  $app.innerHTML=`<button class="back" id="bk">← 영어</button><div class="card"><h2>📅 오늘의 읽기 루틴</h2>
+  ${all?`<div class="exbox">🎉 모든 단계를 통과했어요! 아빠와 <b>파닉스 실력 평가</b>로 진짜 읽기를 확인해요.</div>`:`
+  <div class="exbox"><b>${t.lv+1}단계 · ${esc(r.n)}</b> <span class="muted"> — ${esc(r.d)}</span><br>${RUNGS.map((_,i)=>i<t.lv?"🟢":i===t.lv?"🟡":"⚪").join("")}<br><small>시험에서 <b>10문제 중 8개</b> 이상 맞혀야 다음 단계로 가요. 못 하면 보완하고 다시 봐요.</small></div>
+  ${d.cleared?`<div class="exbox">🎉 오늘 단계를 통과했어요! 다음 단계는 <b>내일</b> 열려요. 푹 쉬고 내일 만나요.</div>`:`
+  <div class="modes"><button class="mode" id="r1"><span class="ic">${st(d.w)}</span><span>① 워밍업<small>약한 단어·지난 단계 복습 (3분)</small></span></button>
+  <button class="mode" id="r2" ${d.w?"":"disabled"}><span class="ic">${st(d.l,!d.w)}</span><span>② 소리 합치기 배우기<small>새 단어를 쪼개고 합쳐 읽기 (5분)</small></span></button>
+  <button class="mode ${d.w&&d.l?"start-btn":""}" id="r3" ${d.l?"":"disabled"}><span class="ic">${st(false,!d.l)}</span><span>③ 확인 시험<small>혼자 보는 시험 · ${d.t!=null?`오늘 최고 ${d.t}점 · 다시 도전!`:"80점 이상 통과"}</small></span></button></div>`}
+  <div class="muted">${(t.weak||[]).length?`🔧 보완할 단어 ${t.weak.length}개: ${t.weak.slice(0,8).map(esc).join(", ")}`:"보완할 단어가 없어요"} · 지금까지 ${days}일 공부했어요</div>`}
+  </div>`;
+  document.getElementById("bk").onclick=()=>go("english");
+  if(!all&&!d.cleared){document.getElementById("r1").onclick=startWarm;document.getElementById("r2").onclick=startLearn;document.getElementById("r3").onclick=startTest}
+}
+function startWarm(){
+  const t=rt(),r=RUNGS[t.lv],prev=RUNGS[Math.max(0,t.lv-1)],weak=(t.weak||[]).slice(0,6);
+  const pool=prev.letters?[]:shuffle(prev.words||[]).slice(0,4);const cur=r.letters?[]:shuffle(r.words||[]).slice(0,3);
+  let ws=[...new Set([...weak,...pool,...cur])].slice(0,8);const items=ws.length?mkItems({}, ws,"readpick"):mkItems(r,rungWords(r,6));
+  quizSeq(items,"워밍업",res=>{
+    res.forEach(x=>{if(x.ok===true)t.weak=(t.weak||[]).filter(y=>y!==x.w);else if(x.ok===false&&x.t!=="lstart")t.weak=[...new Set([...(t.weak||[]),x.w])]});
+    dayRt().w=1;save();
+    const ok=res.filter(x=>x.ok).length;$app.innerHTML=`<div class="card center"><h2>워밍업 끝! 🔥</h2><div class="score">${ok}/${res.length}</div>${buddy(ok===res.length?"완벽해!":"틀린 건 보완 목록에 넣었어요","big","jump")}<button id="n" type="button">② 배우기로</button></div>`;document.getElementById("n").onclick=renderRoutine;
+  },renderRoutine);
+}
+function teachScreens(r,words,done,back){
+  let i=0;
+  function show(){
+    if(i>=words.length)return done();
+    const w=words[i],hs=hintOf(w,r);
+    $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">배우기</span><div class="bar"><i style="width:${i/words.length*100}%"></i></div><span class="qn">${i+1}/${words.length}</span></div>
+    <div class="card center"><div class="tag">소리를 하나씩 → 합쳐서</div><div class="word" style="font-size:${r.letters?90:60}px">${esc(w)}</div><div class="hs" id="hs">${hs.map((h,k)=>`<span data-k="${k}"><b>${esc(h.t)}</b><small>${esc(h.k)}</small></span>`).join("")}</div>
+    <button id="pl" type="button">▶ 소리 합치기 듣기</button><div class="muted">따라 말한 다음 눌러요</div><button class="ghost" id="nx" type="button">따라 읽었어요 ›</button></div>`;
+    document.getElementById("bk").onclick=()=>askLeave(back);
+    document.getElementById("pl").onclick=async()=>{const sp=[...document.querySelectorAll("#hs span")];for(const s of sp){s.style.background="#ffe08a";await new Promise(z=>setTimeout(z,650));s.style.background=""}speak(w)};
+    document.getElementById("nx").onclick=()=>{i++;show()};
+  }
+  show();
+}
+function startLearn(){
+  const t=rt(),r=RUNGS[t.lv];
+  teachScreens(r,rungWords(r,8),()=>{dayRt().l=1;save();$app.innerHTML=`<div class="card center"><h2>배우기 끝! 📘</h2>${buddy("이제 시험을 봐 볼까?","big","jump")}<button id="n" type="button">③ 확인 시험으로</button></div>`;document.getElementById("n").onclick=renderRoutine},renderRoutine);
+}
+function startTest(){
+  const t=rt(),r=RUNGS[t.lv],lst=rungWords(r,10),items=mkItems(r,lst);
+  quizSeq(items,"확인 시험",res=>{
+    const v=res.filter(x=>x.ok!==null),ok=v.filter(x=>x.ok).length,sc=Math.round(ok/Math.max(1,v.length)*100),miss=[...new Set(v.filter(x=>!x.ok).map(x=>x.w))],pass=sc>=80;
+    const d=dayRt();d.t=Math.max(d.t||0,sc);t.hist.push({d:today(),lv:t.lv,sc});if(t.hist.length>60)t.hist.shift();
+    if(pass){miss.forEach(w=>{t.weak=[...new Set([...(t.weak||[]),w])]});d.cleared=1;d.lvDone=t.lv;t.lv=Math.min(t.lv+1,RUNGS.length);if(S.stars!=null){S.stars+=3}}
+    else t.weak=[...new Set([...(t.weak||[]),...miss.filter(w=>!r.letters)])].slice(-30);
+    save();
+    $app.innerHTML=`<div class="card center"><h2>${pass?"통과! 🎉":"아직이에요, 보완해요 💪"}</h2><div class="score">${sc}점</div>${buddy(pass?"잘했어! 다음 단계는 내일 열려!":"틀린 것을 같이 고쳐 보자!","big",pass?"jump":"")}
+    ${pass?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ +3 별을 모았어요</div>`:""}${miss.length?`<div class="exbox">틀린 것: ${miss.map(esc).join(", ")}</div>`:""}
+    ${pass?`<button id="n" type="button">루틴으로</button>`:`<button id="fix" type="button">🔧 틀린 것 보완하기</button>`}</div>`;
+    if(pass)document.getElementById("n").onclick=renderRoutine;
+    else document.getElementById("fix").onclick=()=>remedy(r,miss.length?miss:rungWords(r,5));
+  },renderRoutine);
+}
+function remedy(r,miss){
+  let round=0;
+  const again=()=>{
+    round++;
+    teachScreens(r,miss,()=>{
+      const items=mkItems({},miss,"readpick").concat(mkItems({},miss,"spell"));
+      quizSeq(shuffle(items),"보완 확인",res=>{
+        const bad=[...new Set(res.filter(x=>x.ok===false).map(x=>x.w))],t=rt();
+        if(!bad.length||round>=3){
+          t.weak=(t.weak||[]).filter(w=>!miss.includes(w)||bad.includes(w));save();
+          $app.innerHTML=`<div class="card center"><h2>${bad.length?"여기까지!":"보완 완료! 🔧"}</h2>${buddy(bad.length?"조금 어려운 단어는 내일 또 만나요":"이제 다시 시험을 볼까?","big","jump")}<button id="n" type="button">🔁 시험 다시 보기</button><button class="ghost" id="m" type="button">루틴으로</button></div>`;
+          document.getElementById("n").onclick=startTest;document.getElementById("m").onclick=renderRoutine;
+        }else{miss=bad;again()}
+      },renderRoutine);
+    },renderRoutine);
+  };
+  again();
 }
 
 go("home");
