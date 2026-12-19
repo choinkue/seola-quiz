@@ -242,7 +242,15 @@ function exampleHTML(q){
   }
   const a=q.c[q.a]; if(/^[A-Za-z' -]+$/.test(a)){ const line=q.q.split("\n").find(l=>/\(\s*\)/.test(l)); if(line){ const en=line.replace(/\(\s*\)/,a).replace(/\s+/g," ").trim(); return `<div class="ex">📖 예문: <span class="en">${escH(en)}</span><button class="spk2" type="button" data-t="${escH(en)}">🔊</button></div>`} }
   return "" }
-function start(pool,o){ o=o||{}; EXAM=!!o.exam; qs=(o.ordered?pool.slice():shuffle(pool)).slice(0,o.n||10).map(q=>{const order=shuffle(q.c.map((c,i)=>i));return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),e:q.e,o:q,k:q._k,u:q._u}}); idx=0;res=[];window.__gain=0;renderQ(); }
+/* 같은 문제 반복 줄이기: 본 적 없는/덜 본 문제부터 고름 (seola_seen = {문제id:{n:본 횟수,t:마지막}}) */
+function seenMap(){ try{ return JSON.parse(localStorage.getItem("seola_seen")||"{}")||{} }catch(e){ return {} } }
+function pickFresh(arr,n,mark){ const S=seenMap(), id=q=>{try{return qid(q)}catch(e){return ""}};
+  const r=shuffle(arr).map(q=>({q,s:S[id(q)]||{n:0,t:0}})).sort((a,b)=>a.s.n-b.s.n||a.s.t-b.s.t).slice(0,n).map(x=>x.q);
+  if(mark){ const t=Date.now(); r.forEach(q=>{const k=id(q); if(k){const c=S[k]||{n:0,t:0}; S[k]={n:c.n+1,t}}});
+    const ks=Object.keys(S); if(ks.length>4000){ ks.sort((a,b)=>S[a].t-S[b].t).slice(0,ks.length-3000).forEach(k=>delete S[k]) }
+    try{ localStorage.setItem("seola_seen",JSON.stringify(S)) }catch(e){} }
+  return r }
+function start(pool,o){ o=o||{}; EXAM=!!o.exam; qs=(o.ordered?pool.slice():(REVIEW?shuffle(pool):pickFresh(pool,o.n||10,true))).slice(0,o.n||10).map(q=>{const order=shuffle(q.c.map((c,i)=>i));return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),e:q.e,o:q,k:q._k,u:q._u}}); idx=0;res=[];window.__gain=0;renderQ(); }
 function renderQ(){
   answered=false; setQuiz(true); const q=qs[idx], elig=canType(q.o), typ=typeMode&&elig, sp=engText(q.q);
   const qt=key==="hanja"?escH(q.q).replace(/\n\n([^\n]+)$/,"\n<span class=\"hz\">$1</span>"):escH(q.q);
@@ -288,8 +296,8 @@ function startWeak(){ REVIEW=false;
   U.forEach(x=>{const m=M[x.u]||{ok:0,n:0};x.acc=(m.ok+1)/(m.n+2);x.r=Math.random()});
   U.sort((a,b)=>a.acc-b.acc||a.r-b.r);
   const top=U.slice(0,4), pool=[], want=[3,3,2,2];
-  top.forEach((x,i)=>{shuffle(x.qs).slice(0,want[i]).forEach(q=>pool.push(q))});
-  for(const x of U.slice(4)){ if(pool.length>=10)break; shuffle(x.qs).slice(0,10-pool.length).forEach(q=>pool.push(q)) }
+  top.forEach((x,i)=>{pickFresh(x.qs,want[i],false).forEach(q=>pool.push(q))});
+  for(const x of U.slice(4)){ if(pool.length>=10)break; pickFresh(x.qs,10-pool.length,false).forEach(q=>pool.push(q)) }
   label=SHORT+" · "+top.slice(0,3).map(x=>uName(x.u).split(" · ").slice(1).join(" ")).join(", ");
   start(pool,{n:10,ordered:false}); }
 function result(){
