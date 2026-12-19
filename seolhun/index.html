@@ -604,6 +604,7 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 @media (max-height:700px){.notter img{width:84px;height:84px}.ngreet{font-size:24px}.nc{height:116px}.npill{padding:5px 10px}.npill b{font-size:24px}.npill small{font-size:15.5px}.nh{gap:5px}}
 
 
+.hs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.hs span{background:#fff6e6;border:2px solid #ffb84d;border-radius:14px;padding:6px 12px;display:flex;flex-direction:column;align-items:center}.hs b{font-size:34px;color:#1f2d57}.hs small{font-size:17px;color:#c25b00}
 .exl{text-align:left;font-size:18px;line-height:1.7;padding-left:22px;margin:8px 0}
 .exbox{background:#eef4ff;border:2px solid #b9cdfa;border-radius:16px;padding:10px 12px;margin:10px 0;font-size:17px;line-height:1.5;text-align:left;color:#2b3a67}
 .exj{display:flex;flex-direction:column;gap:10px;margin-top:14px}.exj button{font-size:22px;padding:14px 8px;border-radius:18px;border:0;color:#fff;line-height:1.3}
@@ -1248,6 +1249,7 @@ function renderEnglish(){
    <div class="modes">
     <button class="mode start-btn" id="course"><span class="ic">🎯</span><span>오늘의 30분 코스<small>${ph==="done"?"오늘 완료! 결과 보기":ph==="start"?"시작 체크 → 약점 공부 → 마무리":"이어서 하기"}</small></span></button>
     <button class="mode" id="blk"><span class="ic">🔤</span><span>글자 블록 만들기<small>듣고 알파벳 블록을 순서대로 눌러요</small></span></button>
+    <button class="mode start-btn" id="lad"><span class="ic">🧱</span><span>소리 합치기 훈련<small>${(()=>{const s=S.rl||{pass:{}};const n=LADDER.findIndex((_,i)=>!s.pass[i]);return n<0?"모두 통과!":"지금 "+(n+1)+"단계 · "+LADDER[n].n})()}</small></span></button>
     <button class="mode" id="exam"><span class="ic">📝</span><span>파닉스 실력 평가<small>${(()=>{const e=lastExam();return e?`최근: 읽기 ${e.rd}% · 가짜 단어 ${e.np}%`:"진짜 읽기 실력 확인 · 아빠 판정"})()}</small></span></button>
     <button class="mode" id="chart"><span class="ic">📋</span><span>파닉스 정리표<small>소리와 글자를 한눈에 · 눌러서 공부</small></span></button>
    </div></div>
@@ -1259,6 +1261,7 @@ function renderEnglish(){
   document.getElementById("blk").onclick=()=>go("blocks","en");
   document.getElementById("chart").onclick=()=>go("chart");
   document.getElementById("exam").onclick=renderExamIntro;
+  document.getElementById("lad").onclick=renderLadder;
   document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{chartDetail(c.dataset.k);const s=document.querySelector(".sheet");if(s){const st=document.querySelector("#st");if(st)st.onclick=()=>studySound(c.dataset.k,{free:true,onExit:renderEnglish},()=>renderEnglish());const w=document.querySelector("#wr");if(w)w.onclick=()=>renderTrace(c.dataset.k)}});
 }
 
@@ -2734,9 +2737,55 @@ function renderExamResult(r){
   ${r.slow?`<div class="muted">🐢 더듬더듬 읽은 단어 ${r.slow}개 — 빨리 읽을 때까지 같은 단어를 3번씩 읽어요</div>`:""}
   ${weak.length?`<div class="exbox">🔧 먼저 다시 할 단계: ${weak.map(s=>`<b>${esc(SNAME[s]||s)}</b>`).join(", ")}</div>`:""}${good.length?`<div class="muted">잘하는 단계: ${good.map(s=>esc(SNAME[s]||s)).join(", ")}</div>`:""}
   ${prev?`<div class="muted">지난번 ${prev.rd}% → 이번 ${r.rd}%</div>`:""}${trend?`<div class="muted">${trend}</div>`:""}
-  <button id="exb" type="button">영어 메뉴로</button><button class="ghost" id="exr" type="button">다시 평가하기</button></div>`;
+  ${r.rd<70?`<button id="exl2" type="button">🧱 소리 합치기 훈련 시작</button>`:""}<button id="exb" type="button">영어 메뉴로</button><button class="ghost" id="exr" type="button">다시 평가하기</button></div>`;
   document.getElementById("exb").onclick=()=>go("english");
+  const l2=document.getElementById("exl2");if(l2)l2.onclick=renderLadder;
   document.getElementById("exr").onclick=renderExamIntro;
+}
+
+/* ---------- 🧱 소리 합치기 훈련 (읽기 사다리): 글자 소리 → 단어 읽기, 80% 넘으면 다음 단계 ---------- */
+const K1=STAGES[0].ko;
+const LADDER=[
+ {n:"알파벳 소리",d:"글자를 보고 소리 말하기",letters:"abcdefghijklmnoprstuvwz".split("")},
+ {n:"a 단어",d:"cat · hat · can · bag",words:"cat hat bat mat sat rat fat can fan man pan van tap map cap nap bag tag rag jam".split(" ")},
+ {n:"e · i 단어",d:"bed · pen · pig · sit",words:"bed red pen hen ten net wet pet pig big pin win sit hit lip zip kid six fin dig".split(" ")},
+ {n:"o · u 단어",d:"dog · pot · sun · bus",words:"dog log pot hot mop top box fox sun bus cup bug nut hug run fun mud cut gum tub".split(" ")},
+ {n:"섞어 읽기",d:"모든 짧은 모음 단어",words:"cat pen pig dog sun bag bed sit pot cup man red hit box bus fan ten win log mud".split(" ")},
+ {n:"sh · ch · th · ck",d:"ship · chip · thin · duck",words:"ship shop fish dish chin chip chat much thin this that then duck sock back neck".split(" ")},
+ {n:"자음 블렌드",d:"frog · flag · stop · swim",words:"frog flag clap stop snap trip drum crab plum spot swim grab skip step flat".split(" ")}];
+const TOK=/sh|ch|th|ck|bl|cl|fl|gl|pl|sl|br|cr|dr|fr|gr|pr|tr|st|sp|sn|sk|sw|./g;
+function rlState(){S.rl=S.rl||{pass:{},best:{}};return S.rl}
+function renderLadder(){
+  nightOn(0);const st=rlState(),nxt=LADDER.findIndex((_,i)=>!st.pass[i]);
+  $app.innerHTML=`<button class="back" id="bk">← 영어</button><div class="card"><h2>🧱 소리 합치기 훈련</h2>
+  <div class="muted" style="font-size:18px">글자 소리를 하나씩 말하고 → 합쳐서 읽는 연습이에요. 한 단계에서 <b>10개 중 8개</b>를 읽으면 다음 단계로 가요. 아빠가 옆에서 판정해 주세요.</div>
+  <div class="modes">${LADDER.map((r,i)=>`<button class="mode ${i===nxt?"start-btn":""}" data-i="${i}"><span class="ic">${st.pass[i]?"✅":i+1}</span><span>${esc(r.n)}<small>${esc(r.d)}${st.best[i]!=null?` · 최고 ${st.best[i]}점`:""}${i===nxt?" · 지금 이 단계!":""}</small></span></button>`).join("")}</div>
+  <div class="exbox">💡 도움 버튼(🧩)을 쓰면 반만 인정돼요. 먼저 스스로 읽어 보고, 막히면 눌러요.</div></div>`;
+  document.getElementById("bk").onclick=()=>go("english");
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>runLadder(+b.dataset.i));
+}
+function runLadder(lv){
+  const R=LADDER[lv],items=R.letters?shuffle(R.letters).slice(0,10):shuffle(R.words).slice(0,10);let i=0,pts=0;const miss=[];
+  const hint=w=>{const toks=R.letters?[w]:w.match(TOK);return toks.map(t=>({t,k:(STAGES[2].ko[t])||t.split("").map(c=>K1[c]||c).join("")}))};
+  function show(){
+    if(i>=items.length)return fin();
+    const w=items[i],head=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(R.n)}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>`;let aid=0;
+    $app.innerHTML=`${head}<div class="card center"><div class="tag">${R.letters?"이 글자의 소리는?":"소리 내어 읽어 보세요"}</div><div class="word" style="font-size:${R.letters?96:64}px;margin:14px 0">${esc(w)}</div><div id="hl" style="min-height:70px"></div>
+    <button class="ghost" id="hp" type="button">🧩 소리 쪼개기 도움</button><div class="exj"><button class="jy" id="ok" type="button">✅ 읽었어요</button><button class="jn" id="no" type="button">❌ 못 읽었어요</button></div><div class="muted">아빠가 판정해 주세요</div></div>`;
+    document.getElementById("bk").onclick=()=>askLeave(renderLadder,"이번 연습은 저장되지 않아요.");
+    document.getElementById("hp").onclick=()=>{aid=1;document.getElementById("hl").innerHTML=`<div class="hs">${hint(w).map(h=>`<span><b>${esc(h.t)}</b><small>${esc(h.k)}</small></span>`).join("")}</div>${R.letters?"":`<div class="muted">소리를 하나씩 말하고 → 빠르게 합쳐요</div>`}`;if(!R.letters)speak(w)};
+    document.getElementById("ok").onclick=()=>{pts+=aid?.5:1;i++;show()};
+    document.getElementById("no").onclick=()=>{miss.push(w);i++;show()};
+  }
+  function fin(){
+    const sc=Math.round(pts/items.length*100),pass=sc>=80;const st=rlState();
+    if(st.best[lv]==null||sc>st.best[lv])st.best[lv]=sc;if(pass)st.pass[lv]=1;save();
+    $app.innerHTML=`<div class="card center"><h2>${pass?"통과! 🎉":"조금만 더!"}</h2><div class="score">${sc}점</div>${buddy(pass?"다음 단계로 가자!":"같은 단계를 한 번 더 해 봐요","big",pass?"jump":"")}
+    ${miss.length?`<div class="exbox">틀린 것: ${miss.map(esc).join(", ")}<br>👉 틀린 단어는 소리 하나하나를 말하며 3번 읽어요.</div>`:""}
+    <button id="n1" type="button">${pass&&lv<LADDER.length-1?"다음 단계 가기":"한 번 더"}</button><button class="ghost" id="n2" type="button">단계 목록</button></div>`;
+    document.getElementById("n1").onclick=()=>runLadder(pass&&lv<LADDER.length-1?lv+1:lv);document.getElementById("n2").onclick=renderLadder;
+  }
+  show();
 }
 
 go("home");
