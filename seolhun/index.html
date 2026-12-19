@@ -603,6 +603,12 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 @keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-height:700px){.notter img{width:84px;height:84px}.ngreet{font-size:24px}.nc{height:116px}.npill{padding:5px 10px}.npill b{font-size:24px}.npill small{font-size:15.5px}.nh{gap:5px}}
 
+
+.exl{text-align:left;font-size:18px;line-height:1.7;padding-left:22px;margin:8px 0}
+.exbox{background:#eef4ff;border:2px solid #b9cdfa;border-radius:16px;padding:10px 12px;margin:10px 0;font-size:17px;line-height:1.5;text-align:left;color:#2b3a67}
+.exj{display:flex;flex-direction:column;gap:10px;margin-top:14px}.exj button{font-size:22px;padding:14px 8px;border-radius:18px;border:0;color:#fff;line-height:1.3}
+.exj small{font-size:14px;font-weight:400}.jy{background:linear-gradient(#58d68d,#27ae60);box-shadow:0 4px 0 #1e8449}.jm{background:linear-gradient(#ffc24d,#f39c12);box-shadow:0 4px 0 #b9770e}.jn{background:linear-gradient(#ff8a80,#e74c3c);box-shadow:0 4px 0 #a93226}
+.exbars{margin:10px 0;text-align:left}.exbars div{position:relative;background:#e8eefc;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:18px;overflow:hidden;color:#1f2d57;z-index:0}.exbars div b{float:right}.exbars div i{position:absolute;left:0;top:0;bottom:0;background:#b9d0ff;z-index:-1;border-radius:12px}
 </style>
 </head>
 <body>
@@ -1242,6 +1248,7 @@ function renderEnglish(){
    <div class="modes">
     <button class="mode start-btn" id="course"><span class="ic">🎯</span><span>오늘의 30분 코스<small>${ph==="done"?"오늘 완료! 결과 보기":ph==="start"?"시작 체크 → 약점 공부 → 마무리":"이어서 하기"}</small></span></button>
     <button class="mode" id="blk"><span class="ic">🔤</span><span>글자 블록 만들기<small>듣고 알파벳 블록을 순서대로 눌러요</small></span></button>
+    <button class="mode" id="exam"><span class="ic">📝</span><span>파닉스 실력 평가<small>${(()=>{const e=lastExam();return e?`최근: 읽기 ${e.rd}% · 가짜 단어 ${e.np}%`:"진짜 읽기 실력 확인 · 아빠 판정"})()}</small></span></button>
     <button class="mode" id="chart"><span class="ic">📋</span><span>파닉스 정리표<small>소리와 글자를 한눈에 · 눌러서 공부</small></span></button>
    </div></div>
   <div class="card"><h2>🗺️ 내 실력 지도</h2>${legend()}${mapHTML(true)}</div>
@@ -1251,6 +1258,7 @@ function renderEnglish(){
   document.getElementById("course").onclick=()=>go("course");
   document.getElementById("blk").onclick=()=>go("blocks","en");
   document.getElementById("chart").onclick=()=>go("chart");
+  document.getElementById("exam").onclick=renderExamIntro;
   document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{chartDetail(c.dataset.k);const s=document.querySelector(".sheet");if(s){const st=document.querySelector("#st");if(st)st.onclick=()=>studySound(c.dataset.k,{free:true,onExit:renderEnglish},()=>renderEnglish());const w=document.querySelector("#wr");if(w)w.onclick=()=>renderTrace(c.dataset.k)}});
 }
 
@@ -2628,6 +2636,109 @@ function go(v,a){
   ({home:renderHomeN,myday:renderMyDay,reward:renderReward,english:renderEnglish,course:renderCourse,chart:renderChart,robots:renderRobots,sched:renderSched,note:()=>{schoolTab="meal";renderSchool()},
     school:renderSchoolStudy,math:renderMath,korean:renderKorean,dict:renderDict,hist:renderHist,hanja:renderHanja,admin:renderAdmin,wbox:()=>{window.__wbBack="myday";renderWrongBox()},blocks:()=>renderBlocks(a||"en")})[v]();
 }
+/* ---------- 파닉스 실력 평가: 그림·보기·힌트 없이 '진짜 읽기' 확인 ---------- */
+const PSEUDO=[
+ {w:"mip",ko:"밉",s:"s2"},{w:"dat",ko:"댓",s:"s2"},{w:"zug",ko:"저그",s:"s2"},{w:"lem",ko:"렘",s:"s2"},{w:"pob",ko:"팝",s:"s2"},
+ {w:"shup",ko:"셥",s:"s3"},{w:"chab",ko:"챕",s:"s3"},{w:"thim",ko:"씸",s:"s3"},
+ {w:"blem",ko:"블렘",s:"s4"},{w:"frip",ko:"프립",s:"s4"},{w:"stog",ko:"스탁",s:"s4"},{w:"clad",ko:"클랫",s:"s4"},
+ {w:"mabe",ko:"메이브",s:"s5"},{w:"fime",ko:"파임",s:"s5"},{w:"nole",ko:"노울",s:"s5"},
+ {w:"meep",ko:"미프",s:"s6"},{w:"boap",ko:"보웁",s:"s6"},{w:"taim",ko:"테임",s:"s6"},
+ {w:"nar",ko:"나르",s:"s7"},{w:"dorp",ko:"도프",s:"s7"},{w:"burk",ko:"버크",s:"s7"},
+ {w:"cowd",ko:"카우드",s:"s8"},{w:"noy",ko:"노이",s:"s8"},{w:"slout",ko:"슬라웃",s:"s8"}];
+const SNAME={s1:"알파벳 소리",s2:"단모음",s3:"이중자음",s4:"자음 블렌드",s5:"매직 e",s6:"모음 팀",s7:"r 모음",s8:"이중모음",s9:"특별한 소리",s10:"두 음절",s11:"-ing·-ed",s12:"사이트 워드"};
+function examItems(mode){
+  const pickW=(sid,n)=>shuffle(ALL.filter(a=>a.st.id===sid&&/^[a-z]+$/.test(a.word))).slice(0,n).map(a=>({k:"read",w:a.word,s:sid,real:1}));
+  const pk=(sid,n)=>shuffle(PSEUDO.filter(p=>p.s===sid)).slice(0,n).map(p=>({k:"read",w:p.w,s:p.s,real:0,ko:p.ko}));
+  const sp=(sid,n)=>shuffle(ALL.filter(a=>a.st.id===sid&&/^[a-z]{3,5}$/.test(a.word))).slice(0,n).map(a=>({k:"spell",w:a.word,s:sid}));
+  if(mode==="quick"){
+    const w=weakStages(),a=w[0]||"s2",b=w[1]||"s3";
+    return shuffle([...pickW(a,2),...pickW(b,1),...pk(a,1),...pk(b,1)]);
+  }
+  const L=[...pickW("s2",2),...pickW("s3",1),...pickW("s4",1),...pickW("s5",2),...pickW("s6",1),...pickW("s7",1),...pickW("s8",1),...pickW("s9",1),
+           ...pk("s2",1),...pk("s3",1),...pk("s4",1),...pk("s5",1),...pk("s6",1),
+           ...sp("s2",1),...sp("s3",1),...sp("s4",1),...sp("s5",1),...sp("s6",1)];
+  const reads=L.filter(x=>x.k==="read"),spells=L.filter(x=>x.k==="spell");
+  return [...reads,...spells];
+}
+function weakStages(){
+  const sc={};ALL.forEach(a=>{const v=mval(a.key);if(v!=null&&a.st.id!=="s1"){(sc[a.st.id]=sc[a.st.id]||[]).push(v)}});
+  const ex=(S.pexam||[]).slice(-1)[0];const bad=ex&&ex.by?Object.keys(ex.by).filter(s=>ex.by[s]<.6):[];
+  const arr=Object.keys(sc).map(s=>[s,sc[s].reduce((a,b)=>a+b,0)/sc[s].length]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  return [...new Set([...bad,...arr])].slice(0,3);
+}
+function lastExam(){return (S.pexam||[]).filter(x=>x.t==="full").slice(-1)[0]||(S.pexam||[]).slice(-1)[0]}
+function practiceAvg(){const v=ALL.filter(a=>a.st.id!=="s1").map(a=>mval(a.key)).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100):null}
+function renderExamIntro(){
+  nightOn(0);const le=lastExam(),pa=practiceAvg();
+  $app.innerHTML=`<button class="back" id="bk">← 영어</button><div class="card"><h2>📝 파닉스 실력 평가</h2>
+  <div class="muted" style="font-size:18px">그림·보기·힌트 없이 <b>진짜로 읽고 쓰는지</b> 확인해요.</div>
+  <ul class="exl"><li>👀 단어 읽기 (진짜 10개·가짜 5개) — <b>소리 내어 읽기, 아빠가 판정</b></li><li>✍️ 듣고 철자 쓰기 5개 — 키보드로 직접 쓰기</li><li>⏱ 약 10분 · 점수는 별(⭐)에 영향이 없어요</li></ul>
+  ${le?`<div class="exbox">최근 평가 (${esc(le.d.slice(5).replace("-","/"))}): 읽기 <b>${le.rd}%</b> · 가짜 단어 <b>${le.np}%</b>${le.sp!=null?` · 철자 <b>${le.sp}%</b>`:""}${pa!=null?`<br>연습 점수 평균 ${pa}%`:""}</div>`:""}
+  <button id="exf" type="button">📝 전체 평가 시작 (20문제)</button><button class="ghost" id="exq" type="button">👀 읽기 5단어 체크 (2분)</button><div class="muted">아빠와 함께 해 주세요. 소리 내어 읽는 문제는 아빠가 ✅🐢❌를 눌러요.</div></div>`;
+  document.getElementById("bk").onclick=()=>go("english");
+  document.getElementById("exf").onclick=()=>runExam("full");
+  document.getElementById("exq").onclick=()=>runExam("quick");
+}
+function runExam(mode){
+  const items=examItems(mode);let i=0;const res=[];
+  const fin=()=>{
+    const rd=res.filter(r=>r.k==="read"&&r.real),np=res.filter(r=>r.k==="read"&&!r.real),sp=res.filter(r=>r.k==="spell");
+    const pc=a=>a.length?Math.round(a.reduce((x,r)=>x+r.sc,0)/a.length*100):null;
+    const by={};res.forEach(r=>{(by[r.s]=by[r.s]||[]).push(r.sc)});Object.keys(by).forEach(s=>by[s]=by[s].reduce((a,b)=>a+b,0)/by[s].length);
+    const slow=res.filter(r=>r.k==="read"&&r.sc===.5).length;
+    S.pexam=S.pexam||[];const rec={d:today(),t:mode,rd:pc(rd)==null?0:pc(rd),np:pc(np)==null?0:pc(np),sp:pc(sp),by,slow,n:res.length};
+    S.pexam.push(rec);if(S.pexam.length>40)S.pexam.shift();save();renderExamResult(rec);
+  };
+  function show(){
+    if(i>=items.length)return fin();
+    const x=items[i],head=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${mode==="quick"?"읽기 체크":"실력 평가"}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>`;
+    document.body.classList.remove("night");
+    if(x.k==="read")readItem(x,head);else spellItem(x,head);
+    document.getElementById("bk").onclick=()=>askLeave(renderExamIntro,"평가 기록은 저장되지 않아요.");
+  }
+  function next(sc,extra){res.push(Object.assign({k:x_(),sc},extra||{}));i++;show()}
+  const x_=()=>items[i].k;
+  function readItem(x,head){
+    const t0=Date.now();
+    $app.innerHTML=`${head}<div class="card center"><div class="tag">${x.real?"단어 읽기":"가짜 단어 읽기 (처음 보는 글자!)"}</div><div class="q">${x.real?"소리 내어 읽어 보세요":"소리를 합쳐서 읽어 보세요"}</div><div class="word" style="font-size:64px;letter-spacing:2px;margin:18px 0">${esc(x.w)}</div>
+    <button id="rdone" type="button">다 읽었어요</button><div class="muted">그림도 소리도 없어요. 스스로 읽어 봐요!</div></div>`;
+    document.getElementById("rdone").onclick=()=>{
+      const sec=Math.round((Date.now()-t0)/1000);
+      $app.innerHTML=`${head}<div class="card center"><div class="tag">아빠가 판정해 주세요</div><div class="word" style="font-size:48px">${esc(x.w)}</div><div class="muted">읽는 데 ${sec}초${x.ko?` · 정답 소리: ${esc(x.ko)}`:""}</div>
+      ${x.real?`<button class="speak" id="hs" type="button">🔊 정답 듣기</button>`:""}
+      <div class="exj"><button class="jy" id="j1" type="button">✅ 바로 읽었어요</button><button class="jm" id="j2" type="button">🐢 더듬더듬<br><small>한 글자씩 합쳐서 읽음</small></button><button class="jn" id="j3" type="button">❌ 못 읽음·틀림</button></div></div>`;
+      const hs=document.getElementById("hs");if(hs)hs.onclick=()=>speak(x.w);
+      document.getElementById("j1").onclick=()=>next(1,{w:x.w,s:x.s,real:x.real,sec});
+      document.getElementById("j2").onclick=()=>next(.5,{w:x.w,s:x.s,real:x.real,sec});
+      document.getElementById("j3").onclick=()=>next(0,{w:x.w,s:x.s,real:x.real,sec});
+    };
+  }
+  function spellItem(x,head){
+    $app.innerHTML=`${head}<div class="card center"><div class="tag">듣고 철자 쓰기</div><div class="q">들려주는 단어를 영어로 써 보세요</div><button class="speak" id="sp" type="button" style="font-size:26px;padding:12px 28px">🔊 듣기</button>
+    <input id="an" class="inp" autocomplete="off" autocapitalize="none" spellcheck="false" style="font-size:30px;text-align:center;letter-spacing:3px" placeholder="여기에 쓰기"><button id="ck" type="button">확인</button><div class="muted">그림도 보기도 없어요. 소리만 듣고 써요.</div></div>`;
+    document.getElementById("sp").onclick=()=>speak(x.w);setTimeout(()=>speak(x.w),300);
+    const an=document.getElementById("an"),ck=()=>{const v=an.value.trim().toLowerCase();if(!v)return;next(v===x.w?1:0,{w:x.w,s:x.s,mine:v})};
+    document.getElementById("ck").onclick=ck;an.onkeydown=e=>{if(e.key==="Enter")ck()};
+  }
+  show();
+}
+function renderExamResult(r){
+  nightOn(0);const pa=practiceAvg(),prev=(S.pexam||[]).filter(x=>x.t===r.t).slice(-2,-1)[0];
+  const lvl=r.rd>=85&&r.np>=70?["🌟","거의 읽을 수 있어요!","다음 단계 단어를 더 읽어 봐요"]:r.rd>=60?["💪","읽기가 늘고 있어요","틀린 소리를 소리 내어 연습해요"]:["🌱","소리 합치기부터 천천히","글자 소리를 하나씩 말하고 합치는 연습이 필요해요"];
+  const weak=Object.keys(r.by||{}).filter(s=>r.by[s]<.6).sort(),good=Object.keys(r.by||{}).filter(s=>r.by[s]>=.85);
+  const gap=pa!=null?pa-r.rd:null;
+  const trend=(S.pexam||[]).filter(x=>x.t==="full").slice(-5).map(x=>`<span>${x.d.slice(5).replace("-","/")} <b>${x.rd}%</b></span>`).join(" → ");
+  $app.innerHTML=`<div class="card center"><h2>평가 결과 ${lvl[0]}</h2>${buddy(lvl[1],"big","jump")}<div class="muted" style="font-size:18px">${lvl[2]}</div>
+  <div class="exbars"><div>👀 진짜 단어 읽기 <b>${r.rd}%</b><i style="width:${r.rd}%"></i></div><div>🧪 가짜 단어 읽기 <b>${r.np}%</b><i style="width:${r.np}%"></i></div>${r.sp!=null?`<div>✍️ 철자 쓰기 <b>${r.sp}%</b><i style="width:${r.sp}%"></i></div>`:""}</div>
+  ${pa!=null?`<div class="exbox">📊 연습 점수 평균 <b>${pa}%</b> ↔ 진짜 읽기 <b>${r.rd}%</b><br>${gap>=20?"연습 점수가 실제 읽기보다 훨씬 높아요. 보기·그림 힌트로 맞힌 문제가 많다는 뜻이에요. 소리 내어 읽기를 더 해요.":gap>=8?"연습 점수가 조금 높아요. 읽기 연습을 늘려요.":"연습 점수와 실제 실력이 비슷해요 👍"}</div>`:""}
+  ${r.slow?`<div class="muted">🐢 더듬더듬 읽은 단어 ${r.slow}개 — 빨리 읽을 때까지 같은 단어를 3번씩 읽어요</div>`:""}
+  ${weak.length?`<div class="exbox">🔧 먼저 다시 할 단계: ${weak.map(s=>`<b>${esc(SNAME[s]||s)}</b>`).join(", ")}</div>`:""}${good.length?`<div class="muted">잘하는 단계: ${good.map(s=>esc(SNAME[s]||s)).join(", ")}</div>`:""}
+  ${prev?`<div class="muted">지난번 ${prev.rd}% → 이번 ${r.rd}%</div>`:""}${trend?`<div class="muted">${trend}</div>`:""}
+  <button id="exb" type="button">영어 메뉴로</button><button class="ghost" id="exr" type="button">다시 평가하기</button></div>`;
+  document.getElementById("exb").onclick=()=>go("english");
+  document.getElementById("exr").onclick=renderExamIntro;
+}
+
 go("home");
 
 </script>
