@@ -142,6 +142,7 @@
 .pad .pt .cl.on{outline:2px solid #7c5cd6}
 .pad canvas{display:block;width:100%;height:190px;touch-action:none;background-image:linear-gradient(#e8e2f5 1px,transparent 1px),linear-gradient(90deg,#e8e2f5 1px,transparent 1px);background-size:24px 24px}
 </style>
+<style>.cmb{white-space:nowrap;color:#e8590c;font-weight:bold}</style>
 </head>
 <body>
 <div class="wrap">
@@ -150,8 +151,8 @@
 <div class="mini" id="mini" hidden></div>
 <div id="app"></div>
 </div>
-<script src="common.js?v=20261219a"></script>
-<script src="study-data.js?v=20261219a"></script>
+<script src="common.js?v=20261223a"></script>
+<script src="study-data.js?v=20261223a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const key=new URLSearchParams(location.search).get("s")||"hist";
@@ -221,7 +222,7 @@ function menu(){
     label=SHORT+" · "+s.name+" · "+s.units[+v].name; start(s.units[+v].qs);
   });
 }
-let EXAM=false, REVIEW=false;
+let EXAM=false, REVIEW=false, combo=0, comboBonus=0;
 /* 문제마다 단원 이름표 붙이기 (정복도 집계용) */
 (function(){for(const k in STUDY){const S=STUDY[k];
   if(S.subjects) S.subjects.forEach(s=>s.units.forEach(u=>(u.qs||[]).forEach(q=>{if(!q._u){q._k=k;q._u=k+"|"+s.name+"|"+u.name}})));
@@ -234,7 +235,7 @@ function typedOk(t,ans){const v=nz(t);if(!v)return false;const al=[ans,ans.repla
 function setQuiz(on){document.body.classList.toggle("inq",on);$("lv").hidden=on;$("mini").hidden=!on;if(on)paintMini()}
 function paintMini(){const x=getXP(),I=info(x),S=STAGES[I.st],nx=STAGES[I.st+1];let pct=100;
   if(nx)pct=Math.round((x-S[0])/(nx[0]-S[0])*100);else if(I.trip>=0&&I.trip<STOPS.length)pct=Math.round((x-(TRIP_START+I.trip*TRIP_STEP))/TRIP_STEP*100);
-  $("mini").innerHTML=`<span>🐧 Lv.${I.st+1}</span><div class="mb"><i style="width:${pct}%"></i></div><span>⭐${x}</span>`}
+  $("mini").innerHTML=`<span>🐧 Lv.${I.st+1}</span><div class="mb"><i style="width:${pct}%"></i></div><span>⭐${x}</span>${combo>=2?`<span class="cmb">🔥${combo}</span>`:""}`}
 /* 영어 소리 듣기 */
 function engText(t){return t.split("\n").filter(l=>{const la=(l.match(/[A-Za-z]/g)||[]).length,ko=(l.match(/[가-힣]/g)||[]).length;return la>=3&&la>ko*1.5}).join(" ").replace(/\(\s*\)/g,"blank").trim()}
 function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
@@ -260,7 +261,7 @@ function pickFresh(arr,n,mark){ const S=seenMap(), id=q=>{try{return qid(q)}catc
     const ks=Object.keys(S); if(ks.length>4000){ ks.sort((a,b)=>S[a].t-S[b].t).slice(0,ks.length-3000).forEach(k=>delete S[k]) }
     try{ localStorage.setItem("seola_seen",JSON.stringify(S)) }catch(e){} }
   return r }
-function start(pool,o){ o=o||{}; EXAM=!!o.exam; qs=(o.ordered?pool.slice():(REVIEW?shuffle(pool):pickFresh(pool,o.n||10,true))).slice(0,o.n||10).map(q=>{const order=shuffle(q.c.map((c,i)=>i));return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),e:q.e,o:q,k:q._k,u:q._u}}); idx=0;res=[];window.__gain=0;renderQ(); }
+function start(pool,o){ o=o||{}; EXAM=!!o.exam; qs=(o.ordered?pool.slice():(REVIEW?shuffle(pool):pickFresh(pool,o.n||10,true))).slice(0,o.n||10).map(q=>{const order=shuffle(q.c.map((c,i)=>i));return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),e:q.e,o:q,k:q._k,u:q._u}}); idx=0;res=[];combo=0;comboBonus=0;window.__gain=0;renderQ(); }
 function renderQ(){
   answered=false; setQuiz(true); const q=qs[idx], elig=canType(q.o), typ=typeMode&&elig, sp=engText(q.q);
   const qt=key==="hanja"?escH(q.q).replace(/\n\n([^\n]+)$/,"\n<span class=\"hz\">$1</span>"):escH(q.q);
@@ -304,7 +305,12 @@ function finish(kind,i,typed){
   if(answered) return; answered=true; const q=qs[idx], ans=q.c[q.a];
   let ok=false, mine="모르겠음";
   if(kind==="c"){mine=q.c[i];ok=i===q.a} else if(kind==="t"){mine=typed;ok=typedOk(typed,ans)}
-  res.push({q:q.q,mine,ans,ok,unk:kind==="u"}); if(ok) addXP(1); paintMini();
+  res.push({q:q.q,mine,ans,ok,unk:kind==="u"}); if(ok) addXP(1);
+  try{attendMark()}catch(e){}
+  combo=ok?combo+1:0;
+  if(combo===3) party("3번 연속 정답!");
+  else if(combo&&combo%5===0){ if(comboBonus<3){comboBonus++;addXP(1);party(combo+"연속 정답! ⭐+1")} else party(combo+"연속 정답!") }
+  paintMini();
   try{ masteryAdd(q.u,ok); }catch(e){}
   let note="";
   try{

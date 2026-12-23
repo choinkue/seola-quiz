@@ -226,10 +226,10 @@ function penguin(mood, st, gen){
 /* 오늘 푼 결과 기록 (홈 화면 '아빠에게 보내기'용). entry: {label, ok, n, wrong:[문자열]} */
 function dayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function getDayLog(){try{const v=JSON.parse(localStorage.getItem("seola_day_log")||"null");return v&&v.date===dayKey()?v:{date:dayKey(),items:[]}}catch(e){return {date:dayKey(),items:[]}}}
-function dayLog(e){try{const v=getDayLog();const d=new Date();e.time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");v.items.push(e);v.items=v.items.slice(-40);localStorage.setItem("seola_day_log",JSON.stringify(v))}catch(x){}}
+function dayLog(e){try{const v=getDayLog();const d=new Date();e.time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");v.items.push(e);v.items=v.items.slice(-40);localStorage.setItem("seola_day_log",JSON.stringify(v))}catch(x){}try{attendMark()}catch(x){}}
 
 /* ===== 오답 복습 큐(에빙하우스 1·3·7일) · 단원별 정복도 ===== */
-const RV_STEPS=[1,3,7], MK_NAME={elem:"초등",mid:"중등",hanja:"한자",hist:"한국사"};
+const RV_STEPS=[1,3,7], MK_NAME={elem:"초등",mid:"중등",hanja:"한자",hist:"한국사",eng:"영어단어"};
 function _ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function _sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function dnum(d){d=d||new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
@@ -252,3 +252,36 @@ function reviewRight(o){
 function getMastery(){return _ld("seola_mastery",{})}
 function masteryAdd(u,ok){if(!u)return;const M=getMastery(),m=M[u]||{ok:0,n:0};m.n++;if(ok)m.ok++;M[u]=m;_sv("seola_mastery",M)}
 function uName(u){const p=u.split("|");return (MK_NAME[p[0]]||"")+" · "+p.slice(1).join(" · ")}
+
+/* ===== 연속 출석 배지 · 축하 (seola_attend = {d:["2026-12-23",…], got:{3:날짜}}) ===== */
+const ATKEY="seola_attend", BADGES=[[3,3,"🌱"],[7,7,"🌻"],[14,14,"🏅"],[30,30,"👑"]];
+function isoKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function getAttend(){const a=_ld(ATKEY,{})||{};return {d:Array.isArray(a.d)?a.d:[],got:a.got||{}}}
+function streakN(){const have=new Set(getAttend().d),d=new Date();if(!have.has(isoKey(d)))d.setDate(d.getDate()-1);let n=0;while(have.has(isoKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function attendMark(){
+  const a=getAttend(),t=isoKey(); if(!a.d.includes(t)){a.d.push(t);a.d=a.d.slice(-400);_sv(ATKEY,a)}
+  const n=streakN();
+  BADGES.forEach(([need,star,ic])=>{if(n>=need&&!a.got[need]){a.got[need]=t;_sv(ATKEY,a);addXP(star);party(ic+" "+need+"일 연속 배지! ⭐+"+star)}});
+}
+function streakHTML(){
+  const a=getAttend(),n=streakN();
+  return `<div class="streak"><b>🔥 연속 ${n}일</b><span>⭐ ${getXP()}</span></div><div class="badges">${BADGES.map(([need,star,ic])=>`<div class="bdg ${a.got[need]?"on":""}"><i>${ic}</i><span>${need}일</span><small>${a.got[need]?"받음":"⭐+"+star}</small></div>`).join("")}</div>`;
+}
+function party(msg){
+  const e=document.createElement("div");e.className="party";e.setAttribute("role","status");
+  e.innerHTML=`<span aria-hidden="true">🎉</span><b>${escH(msg)}</b><span aria-hidden="true">✨</span>`;
+  const old=document.querySelectorAll(".party").length;e.style.top=(12+old*60)+"px";
+  document.body.appendChild(e);setTimeout(()=>e.remove(),2000);
+}
+(function(){
+  const s=document.createElement("style");
+  s.textContent=`.party{position:fixed;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;max-width:92vw;white-space:nowrap;background:#fff7d6;border:3px solid #ffcf6e;border-radius:99px;padding:8px 18px;font-size:18px;color:#5b3d12;box-shadow:0 6px 18px rgba(120,80,20,.2);pointer-events:none;animation:partyin 2s ease forwards}
+  @keyframes partyin{0%{opacity:0;margin-top:-20px}12%{opacity:1;margin-top:6px}20%{margin-top:0}85%{opacity:1}100%{opacity:0}}
+  .streak{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+  .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .bdg{display:flex;flex-direction:column;align-items:center;border-radius:16px;border:2px dashed #ddd2c0;padding:6px 0;color:#8b8172;font-size:15px}
+  .bdg i{font-style:normal;font-size:26px;filter:grayscale(1);opacity:.45}.bdg.on{border:2px solid #ffcf6e;background:#fff7d6;color:#5b3d12}.bdg.on i{filter:none;opacity:1}
+  .bdg small{font-size:12px}
+  @media (prefers-reduced-motion:reduce){.party{animation:none}}`;
+  document.head.appendChild(s);
+})();

@@ -97,7 +97,7 @@
   <div class="quote" id="quote"></div>
 </div>
 
-<script src="../common.js"></script>
+<script src="../common.js?v=20261223a"></script>
 <script>
 // [단어, 품사, 정답 뜻(표시용), 인정 키워드, 출처]
 const WORDS = [
@@ -227,6 +227,7 @@ function renderQ(){
       <input type="text" id="a" placeholder="${isSp?"영어로 써 보세요":"한국어 뜻을 써 보세요"}" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${isSp?"en":"ko"}">
       <button id="btn" type="submit">확인</button>
     </form>
+    <button type="button" id="unk" style="margin-top:8px;background:#f3ece3;color:#6b5d4a;box-shadow:0 3px 0 #d9cfbf">? 잘 모르겠음</button>
     <div class="fb" id="fb"></div>
   </div>`;
   document.getElementById("logb").onclick = showLog;
@@ -235,11 +236,13 @@ function renderQ(){
   document.getElementById("f").onsubmit = e=>{
     e.preventDefault();
     if(answered){ next(); return; }
-    const v = inp.value.trim();
+    const v = unsure ? "모르겠음" : inp.value.trim();
     if(!v){ inp.focus(); return; }
-    const ok = isSp ? normEn(v)===normEn(w[0]) : checkMeaning(v, w[3]);
+    const ok = !unsure && (isSp ? normEn(v)===normEn(w[0]) : checkMeaning(v, w[3]));
     results.push({word:w[0], meaning:w[2], type:q.type, mine:v, ok});
-    answered = true; inp.readOnly = true;
+    answered = true; inp.readOnly = true; document.getElementById("unk").disabled = true;
+    if(!ok) keepReview(w);
+    try{attendMark()}catch(e){}
     if(ok) addXP(1);
     document.getElementById("pg").innerHTML = penguin(ok?"happy":"sad") + `<div class="bubble">${ok?"정답! ⭐+1":"괜찮아, 다시 외우자!"}</div>`;
     if(window.__levelUp!==undefined){ const L=window.__levelUp; delete window.__levelUp; setTimeout(()=>showLevelUp(L,()=>{document.getElementById("pg").innerHTML=penguin("happy")+`<div class="bubble">나 자랐어! 고마워 🌻</div>`;document.getElementById("btn").focus();}),500); }
@@ -252,6 +255,16 @@ function renderQ(){
     document.getElementById("btn").textContent = idx+1<qs.length ? "다음 문제 →" : "결과 보기";
     document.getElementById("btn").focus();
   };
+  let unsure = false;
+  document.getElementById("unk").onclick = ()=>{ if(answered) return; unsure = true; document.getElementById("f").requestSubmit(); };
+}
+
+/* 틀린 단어를 오답 복습(1→3→7일)에 담기 */
+function keepReview(w){
+  try{
+    const others = shuffle(Object.values(BYWORD).filter(x=>x[2]!==w[2]).map(x=>x[2])).slice(0,3);
+    reviewWrong({q:`'${w[0]}'의 뜻은?`, c:[w[2], ...new Set(others)], a:0, e:`${w[0]} = ${w[2]}`, _u:"eng|영어단어"});
+  }catch(e){}
 }
 
 function next(){ idx++; if(idx<qs.length) renderQ(); else renderResult(); }

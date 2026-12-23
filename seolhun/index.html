@@ -612,10 +612,24 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 .exj small{font-size:14px;font-weight:400}.jy{background:linear-gradient(#58d68d,#27ae60);box-shadow:0 4px 0 #1e8449}.jm{background:linear-gradient(#ffc24d,#f39c12);box-shadow:0 4px 0 #b9770e}.jn{background:linear-gradient(#ff8a80,#e74c3c);box-shadow:0 4px 0 #a93226}
 .exbars{margin:10px 0;text-align:left}.exbars div{position:relative;background:#e8eefc;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:18px;overflow:hidden;color:#1f2d57;z-index:0}.exbars div b{float:right}.exbars div i{position:absolute;left:0;top:0;bottom:0;background:#b9d0ff;z-index:-1;border-radius:12px}
 </style>
+<style>
+  .unk{display:block;width:100%;margin-top:10px;padding:10px;font-size:17px;background:#f3ece3;color:#6b5d4a;border:2px solid #e2d8c6;border-radius:16px;box-shadow:none}
+  .stline{display:flex;justify-content:flex-end;gap:12px;margin:2px 4px 0;font-size:15px;color:var(--sub)}.night .stline{color:#dbe5ff}
+  .stline .hot{color:#ff8f4d;font-weight:bold}
+  .wbst{display:flex;gap:6px;margin:8px 0}.wbst span{flex:1;background:#f6f2ea;border-radius:12px;padding:6px 0;font-size:13px;color:#6b5d4a}.wbst b{display:block;font-size:20px}
+  .party{position:fixed;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;max-width:92vw;white-space:nowrap;background:#fff7d6;border:3px solid #ffcf6e;border-radius:99px;padding:6px 18px 6px 8px;font-size:18px;color:#5b3d12;box-shadow:0 6px 18px rgba(0,0,0,.2);pointer-events:none;animation:partyin 2s ease forwards}
+  .pbud{position:relative;width:44px;height:44px}.pbud img{width:44px;height:44px;border-radius:50%;object-fit:cover}.pbud i{position:absolute;right:-6px;top:-10px;font-style:normal;font-size:20px}
+  @keyframes partyin{0%{opacity:0;margin-top:-20px}12%{opacity:1;margin-top:6px}20%{margin-top:0}85%{opacity:1}100%{opacity:0}}
+  .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+  .bdg{display:flex;flex-direction:column;align-items:center;border-radius:16px;border:2px dashed #b9c4e0;background:#fff;padding:6px 0;color:#7b8199;font-size:15px}
+  .bdg i{font-style:normal;font-size:26px;filter:grayscale(1);opacity:.45}.bdg.on{border:2px solid #ffcf6e;background:#fff7d6;color:#5b3d12}.bdg.on i{filter:none;opacity:1}.bdg small{font-size:12px}
+  .goal{margin-top:8px;background:#fff;border-radius:16px;padding:8px 12px;font-size:16px;color:#2b3a67}.goal .xpbar{margin-top:4px}
+  @media (prefers-reduced-motion:reduce){.party{animation:none}}
+</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="../study-data.js"></script>
+<script src="../study-data.js?v=20261223a"></script>
 <script>
 /* ===== 단계별 단어 데이터: [단어, 그림, 핵심 소리] ===== */
 const STAGES = [
@@ -694,6 +708,10 @@ Object.assign(KOM,{car:"자동차",star:"별",farm:"농장",shark:"상어",fork:
  rabbit:"토끼",ribbon:"리본",bubble:"거품",button:"단추",kitten:"새끼 고양이",butter:"버터",puppy:"강아지",happy:"행복한",yellow:"노란색",hello:"안녕",balloon:"풍선",pillow:"베개",ladder:"사다리",puddle:"물웅덩이",middle:"가운데",
  jumping:"뛰는 중",running:"달리는 중",swimming:"수영하는 중",singing:"노래하는 중",reading:"읽는 중",jumped:"뛰었다",played:"놀았다",walked:"걸었다",wanted:"원했다",cleaned:"청소했다",
  said:"말했다",because:"왜냐하면",could:"할 수 있었다",would:"~할 것이다",friend:"친구",people:"사람들",want:"원하다",were:"~였다",they:"그들",there:"거기에"});
+/* 2026-12-23 추가 파닉스 단어 */
+Object.entries({"s2":[["cap","🧢","a"],["rat","🐀","a"],["red","🔴","e"],["vet","🧑‍⚕️","e"],["fin","🦈","i"],["wig","💇","i"],["top","🔝","o"],["rug","🧶","u"],["mud","🟤","u"]],"s3":[["shop","🏪","sh"],["chin","🙂","ch"],["path","🛤️","th"]],"s4":[["crown","👑","cr"],["clam","🦪","cl"]],"s5":[["lake","🏞️","a"],["pine","🌲","i"],["rope","🪢","o"]],"s6":[["seal","🦭","ea"],["road","🛣️","oa"],["tail","🐕","ai"],["pool","🏊","oo"]]}).forEach(([id,w])=>STAGES.find(s=>s.id===id).words.push(...w));
+Object.assign(KOW,{"cap":"캡","rat":"랫","red":"레드","vet":"벳","fin":"핀","wig":"위그","top":"탑","rug":"러그","mud":"머드","shop":"샵","chin":"친","path":"패쓰","crown":"크라운","clam":"클램","lake":"레이크","pine":"파인","rope":"로우프","seal":"씰","road":"로우드","tail":"테일","pool":"풀"});
+Object.assign(KOM,{"cap":"야구 모자","rat":"쥐","red":"빨간색","vet":"수의사","fin":"지느러미","wig":"가발","top":"꼭대기","rug":"깔개","mud":"진흙","shop":"가게","chin":"턱","path":"오솔길","crown":"왕관","clam":"조개","lake":"호수","pine":"소나무","rope":"밧줄","seal":"물개","road":"도로","tail":"꼬리","pool":"수영장"});
 /* 가짜 단어 (처음 보는 글자 읽기용): "단계:소리" → 목록 */
 const NW={
  "s2:a":["zat","vap","jad"],"s2:e":["zet","vep","jeb"],"s2:i":["zit","vip","jib"],"s2:o":["zot","vop","jod"],"s2:u":["zut","vup","jub"],
@@ -938,7 +956,8 @@ function qCard(q,o,cb){
     <div class="word">${esc(q.word)}</div><button class="speak" id="sp">🔊 ${nw?"읽어 줄까요?":"듣기"}</button>
     <div class="opts c3">${q.opts.map(p=>`<button class="opt small" data-v="${esc(p)}">${both(st,p)}</button>`).join("")}</div>`;
   }
-  $app.innerHTML=`${head}<div class="card qcard">${body}</div><div id="sheet"></div>`;
+  $app.innerHTML=`${head}<div class="card qcard">${body}${o.mode!=="guided"?`<button class="unk" id="unk" type="button">? 잘 모르겠음</button>`:""}</div><div id="sheet"></div>`;
+  const unk=document.getElementById("unk"); if(unk) unk.onclick=()=>judge(false,"",null);
   const bk=document.getElementById("bk"); if(bk) bk.onclick=()=>askLeave(()=>{o.onExit&&o.onExit()},"오늘 코스는 이어서 할 수 있어요!");
   const sp=document.getElementById("sp"); if(sp) sp.onclick=()=>speak(q.word);
   if(q.t==="dictate"||q.t==="listen") setTimeout(()=>speak(q.word),350);
@@ -957,7 +976,7 @@ function qCard(q,o,cb){
     speak(q.word);
     if(q.t!=="dictate"){document.querySelectorAll(".opt").forEach(b=>{if(b.dataset.v===(q.t==="listen"?q.word:x.p)) b.classList.add("right")})}
     document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 이 소리는 이따 같이 공부하자!","sm","shake")}
-      <div class="ans">정답: <span>${ansText()}</span> ${q.t==="dictate"||q.t==="listen"?kw(q.word):""}</div></div><button id="nx">다음 →</button></div>`;
+      <div class="ans">정답: <span>${ansText()}</span> ${q.t==="dictate"||q.t==="listen"?kw(q.word):""}</div><div class="muted" style="font-size:16px">💡 ${esc(label(st,x.p))} → ‘${esc(st.ko[x.p]||x.p)}’ 소리</div></div><button id="nx">다음 →</button></div>`;
     document.getElementById("nx").onclick=()=>cb(false,mine);
   }
   if(q.t==="dictate"){
@@ -977,13 +996,13 @@ function qCard(q,o,cb){
 }
 /* 여러 문제 연속 */
 function runQs(qs,o,done){
-  let i=0,res=[];
+  let i=0,res=[];COMBO=0;
   const mk=()=>`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(o.tag||"")}</span><div class="bar"><i style="width:${i/qs.length*100}%"></i></div><span class="qn">${i+1}/${qs.length}</span></div>`;
   function show(){
     if(i>=qs.length) return done(res);
     const q=qs[i];
     qCard(q,{head:mk(),mode:o.mode||"normal",onExit:o.onExit},(ok,mine)=>{
-      res.push({sk:q.sk,x:q.x,type:q.t,ok,mine,q});
+      res.push({sk:q.sk,x:q.x,type:q.t,ok,mine,q});comboHit(ok);
       if(o.mast&&(o.mode||"normal")==="normal"){upd(q.sk,ok);if(!ok&&q.t!=="dictate"&&q.t!=="listen"&&mine)S.conf[q.sk]=mine;save()}
       i++;show();
     });
@@ -1420,17 +1439,22 @@ function numPad(onKey){
 }
 function runMath(u){
   const first=!(S.days[today()]&&S.days[today()]["m_"+u]);
-  const qs=Array.from({length:10},()=>genMath(u));let i=0,ok=0;const wrong=[];
+  const qs=Array.from({length:10},()=>genMath(u));let i=0,ok=0;const wrong=[];COMBO=0;
+  const toBox=q=>{const c=shuffle([...new Set([q.a,q.a+1,q.a+10,q.a>1?q.a-1:q.a+2])].map(String));boxAdd({q:q.q,c,a:c.indexOf(String(q.a)),e:q.ex.split("\n")[0],tag:"계산"},{label:"계산 연습"})};
+  const miss=q=>{comboHit(false);wrong.push(q);toBox(q);document.getElementById("unk").disabled=true;document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 풀이를 보자!","sm")}<div class="ans" style="white-space:pre-line">💡 ${esc(q.ex)}</div></div><button id="nx">다음 →</button></div>`;document.getElementById("nx").onclick=()=>{i++;show()}};
   function show(){
     if(i>=qs.length) return fin();
     const q=qs[i];let val="";
-    $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${MUNITS[u].n.split(" ")[0]}</span><div class="bar"><i style="width:${i/10*100}%"></i></div><span class="qn">${i+1}/10</span></div>
-    <div class="card center"><div class="q" style="font-size:30px">${esc(q.q)}</div><div class="word" id="v" style="min-height:70px;letter-spacing:2px">&nbsp;</div>${numPad()}</div><div id="sheet"></div>`;
+    $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${MUNITS[u].n.split(" ")[0]}</span><div class="bar"><i style="width:${i/10*100}%"></i></div><span class="qn">${i+1}/10</span></div>${statLine()}
+    <div class="card center"><div class="q" style="font-size:30px">${esc(q.q)}</div><div class="word" id="v" style="min-height:70px;letter-spacing:2px">&nbsp;</div>${numPad()}<button class="unk" id="unk" type="button">? 잘 모르겠음</button></div><div id="sheet"></div>`;
+    let done=false;
+    document.getElementById("unk").onclick=()=>{if(done)return;done=true;miss(q)};
     document.getElementById("bk").onclick=()=>askLeave(()=>go("math"));
     const v=document.getElementById("v");
     document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{
       const k=b.dataset.k;
-      if(k==="⌫")val=val.slice(0,-1);else if(k==="확인"){if(!val)return;const okk=+val===q.a;if(okk){ok++;i++;show()}else{wrong.push(q);document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 풀이를 보자!","sm")}<div class="ans" style="white-space:pre-line">${esc(q.ex)}</div></div><button id="nx">다음 →</button></div>`;document.getElementById("nx").onclick=()=>{i++;show()}}return}
+      if(done)return;
+      if(k==="⌫")val=val.slice(0,-1);else if(k==="확인"){if(!val)return;done=true;if(+val===q.a){ok++;i++;comboHit(true);show()}else miss(q);return}
       else if(val.length<6)val+=k;
       v.textContent=val||" ";
     });
@@ -1541,7 +1565,7 @@ const MATH2=[
   Q("‘육천이백삼십오’를 수로 쓰면?","6235",["6025","623","60235"],"육천=6000, 이백=200, 삼십=30, 오=5"),
   Q("5817에서 8이 나타내는 값은?","800",["80","8","8000"],"8은 백의 자리 숫자라서 800이에요."),
   Q("천 모형 3개, 백 모형 4개, 십 모형 2개, 일 모형 5개가 나타내는 수는?","3425",["3245","4325","3452"],"3000 + 400 + 20 + 5 = 3425"),
-  Q("2000 − 3000 − 4000 − ( ) 에 알맞은 수는?","5000",["4100","6000","4001"],"1000씩 뛰어 세었어요."),
+  Q("2000 → 3000 → 4000 → ( ) 에 알맞은 수는?","5000",["4100","6000","4001"],"1000씩 뛰어 세었어요."),
   Q("3475와 3457 중 더 큰 수는?","3475",["3457","같아요","알 수 없어요"],"천·백이 같으니 십의 자리를 비교해요. 7 > 5"),
   Q("1000이 7개, 10이 6개, 1이 2개인 수는?","7062",["7620","762","7602"],"7000 + 0 + 60 + 2 = 7062")],
  gen(){const t=rand(3),n=R(1100,9899);const d=String(n);
@@ -1714,7 +1738,7 @@ const KO2=[
 {id:"k12",n:"맞춤법·띄어쓰기",ic:"🔤",
  key:["받침이 있는 낱말은 소리 나는 대로가 아니라 바르게 써야 해요. (꽃이 [꼬치])","‘며칠’, ‘설거지’, ‘깨끗이’처럼 헷갈리는 낱말은 바른 모양을 외워요.","‘안’은 ‘아니’의 줄임말, ‘않’은 ‘아니하’의 줄임말이에요. (비가 안 와요 / 먹지 않아요)","띄어쓰기: 낱말과 낱말 사이는 띄어 써요. 조사(이/가/은/는)는 붙여 써요."],
  qs:[Q("‘꽃이’를 소리 나는 대로 읽으면?","[꼬치]",["[꼬시]","[꼬이]","[꽃이]"]),
-  Q("바르게 쓴 낱말은?","며칠",["몇일","며칠이","몇칠"]),
+  Q("바르게 쓴 낱말은?","며칠",["몇일","며질","몇칠"]),
   Q("바르게 쓴 낱말은?","설거지",["설겆이","설거치","설걷이"]),
   Q("‘비가 ( ) 와요.’에 알맞은 말은?","안",["않","앙","안은"]),
   Q("‘숙제를 하지 ( ) 았어요.’에 알맞은 말은?","않",["안","앙","안은"]),
@@ -1826,10 +1850,10 @@ const KO2=[
    ["‘시냇물이 ( ) 흘러요.’에 어울리는 말은?","졸졸",["쿵쿵","쾅쾅","쨍쨍"],"시냇물 소리는 졸졸이에요."],
    ["‘병아리가 ( ) 울어요.’에 어울리는 말은?","삐악삐악",["꿀꿀","음매","멍멍"],"병아리 울음소리예요."]]);
   A("k12",[
-   ["바르게 쓴 낱말은?","깨끗이",["깨끄시","깨끋이","깨끗히"],"‘깨끗이’가 바른 표기예요."],
-   ["바르게 쓴 낱말은?","설거지",["설겆이","설거찌","설걷이"],"설거지가 바른 표기예요."],
+   ["바르게 쓴 낱말은?","떡볶이",["떡뽁기","떡볶기","떡복이"],"‘떡볶이’가 바른 표기예요."],
+   ["바르게 쓴 낱말은?","찌개",["찌게","찌깨","찌꺠"],"‘찌개’가 바른 표기예요."],
    ["‘굳이’를 소리 나는 대로 읽으면?","구지",["군이","굳이","구디"],"‘ㄷ+이’는 [지]로 소리 나요."],
-   ["바르게 쓴 낱말은?","며칠",["몇일","며질","멸일"],"며칠이 바른 표기예요."],
+   ["바르게 쓴 낱말은?","베개",["배게","베게","배개"],"‘베개’가 바른 표기예요."],
    ["‘어제 책을 ( ).’에 알맞은 말은?","읽었어요",["일겄어요","일거써요","읽엇어요"],"읽었어요가 바른 표기예요."],
    ["바르게 쓴 낱말은?","낚시",["낙시","낚씨","낙씨"],"낚시가 바른 표기예요."],
    ["‘밥을 ( ) 먹었어요.’에 알맞은 말은?","맛있게",["맛잇게","마싯게","맛있개"],"맛있게가 바른 표기예요."],
@@ -1848,6 +1872,41 @@ const KO2=[
   };
   KO2.forEach(u=>{u.gen=spaceGen(u.id==="k9"||u.id==="k12"?null:u);u.sn=(u.id==="k9"||u.id==="k12")?5:8});
 })();
+
+/* ---- 2026-12-23 추가 문제 (수학 30 · 국어 22 · 한국사 13 · 한자어 16) ---- */
+(function(){
+MATH2.find(u=>u.id==="m1").qs.push(Q("1000이 3개, 100이 5개인 수는?","3500",["3050","305","350"],"3000 + 500 = 3500"),Q("7204에서 2가 나타내는 값은?","200",["20","2","2000"],"2는 백의 자리 숫자예요."),Q("100씩 뛰어 세면 4600 다음 수는?","4700",["5600","4610","4601"],"백의 자리가 1 커져요."),Q("8090과 8900 중 더 큰 수는?","8900",["8090","같아요","알 수 없어요"],"백의 자리를 비교해요."),Q("'구천오'를 수로 쓰면?","9005",["9050","9500","905"],"백과 십의 자리는 0이에요."));
+MATH2.find(u=>u.id==="m2").qs.push(Q("4 × 7 은?","28",["24","32","21"],"4단: 4, 8, 12, 16, 20, 24, 28"),Q("9 × 9 는?","81",["72","99","89"],"9단의 마지막은 81이에요."),Q("6 × 8 과 곱이 같은 것은?","8 × 6",["6 × 7","8 × 8","9 × 6"],"순서를 바꿔도 곱은 같아요."),Q("의자가 한 줄에 5개씩 6줄이면 모두 몇 개?","30개",["11개","25개","36개"],"5 × 6 = 30"),Q("1 × 8 은?","8",["1","9","18"],"1에 어떤 수를 곱하면 그 수예요."));
+MATH2.find(u=>u.id==="m3").qs.push(Q("4 m 5 cm는 몇 cm?","405 cm",["45 cm","450 cm","4005 cm"],"400 + 5 = 405"),Q("620 cm는 몇 m 몇 cm?","6 m 20 cm",["62 m 0 cm","6 m 2 cm","60 m 20 cm"],"600 cm = 6 m"),Q("5 m 40 cm + 2 m 15 cm 는?","7 m 55 cm",["7 m 25 cm","3 m 25 cm","7 m 65 cm"],"m끼리, cm끼리 더해요."),Q("6 m 70 cm − 2 m 20 cm 는?","4 m 50 cm",["8 m 90 cm","4 m 90 cm","3 m 50 cm"],"m끼리, cm끼리 빼요."),Q("내 키를 나타내기에 알맞은 것은?","약 1 m 30 cm",["약 13 m","약 13 cm","약 130 m"],"2학년 키는 1 m보다 조금 커요."));
+MATH2.find(u=>u.id==="m4").qs.push(Q("2시간은 몇 분?","120분",["60분","200분","90분"],"60 + 60 = 120"),Q("100분은 몇 시간 몇 분?","1시간 40분",["1시간","2시간","10시간"],"100 − 60 = 40"),Q("2주일은 며칠?","14일",["7일","12일","20일"],"7 + 7 = 14"),Q("3시 20분에서 30분 뒤는?","3시 50분",["4시 20분","3시 23분","3시 10분"],"20분 + 30분 = 50분"),Q("1년 6개월은 몇 개월?","18개월",["16개월","12개월","7개월"],"12 + 6 = 18"));
+MATH2.find(u=>u.id==="m5").qs.push(Q("줄넘기를 월요일 12번, 화요일 15번 했어요. 모두 몇 번?","27번",["3번","25번","17번"],"12 + 15 = 27"),Q("좋아하는 색: 빨강 6명, 파랑 9명, 노랑 4명. 가장 적은 색은?","노랑",["빨강","파랑","모두 같아요"],"4명이 가장 적어요."),Q("좋아하는 색: 빨강 6명, 파랑 9명, 노랑 4명. 합계는?","19명",["15명","18명","9명"],"6 + 9 + 4 = 19"),Q("좋아하는 색: 빨강 6명, 파랑 9명. 파랑은 빨강보다 몇 명 더 많을까요?","3명",["15명","2명","4명"],"9 − 6 = 3"),Q("많고 적음을 한눈에 비교하기 좋은 것은?","그래프",["일기","지도","편지"],"그래프는 길이로 비교할 수 있어요."));
+MATH2.find(u=>u.id==="m6").qs.push(Q("4, 8, 12, 16 다음 수는?","20",["18","24","17"],"4씩 커져요."),Q("30, 25, 20, 15 다음 수는?","10",["5","14","16"],"5씩 작아져요."),Q("● ▲ ▲ ● ▲ ▲ ● 다음에 올 모양은?","▲",["●","■","★"],"● ▲ ▲ 가 반복돼요."),Q("2, 3, 5, 8, 12 다음 수는?","17",["15","16","13"],"더하는 수가 1, 2, 3, 4, 5로 커져요."),Q("빨강, 파랑, 파랑, 빨강, 파랑, 파랑 … 7번째 색은?","빨강",["파랑","노랑","초록"],"3개가 반복되니 7번째는 첫째와 같아요."));
+KO2.find(u=>u.id==="k1").qs.push(Q("'시냇물이 졸졸 흘러요'에서 떠오르는 장면은?","작은 물이 조용히 흐르는 모습",["큰 파도가 치는 모습","불이 활활 타는 모습","눈이 쌓인 모습"],"'졸졸'은 적은 물이 흐르는 소리예요."),Q("시를 읽을 때 장면이 잘 떠오르게 해 주는 말은?","흉내 내는 말",["쪽수","글쓴이 이름","책값"],"흉내 내는 말은 모습과 소리를 생생하게 해요."));
+KO2.find(u=>u.id==="k2").qs.push(Q("다음 중 '어디에서'에 해당하는 말은?","할머니 댁에서",["지난 일요일에","동생과 함께","송편을"],"장소를 나타내는 말이에요."),Q("겪은 일 중 글감으로 가장 알맞은 것은?","처음으로 자전거를 혼자 탄 일",["아무 일도 없던 시간","생각나지 않는 일","남이 꾼 꿈"],"기억에 오래 남는 일이 좋은 글감이에요."));
+KO2.find(u=>u.id==="k3").qs.push(Q("끝말잇기: 기차 → 차표 → ( )","표지판",["기린","차고","우표"],"'차표'의 끝 글자 '표'로 시작해요."),Q("'가다'의 반대말은?","오다",["서다","뛰다","걷다"],"가다 ↔ 오다"));
+KO2.find(u=>u.id==="k4").qs.push(Q("'친구가 전학을 간다고 해서 눈물이 핑 돌았어요.' 마음은?","서운하고 슬퍼요",["신이 나요","자랑스러워요","재미있어요"],"헤어지면 서운해요."),Q("'내일 소풍 생각에 잠이 안 왔어요.' 마음은?","설레요",["화나요","지루해요","미안해요"],"기다리던 일이 있으면 설레요."));
+KO2.find(u=>u.id==="k5").qs.push(Q("노랫말을 읽을 때 알맞은 방법은?","장면을 떠올리며 리듬을 살려 읽어요",["아주 빠르게만 읽어요","한 글자씩 끊어 읽어요","소리 없이 넘겨요"],"장면과 마음을 생각하며 읽어요."),Q("'퐁당퐁당'은 무엇을 흉내 낸 말일까요?","물에 떨어지는 소리",["바람 소리","새 소리","발걸음 소리"],"돌이 물에 빠지는 소리예요."));
+KO2.find(u=>u.id==="k6").qs.push(Q("'둥글고 노란 참외'에서 색깔을 나타내는 말은?","노란",["둥글고","참외","없어요"],"'노란'은 색깔이에요."),Q("친구에게 필통을 자세히 소개하는 말은?","파란색이고 지퍼가 달린 네모난 필통이야",["그냥 필통이야","좋은 거야","몰라도 돼"],"색, 모양, 특징을 말해요."));
+KO2.find(u=>u.id==="k7").qs.push(Q("'( )에는 이를 닦고 잠자리에 들었어요.'에 알맞은 말은?","마지막",["처음","아까부터","먼저"],"하루의 끝에 한 일이에요."),Q("샌드위치를 만들 때 가장 먼저 할 일은?","손을 씻어요",["먹어요","접시를 치워요","남은 것을 버려요"],"음식을 만들기 전에 손을 씻어요."));
+KO2.find(u=>u.id==="k8").qs.push(Q("'할아버지, 진지 ( ).'에 알맞은 말은?","잡수세요",["먹어","먹어라","먹니"],"어른께는 '잡수시다'를 써요."),Q("'동생이 할머니께 물을 ( ).'에 알맞은 말은?","드렸어요",["줬다","주셨어요","먹였어요"],"할머니를 높이려면 '드리다'를 써요."));
+KO2.find(u=>u.id==="k9").qs.push(Q("겪은 일을 쓴 글의 제목으로 알맞은 것은?","처음 김치를 담근 날",["그것","아무거나","연필"],"글에서 한 일이 드러나는 제목이 좋아요."),Q("'꽃이 참 예쁘구나' 뒤에 알맞은 문장 부호는?","느낌표(!)",["물음표(?)","쉼표(,)","따옴표"],"감탄하는 마음은 느낌표로 나타내요."));
+KO2.find(u=>u.id==="k10").qs.push(Q("달리기에서 넘어져도 끝까지 뛴 친구에게 할 칭찬은?","끝까지 포기하지 않아서 멋졌어",["왜 넘어졌어?","꼴찌네","다음엔 뛰지 마"],"노력한 점을 말해 줘요."),Q("칭찬할 때 살펴보면 좋은 것은?","친구가 노력한 점",["친구의 실수만","친구 물건의 값","친구의 약점"],"노력과 좋은 행동을 찾아요."));
+KO2.find(u=>u.id==="k11").qs.push(Q("'눈이 ( ) 내려요.'에 어울리는 말은?","소복소복",["쨍쨍","멍멍","쾅쾅"],"눈이 쌓이는 모양이에요."),Q("기쁜 장면을 읽을 때 알맞은 목소리는?","밝고 힘차게",["낮고 어둡게","울먹이며","아주 작게"],"장면의 분위기에 맞춰 읽어요."));
+})();
+const HIST2=[{"q":"우리나라 최초의 나라 이름은?","c":["고조선","고려","조선","신라"],"a":0,"e":"단군왕검이 고조선을 세웠어요."},
+{"q":"하늘이 열린 것을 기념하는 날(10월 3일)은?","c":["개천절","광복절","제헌절","한글날"],"a":0,"e":"개천절은 고조선 건국을 기념해요."},
+{"q":"알에서 태어났다는 이야기가 있는 신라의 첫 임금은?","c":["박혁거세","왕건","이성계","단군"],"a":0,"e":"박혁거세가 신라를 세웠어요."},
+{"q":"삼국 시대의 세 나라는?","c":["고구려, 백제, 신라","고려, 조선, 신라","부여, 발해, 고려","백제, 조선, 가야"],"a":0,"e":"삼국은 고구려·백제·신라예요."},
+{"q":"수나라의 큰 군대를 물리친 고구려 장군은?","c":["을지문덕","이순신","유관순","세종대왕"],"a":0,"e":"살수 대첩을 이끌었어요."},
+{"q":"'대왕'이라 불리며 한글을 만든 임금은?","c":["세종대왕","광개토대왕","장수왕","정조"],"a":0,"e":"세종대왕이 훈민정음을 만들었어요."},
+{"q":"거북선을 이끌고 바다에서 싸운 장군은?","c":["이순신","강감찬","김유신","계백"],"a":0,"e":"임진왜란 때 이순신 장군이 활약했어요."},
+{"q":"한글날은 언제일까요?","c":["10월 9일","3월 1일","8월 15일","5월 5일"],"a":0,"e":"한글을 널리 알린 날을 기념해요."},
+{"q":"3·1절에 사람들이 외친 말은?","c":["대한 독립 만세","새해 복 많이 받으세요","생일 축하해","풍년이 왔네"],"a":0,"e":"1919년 3월 1일의 만세 운동이에요."},
+{"q":"나라를 되찾은 날을 기념하는 날은?","c":["광복절","현충일","어린이날","추석"],"a":0,"e":"8월 15일은 광복절이에요."},
+{"q":"나라를 위해 돌아가신 분들을 기리는 날(6월 6일)은?","c":["현충일","제헌절","개천절","한글날"],"a":0,"e":"현충일에는 조기를 달아요."},
+{"q":"우리나라 국기의 이름은?","c":["태극기","무궁기","오성기","성조기"],"a":0,"e":"태극 무늬와 네 괘가 있어요."},
+{"q":"우리나라를 대표하는 꽃은?","c":["무궁화","벚꽃","장미","해바라기"],"a":0,"e":"무궁화는 나라꽃이에요."}];
+const HJWORDS=[["學校","학교","학원","교실","학생"],["先生","선생","학생","선배","생일"],["兄弟","형제","자매","부모","사촌"],["父母","부모","형제","모녀","자녀"],["日月","일월","월일","명월","일출"],["山水","산수","산천","수산","화산"],["大小","대소","소대","대중","대수"],["東西","동서","서동","동남","남북"],["南北","남북","동서","남동","북남"],["王子","왕자","왕녀","황자","주자"],["生日","생일","내일","평일","일생"],["靑年","청년","소년","중년","장년"],["韓國","한국","외국","중국","한글"],["國民","국민","시민","주민","인민"],["萬年","만년","천년","백년","내년"],["火山","화산","화분","화상","등산"]];
 
 /* 단원 데이터 접근 */
 function unitList(sub){return sub==="math"?MATH2:KO2}
@@ -2101,7 +2160,7 @@ function wireTabs(){
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 }
 function renderHomeN(){
-  nightOn(1);
+  nightOn(1);setTimeout(checkBadges,0);
   const now=new Date(),L=lvOf(S.xp),pg=lvProg(S.xp),{r,part}=robotInfo(L),dn=subjDone(),n=dn.filter(Boolean).length,sum=todaySummary();
   const subj=[["en","영어","s1","english"],["ma","수학","s2","math"],["ko","국어","s3","korean"],["hs","한국사","s4","hist"],["hj","한자","s5","hanja"]];
   $app.innerHTML=`<div class="nh">
@@ -2133,7 +2192,7 @@ function renderMyDay(){
   <button class="nc s7" data-go="note"><span class="nci" style="font-size:36px">🔔</span><em>학교 알림</em><small>${meal?"급식 "+esc(meal[0]):"급식 · 알림장"}</small></button>
   <button class="nc s1" data-go="chart"><span class="nci" style="font-size:36px">📈</span><em>공부 기록</em><small>그래프 · 지도</small></button>
   <button class="nc s3" data-go="course"><span class="nci" style="font-size:36px">🎧</span><em>오늘 영어 코스</em><small>30분 파닉스</small></button>
-  <button class="nc s4" data-go="wbox"><span class="nci" style="font-size:36px">📦</span><em>오답 복습</em><small>${(S.wbox||[]).length}개 남았어요</small></button>
+  <button class="nc s4" data-go="wbox"><span class="nci" style="font-size:36px">📦</span><em>오답 복습</em><small>${wbDue().length?"오늘 "+wbDue().length+"개":(S.wbox||[]).length+"개 대기"}</small></button>
   <button class="nc s5" data-go="blocks"><span class="nci" style="font-size:36px">🔤</span><em>글자 블록</em><small>듣고 조립하기</small></button></div>
   <div class="npill" style="margin-top:12px"><b style="font-size:18px">오늘 공부 결과</b><small>${sum.length?esc(sum.join(" · ")):"아직 공부 전이에요"}</small></div>
   ${tabBar("myday")}</div>`;
@@ -2218,29 +2277,84 @@ function ttsQ(q){
   if(q.en||/^[A-Za-z][A-Za-z0-9 ,.'?!\-]*$/.test(t))browserSpeak(t,"en-US",0.8);
   else browserSpeak(ttsText(t),"ko-KR",0.85);
 }
-/* ---- 오답 상자 ---- */
+/* ---- 오답 상자 (1일→3일→7일 간격 복습). 예전에 담긴 문제(due 없음)는 바로 복습 대상 ---- */
+const WB_STEPS=[1,3,7];
+function isoPlus(n){const d=new Date();d.setDate(d.getDate()+n);return isoDay(d)}
+const wbSame=(x,q)=>x.q===q.q&&x.c[x.a]===q.c[q.a]&&(x.svg||"")===(q.svg||"")&&(x.big||"")===(q.big||"")&&(x.bigText||"")===(q.bigText||"");
+function wbDue(){const t=today();return (S.wbox||[]).filter(x=>!x.due||x.due<=t)}
+/* 핵심 개념 한 줄: 문제 해설이 있으면 그것, 없으면 단원 핵심정리에서 가장 가까운 줄 */
+function concept(q){
+  if(q.e)return q.e;
+  try{
+    const u=[...MATH2,...KO2].find(u=>u.qs.some(x=>x.q===q.q&&String(x.right)===String(q.c[q.a])));
+    if(u){const text=q.q+" "+q.c[q.a],gr=[];for(let i=0;i<text.length-1;i++){const g=text.slice(i,i+2);if(g.trim().length===2)gr.push(g)}
+      const score=k=>gr.filter(g=>k.includes(g)).length;return u.key.slice().sort((a,b)=>score(b)-score(a))[0]}
+  }catch(e){}
+  return "정답 ‘"+q.c[q.a]+"’ — 한 번 소리 내어 읽어 봐요.";
+}
 function boxAdd(q,o){
   try{
     if(!q||!q.c||q.a==null)return;
-    S.wbox=S.wbox||[];const key=q.q+"|"+q.c[q.a];
-    if(S.wbox.some(x=>x.q+"|"+x.c[x.a]===key))return;
-    S.wbox.push({q:q.q,c:q.c,a:q.a,e:q.e||"",svg:q.svg||"",big:q.big||"",bigText:q.bigText||"",hanjaOpts:q.hanjaOpts||false,speak:q.speak||"",tag:q.tag||"",from:(o&&o.label)||"",t:today()});
+    S.wbox=S.wbox||[];const old=S.wbox.find(x=>wbSame(x,q));
+    if(old){old.st=0;old.due=isoPlus(WB_STEPS[0]);save();return}
+    S.wbox.push({q:q.q,c:q.c,a:q.a,e:concept(q),svg:q.svg||"",big:q.big||"",bigText:q.bigText||"",hanjaOpts:q.hanjaOpts||false,speak:q.speak||"",tag:q.tag||"",from:(o&&o.label)||"",t:today(),st:0,due:isoPlus(WB_STEPS[0])});
     if(S.wbox.length>200)S.wbox=S.wbox.slice(-200);
     save();
   }catch(e){}
 }
 function renderWrongBox(){
-  nightOn(0);const n=(S.wbox||[]).length;
+  nightOn(0);const n=(S.wbox||[]).length,due=wbDue(),m=due.length;
   const back=()=>go(window.__wbBack||"math");
-  $app.innerHTML=`<button class="back" id="bk">← 돌아가기</button><div class="card center"><h2>📦 오답 복습 상자</h2>${buddy(n?`틀렸던 문제 ${n}개가 있어요. 다시 풀면 상자가 비워져요!`:"상자가 비었어요! 아주 잘하고 있어요!","big","")}
-  ${n?`<div class="muted" style="font-size:18px">맞히면 ⭐ +1 보너스!</div><button id="go1">복습 시작 (${Math.min(10,n)}문제)</button><div style="text-align:left;margin-top:10px">${S.wbox.slice(-6).reverse().map(x=>`<div class="muted" style="margin:4px 0">· ${esc((x.from||x.tag||"")+" "+(x.big||x.bigText||x.q)).slice(0,40)}</div>`).join("")}</div>`:""}</div>`;
+  const next=(S.wbox||[]).map(x=>x.due).filter(Boolean).sort()[0];
+  const stage=k=>(S.wbox||[]).filter(x=>(x.st||0)===k).length;
+  $app.innerHTML=`<button class="back" id="bk">← 돌아가기</button><div class="card center"><h2>📦 오답 복습 상자</h2>${buddy(!n?"상자가 비었어요! 아주 잘하고 있어요.":m?`오늘 다시 풀 문제가 ${m}개 있어요. 세 번 맞히면 졸업이에요!`:`오늘 복습은 끝! 다음 복습은 ${esc(next.slice(5).replace("-","월 "))}일이에요.`)}
+  ${n?`<div class="wbst">${WB_STEPS.map((d,k)=>`<span><b>${stage(k)}</b>${d}일 뒤 단계</span>`).join("")}</div>`:""}
+  ${m?`<div class="muted" style="font-size:18px">맞히면 ⭐ +1 보너스!</div><button id="go1">복습 시작 (${Math.min(10,m)}문제)</button><div style="text-align:left;margin-top:10px">${due.slice(-6).reverse().map(x=>`<div class="muted" style="margin:4px 0">• ${esc(x.big||x.bigText||x.q)}</div>`).join("")}</div>`:""}</div>`;
   document.getElementById("bk").onclick=back;
   const g=document.getElementById("go1");if(g)g.onclick=()=>{
-    const pick=shuffle(S.wbox).slice(0,10).map(x=>Object.assign({},x));let gain=0;
+    const pick=shuffle(wbDue()).slice(0,10).map(x=>{const right=x.c[x.a],c=shuffle(x.c);return Object.assign({},x,{c,a:c.indexOf(right)})});let gain=0;
     runMCQ({items:pick,tag:"오답 복습",label:"오답 복습",bankKey:"wbox",review:1,
-      onAnswer:(q,good)=>{if(good){S.wbox=S.wbox.filter(x=>!(x.q===q.q&&x.c[x.a]===q.c[q.a]));S.stars=(S.stars||0)+1;gain++;save()}},
+      onAnswer:(q,good)=>{
+        const it=S.wbox.find(x=>wbSame(x,q));if(!it)return;
+        if(good){it.st=(it.st||0)+1;if(it.st>=WB_STEPS.length)S.wbox=S.wbox.filter(x=>x!==it);else it.due=isoPlus(WB_STEPS[it.st]);S.stars=(S.stars||0)+1;gain++}
+        else{it.st=0;it.due=isoPlus(WB_STEPS[0])}
+        save();
+      },
       reviewGain:()=>gain,onBack:renderWrongBox});
   };
+}
+/* ---------- 연속 정답 콤보 · 출석 배지 · 축하 ---------- */
+let COMBO=0;
+const SBADGE=[[3,3,"🌱"],[7,5,"🔥"],[14,10,"🏅"],[30,20,"👑"]];
+function party(msg){
+  const e=document.createElement("div");e.className="party";e.setAttribute("role","status");
+  e.innerHTML=`<span class="pbud"><img src="${BUDDY}" alt="">${S.deco?`<i>${DECO[S.deco]}</i>`:""}</span><b>${esc(msg)}</b>`;
+  e.style.top=(10+document.querySelectorAll(".party").length*66)+"px";
+  document.body.appendChild(e);setTimeout(()=>e.remove(),2000);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)starBurst(innerWidth/2,e.offsetTop+30);
+}
+function comboHit(ok){
+  if(!ok){COMBO=0;return}
+  COMBO++;
+  if(COMBO===3)party("3번 연속 정답!");
+  else if(COMBO%5===0){
+    if(!S.cb||S.cb.d!==today())S.cb={d:today(),n:0};
+    if(S.cb.n<5){S.cb.n++;S.stars=(S.stars||0)+1;save();party(COMBO+"연속! ⭐ +1")}else party(COMBO+"연속 정답!");
+  }
+}
+function statLine(){return `<div class="stline"><span>⭐ ${S.stars||0}</span><span>🔥 ${flameDays()}일</span><span class="${COMBO>=2?"hot":""}">콤보 ${COMBO}</span></div>`}
+function checkBadges(){
+  const n=flameDays();S.badge=S.badge||{};
+  SBADGE.forEach(([need,star,ic])=>{if(n>=need&&!S.badge[need]){S.badge[need]=today();S.stars=(S.stars||0)+star;save();party(`${ic} ${need}일 연속 배지! ⭐ +${star}`)}});
+}
+function badgeHTML(){
+  S.badge=S.badge||{};
+  return `<div class="badges">${SBADGE.map(([need,star,ic])=>`<div class="bdg ${S.badge[need]?"on":""}"><i>${ic}</i><span>${need}일</span><small>${S.badge[need]?"받음":"⭐+"+star}</small></div>`).join("")}</div>`;
+}
+function goalLine(){
+  const nx=SHOP.filter(x=>x.p>0&&!S.own[x.id]).sort((a,b)=>a.p-b.p)[0];if(!nx)return "";
+  const left=nx.p-(S.stars||0);
+  return `<div class="goal">${nx.ic} ${esc(nx.n)}${left>0?`까지 ⭐ ${left}`:" — 지금 살 수 있어요!"}<div class="xpbar"><i style="width:${Math.min(100,(S.stars||0)/nx.p*100)}%"></i></div></div>`;
 }
 /* ---- SVG 문제 ---- */
 function clockSVG(h,m){
@@ -2381,7 +2495,7 @@ SHOP.push({id:"th_day",t:"theme",v:"day",n:"맑은 낮",ic:"☀️",p:0},{id:"th
  {id:"dc_cap",t:"deco",v:"cap",n:"야구모자",ic:"🧢",p:25},{id:"dc_head",t:"deco",v:"head",n:"헤드폰",ic:"🎧",p:25},{id:"dc_grad",t:"deco",v:"grad",n:"졸업모",ic:"🎓",p:30});
 let RSEL=null;
 function renderReward(){
-  nightOn(1);S.coupons=S.coupons||[];S.cuse=S.cuse||[];
+  checkBadges();nightOn(1);S.coupons=S.coupons||[];S.cuse=S.cuse||[];
   const items=SHOP.map(x=>({k:"s",id:x.id,x})).concat(S.coupons.map(c=>({k:"c",id:c.id,c})));
   if(!RSEL||!items.some(i=>i.id===RSEL))RSEL=S.deco?"dc_"+S.deco:"dc_none";
   const isOwn=x=>x.p===0||S.own[x.id],isOn=x=>(S[x.t]||"")===x.v;
@@ -2389,7 +2503,8 @@ function renderReward(){
   const L=lvOf(S.xp),sh=S.shelf.filter(Boolean),{r:cr,part}=robotInfo(L),r=sh.length?sh[0]:cr;
   const un=S.cuse.filter(x=>!x.u);
   $app.innerHTML=`<div class="nh"><div class="ngreet" style="margin-top:10px">⭐ 보상 상점</div>
-  <div class="npill"><b>⭐ ${S.stars||0}</b><small>문제를 풀고 미션을 하면 별이 모여요</small></div>
+  <div class="npill"><b>⭐ ${S.stars||0}</b><small>문제를 풀고 미션을 하면 별이 모여요 · 5연속 정답 ⭐+1</small></div>
+  <div class="rsec">🔥 연속 출석 ${flameDays()}일</div>${badgeHTML()}${goalLine()}
   <button class="nrob" id="rr"><div class="nrobi">${robotSVG(r,sh.length?10:part,40,true)}</div><div class="nrobt"><div>🤖 내 로봇 방 가기 ›</div><small style="color:#cfe0ff">진열장 · 이름 · 지구 되찾기 지도</small></div></button>
   <div class="rprev" id="rpv"></div><div id="rmsg" class="repmsg"></div>
   ${sec("deco","🦦 수달 꾸미기")}${sec("theme","🎨 홈 배경")}${sec("skin","🤖 로봇 색깔")}
@@ -2492,26 +2607,30 @@ function hjQ(x,pool,type){
 }
 /* ---------- 객관식 공용 엔진 ---------- */
 function runMCQ(o){
-  const items=o.items;let i=0,ok=0;const wrong=[];
+  const items=o.items;let i=0,ok=0;const wrong=[];COMBO=0;
   function show(){
     if(i>=items.length)return fin();
     const q=items[i];
-    $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(o.tag||"")}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>
+    $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(o.tag||"")}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>${statLine()}
     <div class="card center">${q.tag?`<div class="tag">${esc(q.tag)}</div>`:""}<div class="q">${esc(q.q)}</div><button class="speak sm" id="spq" type="button">🔊 듣기</button>${q.svg?`<div class="qsvg">${q.svg}</div>`:""}${q.big?`<div class="word hj">${esc(q.big)}</div>`:""}${q.bigText?`<div class="word" style="font-size:36px;letter-spacing:0">${esc(q.bigText)}</div>`:""}
-    <div class="opts ${q.hanjaOpts?"c2":"c1"}">${q.c.map((t,k)=>`<button class="opt ${q.hanjaOpts?"hj":""}" data-k="${k}">${esc(t)}</button>`).join("")}</div></div><div id="sheet"></div>`;
+    <div class="opts ${q.hanjaOpts?"c2":"c1"}">${q.c.map((t,k)=>`<button class="opt ${q.hanjaOpts?"hj":""}" data-k="${k}">${esc(t)}</button>`).join("")}</div><button class="unk" id="unk" type="button">? 잘 모르겠음</button></div><div id="sheet"></div>`;
     document.getElementById("bk").onclick=()=>askLeave(o.onBack);
     document.getElementById("spq").onclick=()=>ttsQ(q);
     let done=false;
-    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-      if(done)return;done=true;const k=+b.dataset.k,good=k===q.a;
-      b.classList.add(good?"right":"wrong");
+    const answer=(b,unsure)=>{
+      if(done)return;done=true;const good=!!b&&+b.dataset.k===q.a;
+      if(b)b.classList.add(good?"right":"wrong");
+      document.getElementById("unk").disabled=true;
       if(o.onAnswer)o.onAnswer(q,good);
+      comboHit(good);
       if(good){ok++;setTimeout(()=>{i++;show()},650);return}
       wrong.push(q);if(!o.review)boxAdd(q,o);document.querySelectorAll(".opt")[q.a].classList.add("right");
       if(q.speak)speakKo(q.speak);
-      document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 같이 알아보자!","sm","shake")}<div class="ans" style="font-size:20px">정답: <span>${esc(q.c[q.a])}</span><br><span class="muted" style="font-size:16px">${esc(q.e||"")}</span></div></div><button id="nx">다음 →</button></div>`;
+      document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy(unsure?"모를 땐 물어보는 게 최고야!":"괜찮아, 같이 알아보자!","sm","shake")}<div class="ans" style="font-size:20px">정답: <span>${esc(q.c[q.a])}</span><br><span class="muted" style="font-size:16px">💡 ${esc(concept(q))}</span></div></div><button id="nx">다음 →</button></div>`;
       document.getElementById("nx").onclick=()=>{i++;show()};
-    });
+    };
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+    document.getElementById("unk").onclick=()=>answer(null,true);
   }
   function fin(){
     if(o.review){const g=o.reviewGain?o.reviewGain():0;$app.innerHTML=`<div class="card center"><h2>오답 복습 결과</h2><div class="score">${ok}/${items.length}</div>${g?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ 보너스 +${g} · 맞힌 ${ok}개는 상자에서 비웠어요!</div>`:`<div class="muted">아직 상자에 남은 문제는 다음에 또 도전해요</div>`}${buddy(ok===items.length?"전부 맞혔어! 상자가 비었어!":"조금만 더 하면 돼!","big","jump")}<button class="ghost" id="bk2">돌아가기</button></div>`;document.getElementById("bk2").onclick=o.onBack;return}
@@ -2548,10 +2667,12 @@ function hjProgress(lv){const p=hjPool(lv);return {n:p.filter(x=>(hmv(x.c)||0)>=
 function renderHanja(){
   $app.innerHTML=`<button class="back" id="bk">← 홈</button><div class="card"><h2>🈶 한자 공부</h2><div class="muted">한자를 보고 훈과 음을 맞혀요. 급수를 골라 보세요.</div>
   <div class="modes">${["7","6","5","all"].map(lv=>{const p=hjProgress(lv);return `<button class="mode" data-lv="${lv}"><span class="ic">${lv==="7"?"🥉":lv==="6"?"🥈":lv==="5"?"🥇":"🎲"}</span><span>${HJLV[lv]} 문제<small>익힌 한자 ${p.n}/${p.t}${S.bank&&S.bank["hj"+lv]!=null?` · 첫 도전 최고 ${S.bank["hj"+lv]}%`:""}</small></span></button>`}).join("")}
+  <button class="mode" id="hw"><span class="ic">📝</span><span>한자어 읽기<small>學校·先生 같은 낱말</small></span></button>
   <button class="mode" id="tb"><span class="ic">📋</span><span>한자 급수표<small>눌러서 훈·음 듣기</small></span></button></div></div>`;
   document.getElementById("bk").onclick=()=>go("home");
   document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>startHanja(b.dataset.lv));
   document.getElementById("tb").onclick=()=>renderHJTable("7");
+  document.getElementById("hw").onclick=startHJWords;
 }
 function renderHJTable(lv){
   const p=hjPool(lv);
@@ -2568,9 +2689,14 @@ function startHanja(lv){
     similar:q=>{const x=pool.find(y=>y.c===q.ch);return hjQ(x,pool,q.hanjaOpts?"A":"B")}});
 }
 
+function startHJWords(){
+  const all=HJWORDS.map(w=>{const right=w[1],c=shuffle(w.slice(1,5));return {q:"이 한자어를 바르게 읽은 것은?",big:w[0],c,a:c.indexOf(right),e:`${w[0]} 은(는) ‘${right}’`,speak:right,tag:"한자어 읽기"}});
+  const items=shuffle(freshPick(all.map(x=>x),"hjw",10));markSeen(items,"hjw");
+  runMCQ({items,tag:"한자어",label:"한자어 읽기 결과",bankKey:"hjw",onBack:renderHanja});
+}
 /* ---------- 한국사 (설아 기본 문제 재사용) ---------- */
 function histGroups(){
-  try{return STUDY.hist.groups.filter(g=>g.all||/^기본/.test(g.name))}catch(e){return []}
+  try{return STUDY.hist.groups.filter(g=>g.all||/^기본/.test(g.name)).concat([{id:"s2",name:"기본 · 2학년 쉬운 역사",qs:HIST2}])}catch(e){return []}
 }
 function histAllQs(){return histGroups().filter(g=>!g.all).flatMap(g=>g.qs.map(q=>({...q,g:g.id})))}
 function renderHist(){
