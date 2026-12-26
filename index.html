@@ -422,7 +422,7 @@ function paintReviewBadges(){
 }
 function paintMastery(){
   const M=getMastery(), g={}, us=[];
-  for(const u in M){const k=u.split("|")[0], m=M[u]; (g[k]=g[k]||{ok:0,n:0}); g[k].ok+=m.ok; g[k].n+=m.n; if(m.n>=2) us.push([u,m.ok/m.n,m.n])}
+  for(const u in M){const k=u.split("|")[0], m=M[u]; (g[k]=g[k]||{ok:0,n:0}); g[k].ok+=m.ok; g[k].n+=m.n; if(m.n>=2&&!isLockedU(u)) us.push([u,m.ok/m.n,m.n])}
   const rows=Object.keys(MK_NAME).filter(k=>g[k]).map(k=>{const p=Math.round(g[k].ok/g[k].n*100),c=p>=80?"#8fd694":p>=60?"#ffd23f":"#ff8f8f";return `<div class="mr"><span>${MK_NAME[k]}</span><div class="pb"><i style="width:${p}%;background:${c}"></i></div><span>${p}%</span></div>`}).join("");
   us.sort((a,b)=>a[1]-b[1]);
   $("mastery").innerHTML='<div style="font-size:19px">📊 정복도 (누적 정답률)</div>'+(rows||'<div class="muted" style="margin-top:8px">문제를 풀면 과목별 정복도가 나와요</div>')+(us.length?`<div class="wk2">약한 단원: ${us.slice(0,3).map(x=>escH(uName(x[0]))+" "+Math.round(x[1]*100)+"%").join(" · ")}</div>`:"");
