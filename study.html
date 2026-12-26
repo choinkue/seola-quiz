@@ -189,10 +189,11 @@
 <div class="upd"><a class="homebtn" href="./">🏠 홈</a><a class="homebtn" id="tolist" href="./#study">← 공부 목록</a><span id="stitle"></span></div>
 <div class="card lvbox" id="lv"></div>
 <div class="mini" id="mini" hidden></div>
+<div id="resume"></div>
 <div id="app"></div>
 </div>
-<script src="report.js?v=20261227a"></script>
-<script src="common.js?v=20261227a"></script>
+<script src="report.js?v=20261228a"></script>
+<script src="common.js?v=20261228a"></script>
 <script src="study-data.js?v=20261227a"></script>
 <script src="study-winter.js?v=20261226a"></script>
 <script src="study-hackers.js?v=20261226b"></script>
@@ -384,7 +385,22 @@ const CJK=/[一-鿿]/;
 function canType(o){const t=o.c[o.a]; return t.length<=14&&!CJK.test(t)&&(/수학/.test(o._u||"")||o._k==="hanja"||/^[A-Za-z' -]+$/.test(t))}
 const nz=x=>String(x).replace(/\s+/g,"").replace(/[.,!?'"]+$/,"").toLowerCase();
 function typedOk(t,ans){const v=nz(t);if(!v)return false;const al=[ans,ans.replace(/^[a-zA-Z]\s*=\s*/,""),ans.replace(/(개|점|번|명|도|배|살|년)$/,"")].map(nz);return al.includes(v)}
-function setQuiz(on){document.body.classList.toggle("inq",on);$("lv").hidden=on;$("mini").hidden=!on;if(on)paintMini()}
+function setQuiz(on){document.body.classList.toggle("inq",on);$("lv").hidden=on;$("mini").hidden=!on;if(on)paintMini();paintResume(on)}
+/* 중간 저장 · 이어풀기: 한 문제라도 풀면 저장, 결과가 나오면 비워요 */
+let sid="";
+function saveResume(){ _sv(RESUME_KEY,{v:1,sid,s:key,qs,res,label,exam:EXAM,review:REVIEW,path,combo,comboBonus,gain:window.__gain||0,levelUp:window.__levelUp,at:Date.now()}) }
+function isSaved(){const v=getResume();return !!v&&v.sid===sid}
+function resumeQuiz(v){
+  if(v.s!==key){location.href="study.html?s="+encodeURIComponent(v.s)+"&resume=1";return}
+  sid=v.sid;qs=v.qs;res=v.res;label=v.label;EXAM=!!v.exam;REVIEW=!!v.review;path=Array.isArray(v.path)?v.path:[];combo=v.combo||0;comboBonus=v.comboBonus||0;window.__gain=v.gain||0;
+  if(v.levelUp!==undefined&&v.levelUp!==null)window.__levelUp=v.levelUp;
+  idx=res.length; idx<qs.length?renderQ():result();
+}
+function paintResume(hide,then){
+  const b=$("resume"), v=hide?null:getResume(); b.innerHTML=v?resumeBannerHTML(v):""; if(!v) return;
+  b.querySelector(".rsm-go").onclick=e=>{e.preventDefault();b.innerHTML="";resumeQuiz(v)};
+  b.querySelector(".rsm-new").onclick=()=>{if(confirm("풀던 문제를 지우고 새로 시작할까요?")){clearResume();b.innerHTML="";then&&then()}};
+}
 function paintMini(){const x=getXP(),I=info(x),S=STAGES[I.st],nx=STAGES[I.st+1];let pct=100;
   if(nx)pct=Math.round((x-S[0])/(nx[0]-S[0])*100);else if(I.trip>=0&&I.trip<STOPS.length)pct=Math.round((x-(TRIP_START+I.trip*TRIP_STEP))/TRIP_STEP*100);
   $("mini").innerHTML=`<span>🐧 Lv.${I.st+1}</span><div class="mb"><i style="width:${pct}%"></i></div><span>⭐${x}</span>${combo>=2?`<span class="cmb">🔥${combo}</span>`:""}`}
@@ -413,7 +429,7 @@ function pickFresh(arr,n,mark){ const S=seenMap(), id=q=>{try{return qid(q)}catc
     const ks=Object.keys(S); if(ks.length>4000){ ks.sort((a,b)=>S[a].t-S[b].t).slice(0,ks.length-3000).forEach(k=>delete S[k]) }
     try{ localStorage.setItem("seola_seen",JSON.stringify(S)) }catch(e){} }
   return r }
-function start(pool,o){ o=o||{}; EXAM=!!o.exam; qs=(o.ordered?pool.slice():(REVIEW?shuffle(pool):pickFresh(pool,o.n||10,true))).slice(0,o.n||10).map(q=>{const order=shuffle(q.c.map((c,i)=>i));return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),e:q.e,o:q,k:q._k,u:q._u}}); idx=0;res=[];combo=0;comboBonus=0;window.__gain=0;renderQ(); }
+function start(pool,o){ o=o||{}; EXAM=!!o.exam; qs=(o.ordered?pool.slice():(REVIEW?shuffle(pool):pickFresh(pool,o.n||10,true))).slice(0,o.n||10).map(q=>{const order=shuffle(q.c.map((c,i)=>i));return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),e:q.e,o:q,k:q._k,u:q._u}}); idx=0;res=[];combo=0;comboBonus=0;window.__gain=0;sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);renderQ(); }
 function renderQ(){
   answered=false; setQuiz(true); const q=qs[idx], elig=canType(q.o), typ=typeMode&&elig, sp=engText(q.q);
   let qt=key==="hanja"?escH(q.q).replace(/\n\n([^\n]+)$/,"\n<span class=\"hz\">$1</span>"):escH(q.q);
@@ -480,6 +496,7 @@ function finish(kind,i,typed){
   const nd=document.querySelector("#app details.note");
   if(nt&&nd){ $("fb").insertAdjacentHTML("beforeend",`<button type="button" class="ghost" id="seenote">📌 관련 개념 카드 보기</button>`); $("seenote").onclick=()=>{nd.open=true;nd.scrollIntoView({behavior:"smooth",block:"start"})}; }
   $("fb").querySelectorAll(".spk2").forEach(b=>b.onclick=()=>speak(b.dataset.t));
+  saveResume();
   $("nx").style.display="block"; $("nx").textContent=idx+1<qs.length?"다음 문제 →":"결과 보기"; $("nx").onclick=()=>{idx++; idx<qs.length?renderQ():result()};
   $("nx").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
@@ -503,6 +520,7 @@ function startWeak(){ REVIEW=false;
   label=SHORT+" · "+top.slice(0,3).map(x=>uName(x.u).split(" · ").slice(1).join(" ")).join(", ");
   start(pool,{n:10,ordered:false}); }
 function result(){
+  if(isSaved()) clearResume();
   setQuiz(false);
   const ok=res.filter(r=>r.ok).length, n=res.length, pct=Math.round(ok/n*100), bonus=n>=10?(5+(pct===100?10:0)):2;
   addXP(bonus); const wrong=res.filter(r=>!r.ok);
@@ -519,7 +537,12 @@ function result(){
   $("again").onclick=SPECIAL?(key==="review"?startReview:startWeak):menu;
   if(window.__levelUp!==undefined){const L=window.__levelUp;delete window.__levelUp;setTimeout(()=>showLevelUp(L,renderLv),600);}
 }
-$("tolist").onclick=e=>{ if(document.body.classList.contains("inq")){ e.preventDefault(); if(confirm("풀던 문제를 그만두고 목록으로 갈까요?")){ if(SPECIAL) location.href="./#study"; else menu(); } } else if(!SPECIAL&&path.length){ e.preventDefault(); path.pop(); menu(); } };
-if(key==="review") startReview(); else if(key==="weak") startWeak(); else menu();
+$("tolist").onclick=e=>{ if(document.body.classList.contains("inq")){ e.preventDefault(); if(confirm(isSaved()?"지금까지 푼 것은 저장돼요. 목록으로 갈까요?":"풀던 문제를 그만두고 목록으로 갈까요?")){ if(SPECIAL) location.href="./#study"; else menu(); } } else if(!SPECIAL&&path.length){ e.preventDefault(); path.pop(); menu(); } };
+(function(){
+  const v=getResume(), go=key==="review"?startReview:key==="weak"?startWeak:menu;
+  if(v&&v.s===key&&new URLSearchParams(location.search).get("resume")==="1"){ history.replaceState(null,"","study.html?s="+encodeURIComponent(key)); return resumeQuiz(v); }
+  if(SPECIAL&&v){ setQuiz(false); paintResume(false,go); return; }   // 복습·약점은 바로 시작하지 않고 먼저 물어봐요
+  go();
+})();
 </script>
 </body></html>
