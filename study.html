@@ -136,13 +136,31 @@
 .pad{margin:12px 0 4px;border:2px dashed #cdb9ee;border-radius:14px;background:#fffdf7;overflow:hidden}
 .pad .pt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#f3ecff}
 .pad .pt b{font-size:14px;margin-right:auto}
-.pad .pt button{border:0;border-radius:10px;padding:5px 9px;font:inherit;font-size:13px;background:#fff;box-shadow:0 1px 0 #d9c9f3}
+.pad .pt button{width:auto;margin:0;color:#4a3a6a;border:0;border-radius:10px;padding:5px 9px;font:inherit;font-size:13px;background:#fff;box-shadow:0 1px 0 #d9c9f3}
 .pad .pt button.on{background:#7c5cd6;color:#fff}
-.pad .pt .cl{width:20px;height:20px;padding:0;border-radius:50%;box-shadow:none;border:2px solid #fff}
+.pad .pt .cl{flex:none;width:20px;height:20px;padding:0;border-radius:50%;box-shadow:none;border:2px solid #fff}
 .pad .pt .cl.on{outline:2px solid #7c5cd6}
 .pad canvas{display:block;width:100%;height:190px;touch-action:none;background-image:linear-gradient(#e8e2f5 1px,transparent 1px),linear-gradient(90deg,#e8e2f5 1px,transparent 1px);background-size:24px 24px}
 </style>
 <style>.cmb{white-space:nowrap;color:#e8590c;font-weight:bold}</style>
+<style>
+  .psg{font-family:"Nunito","Gowun Dodum",sans-serif;font-size:19px;font-weight:400;line-height:1.55;background:#fffaf0;border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+  .fb .why{margin-top:8px;font-size:17px;color:var(--ink);background:#fff;border-radius:10px;padding:8px 10px;word-break:keep-all;overflow-wrap:anywhere}
+  .fb .why ul{margin:6px 0 0;padding-left:18px}.fb .why li{margin-top:4px}
+  .hk h3{font-size:19px;margin:18px 0 2px}.hk .bk2{font-size:14px;color:var(--sub);margin-bottom:6px}
+  .hk .hr{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .hk label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:17px;cursor:pointer}
+  .hk label.on{background:#fff6dc;border-color:#f0bf2a}
+  .hk input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+  .hk label span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hk label .mp{flex:none;font-size:12px;margin:0}
+  .hk .nb{flex:none;width:48px;height:48px;margin:0;padding:0;font-size:18px;border-radius:14px;background:#f3ece3;color:var(--ink);box-shadow:none}
+  .hk .quick{display:flex;gap:6px;margin-top:10px}.hk .quick button{flex:1;margin:0;padding:0;height:40px;font-size:14px;border-radius:12px;background:#f3ece3;color:var(--ink);box-shadow:none;white-space:nowrap}
+  .hkbar{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--line);margin:14px -22px -26px;padding:10px 22px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 22px 22px}
+  .hkbar .nsel{display:flex;gap:6px}.hkbar .nsel button{flex:1;margin:0;padding:0;height:40px;font-size:16px;background:#fff;color:var(--accent);border:2px solid var(--accent);box-shadow:none}
+  .hkbar .nsel button.on{background:var(--accent);color:#fff}
+  .hkbar #hkgo{margin-top:8px;padding:0 4px;height:54px;font-size:16px;letter-spacing:0;white-space:nowrap}
+</style>
 <style>
   details.note{margin-top:12px;background:#fff8e6;border:2px solid #f3dd8a;border-radius:16px;padding:10px 12px;text-align:left;color:var(--ink);font-size:17px}
   details.note summary{font-weight:bold;cursor:pointer}
@@ -159,9 +177,10 @@
 <div class="mini" id="mini" hidden></div>
 <div id="app"></div>
 </div>
-<script src="common.js?v=20261226a"></script>
+<script src="common.js?v=20261226b"></script>
 <script src="study-data.js?v=20261223a"></script>
 <script src="study-winter.js?v=20261226a"></script>
+<script src="study-hackers.js?v=20261226b"></script>
 <script>
 const $=id=>document.getElementById(id);
 const key=new URLSearchParams(location.search).get("s")||"hist";
@@ -186,7 +205,7 @@ function btn(i,name,n,extra,us){return `<button class="opt" data-i="${i}" ${extr
 function noteOf(u){const p=String(u||"").split("|"), S=STUDY[p[0]]; if(!S||!S.subjects) return null;
   const s=S.subjects.find(x=>x.name===p[1]), un=s&&s.units.find(x=>x.name===p[2]); return un&&un.note||null}
 function noteHTML(n,open){
-  return `<details class="note" ${open?"open":""}><summary>📌 핵심 개념 &amp; 공식 노트</summary><ul>${n.lines.map(l=>`<li>${escH(l)}</li>`).join("")}</ul><table>${n.table.map((r,i)=>`<tr>${r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")}</tr>`).join("")}</table><div class="tip">💡 ${escH(n.tip)}</div></details>`;
+  return `<details class="note" ${open?"open":""}><summary>${escH(n.title||"📌 핵심 개념 & 공식 노트")}</summary><ul>${n.lines.map(l=>`<li>${escH(l)}</li>`).join("")}</ul><table>${n.table.map((r,i)=>`<tr>${r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")}</tr>`).join("")}</table><div class="tip">💡 ${escH(n.tip)}</div></details>`;
 }
 function unitPage(s,u){
   $("app").innerHTML=`<div class="card"><a class="back" href="#" id="bk">← 뒤로</a><h2 class="sec">${escH(u.name)}</h2>${noteHTML(u.note,true)}<button id="go" type="button">🎯 문제 풀기 (${Math.min(10,u.qs.length)}문제)</button></div>`;
@@ -194,9 +213,58 @@ function unitPage(s,u){
   $("go").onclick=()=>{label=SHORT+" · "+s.name+" · "+u.name; start(u.qs)};
   scrollTo(0,0);
 }
+/* 📘 해커스: 원하는 단원만 멀티 체크 → 체크한 범위에서 출제 */
+const HK_SEL="seola_hackers_sel", HK_N="seola_hackers_n";
+const hkUnits=()=>STUDY.hackers.subjects.flatMap(s=>s.units.map(u=>({s,u})));
+function hkSel(){ const v=_ld(HK_SEL,[]); return new Set(Array.isArray(v)?v:[]) }
+function hkPool(units,n){   // 체크한 단원이 골고루 나오게 한 문제씩 돌아가며 뽑기
+  const Qs=units.map(u=>pickFresh(u.qs,u.qs.length,false)), out=[], order=shuffle(Qs.map((x,i)=>i));
+  for(let r=0;out.length<n&&Qs.some(x=>x.length>r);r++) for(const i of order){ if(out.length<n&&Qs[i][r]) out.push(Qs[i][r]) }
+  return shuffle(pickFresh(out,out.length,true));
+}
+function hkStart(units,n){
+  const short=u=>u.name.replace(/^(Ch\.\d+|UNIT \d+).*/,"$1");
+  label=SHORT.replace(" 진도 체크","")+" · "+(units.length>3?units.slice(0,3).map(short).join(", ")+` 외 ${units.length-3}`:units.map(short).join(", "));
+  const pool=hkPool(units,n); start(pool,{n:pool.length,ordered:true});
+}
+function hkMenu(){
+  const sel=hkSel(); let n=[10,15,20].includes(_ld(HK_N,10))?_ld(HK_N,10):10;
+  $("app").innerHTML=`<div class="card hk"><h2 class="sec">${escH(SUB.title)}</h2><div class="muted">${escH(SUB.hint)}</div>`+
+    SUB.subjects.map((s,i)=>`<h3>${escH(s.name)}</h3><div class="bk2">${escH(s.book)}</div>`+
+      s.units.map(u=>`<div class="hr"><label><input type="checkbox" data-id="${u.id}" ${sel.has(u.id)?"checked":""}><span>${escH(u.name)}</span>${mTag([uKey(s,u)])}</label><button type="button" class="nb" data-note="${u.id}" aria-label="${escH(u.name)} 핵심 노트">📌</button></div>`).join("")).join("")+
+    `<div class="quick"><button type="button" id="hknone">모두 해제</button></div>
+    <div class="hkbar"><div class="nsel">${[10,15,20].map(v=>`<button type="button" data-n="${v}">${v}문제</button>`).join("")}</div><button type="button" id="hkgo"></button></div></div>`;
+  const picked=()=>hkUnits().filter(x=>sel.has(x.u.id)).map(x=>x.u);
+  const paint=()=>{
+    $("app").querySelectorAll(".hk input").forEach(c=>c.parentNode.classList.toggle("on",c.checked));
+    $("app").querySelectorAll("[data-n]").forEach(b=>b.classList.toggle("on",+b.dataset.n===n));
+    const us=picked(), m=Math.min(n,cnt(us.map(u=>u.qs))); $("hkgo").disabled=!us.length;
+    $("hkgo").textContent=us.length?`체크한 범위로 문제 풀기 (${us.length}단원 · ${m}문제)`:"단원을 체크해 주세요";
+  };
+  $("app").querySelectorAll(".hk input").forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);_sv(HK_SEL,[...sel]);paint()});
+  $("app").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{n=+b.dataset.n;_sv(HK_N,n);paint()});
+  $("app").querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>{const x=hkUnits().find(x=>x.u.id===b.dataset.note);hkNote(x.u)});
+  $("hknone").onclick=()=>{sel.clear();_sv(HK_SEL,[]);$("app").querySelectorAll(".hk input").forEach(c=>c.checked=false);paint()};
+  $("hkgo").onclick=()=>{const us=picked(); if(us.length) hkStart(us,n)};
+  paint();
+}
+function hkNote(u){
+  const y=scrollY;
+  $("app").innerHTML=`<div class="card"><a class="back" href="#" id="bk">← 뒤로</a><h2 class="sec">${escH(u.name)}</h2>${noteHTML(u.note,true)}<button id="go" type="button">🎯 이 단원만 풀기 (${u.qs.length}문제)</button></div>`;
+  $("bk").onclick=e=>{e.preventDefault();menu();scrollTo(0,y)};
+  $("go").onclick=()=>hkStart([u],u.qs.length);
+  scrollTo(0,0);
+}
+/* 오답 해설: 고른 보기가 왜 안 되는지 + 다른 오답 보기 */
+function whyHTML(q,mine){
+  const W=q.o.why; if(!W) return "";
+  const hit=Object.keys(W).find(k=>nz(k)===nz(mine)), rest=q.c.filter(c=>W[c]&&c!==hit);
+  return `<div class="why">${hit?`❌ <b>‘${escH(hit)}’</b>이(가) 안 되는 이유<br>${escH(W[hit])}`:""}<details ${hit?"":"open"}><summary>다른 보기 해설</summary><ul>${rest.map(c=>`<li><b>${escH(c)}</b><br>${escH(W[c])}</li>`).join("")}</ul></details></div>`;
+}
 function menu(){
   if(SPECIAL){location.href="./#study";return}
   REVIEW=false; setQuiz(false);
+  if(key==="hackers") return hkMenu();
   let h=`<div class="card">`;
   if(path.length) h+=`<a class="back" href="#" id="bk">← 뒤로</a>`;
   if(SUB.groups){                       // 한국사: 기본(4~6급) / 심화(1~3급) 상자 → 시대별
@@ -286,7 +354,8 @@ function pickFresh(arr,n,mark){ const S=seenMap(), id=q=>{try{return qid(q)}catc
 function start(pool,o){ o=o||{}; EXAM=!!o.exam; qs=(o.ordered?pool.slice():(REVIEW?shuffle(pool):pickFresh(pool,o.n||10,true))).slice(0,o.n||10).map(q=>{const order=shuffle(q.c.map((c,i)=>i));return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),e:q.e,o:q,k:q._k,u:q._u}}); idx=0;res=[];combo=0;comboBonus=0;window.__gain=0;renderQ(); }
 function renderQ(){
   answered=false; setQuiz(true); const q=qs[idx], elig=canType(q.o), typ=typeMode&&elig, sp=engText(q.q);
-  const qt=key==="hanja"?escH(q.q).replace(/\n\n([^\n]+)$/,"\n<span class=\"hz\">$1</span>"):escH(q.q);
+  let qt=key==="hanja"?escH(q.q).replace(/\n\n([^\n]+)$/,"\n<span class=\"hz\">$1</span>"):escH(q.q);
+  if(q.k==="hackers"){ const i=q.q.indexOf("\n\n"); if(i>0) qt=escH(q.q.slice(0,i))+`<div class="psg">${escH(q.q.slice(i+2))}</div>`; }
   $("app").innerHTML=`<div class="bar"><i style="width:${idx/qs.length*100}%"></i></div><div class="top"><span>${idx+1} / ${qs.length}</span><span>맞은 개수 ${res.filter(r=>r.ok).length}</span></div>
   <div class="card"><div class="qtop">${elig?`<div class="seg"><button type="button" data-m="0" class="${typ?"":"on"}">객관식</button><button type="button" data-m="1" class="${typ?"on":""}">직접 입력</button></div>`:"<span></span>"}${sp?`<button class="spk" id="spk" type="button">🔊 듣기</button>`:""}</div><div class="q">${qt}</div>`+
   (typ?`<input type="text" id="ti" placeholder="정답을 직접 써 보세요" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="tok" type="button">확인</button>`:q.c.map((c,i)=>`<button class="opt" data-i="${i}">${"①②③④⑤"[i]} ${escH(c)}</button>`).join(""))+
@@ -297,7 +366,7 @@ function renderQ(){
   if(typ){ $("tok").onclick=()=>{const v=$("ti").value.trim(); if(v) finish("t",0,v)}; $("ti").onkeydown=e=>{if(e.key==="Enter"){const v=$("ti").value.trim(); if(v) finish("t",0,v)}}; }
   $("unk").onclick=()=>finish("u");
   try{ mountPad(q) }catch(e){}
-  const nt=noteOf(q.u); if(nt) $("unk").insertAdjacentHTML("afterend",noteHTML(nt,false));
+  const nt=noteOf(q.u); if(nt&&!(q.u||"").startsWith("hackers|Reading")) $("unk").insertAdjacentHTML("afterend",noteHTML(nt,false));   // 리딩 단어장은 답을 고른 뒤에
 }
 
 /* 연습장 (손글씨 메모) — 문제 아래. 수학·과학은 펼쳐서 시작, 풀이는 저장하지 않음 */
@@ -343,8 +412,10 @@ function finish(kind,i,typed){
   $("app").querySelectorAll("button.opt").forEach((x,k)=>{x.disabled=true; if(k===q.a)x.classList.add("ok"); else if(kind==="c"&&k===i)x.classList.add("no")});
   if($("ti")) $("ti").disabled=true; if($("tok")) $("tok").disabled=true; $("unk").disabled=true;
   $("fb").className="fb "+(ok?"ok":"no");
-  $("fb").innerHTML=(ok?"<b>정답! 🎉</b>":kind==="u"?"<b>괜찮아요, 같이 확인해 봐요 🤝</b>":"<b>아쉬워요 😢</b>")+(ok?"":`<div class="ans">정답: <b>${escH(ans)}</b></div>`)+`<div class="ans">💡 핵심 개념: ${escH(q.e)}</div>`+exampleHTML(q)+(note?`<div class="rvnote">${note}</div>`:"");
-  const nt=ok?null:noteOf(q.u), nd=document.querySelector("#app details.note");
+  $("fb").innerHTML=(ok?"<b>정답! 🎉</b>":kind==="u"?"<b>괜찮아요, 같이 확인해 봐요 🤝</b>":"<b>아쉬워요 😢</b>")+(ok?"":`<div class="ans">정답: <b>${escH(ans)}</b></div>`)+`<div class="ans">💡 핵심 개념: ${escH(q.e)}</div>`+(ok?"":whyHTML(q,mine))+exampleHTML(q)+(note?`<div class="rvnote">${note}</div>`:"");
+  const nt=ok?null:noteOf(q.u);
+  if(nt&&!document.querySelector("#app details.note")) $("unk").insertAdjacentHTML("afterend",noteHTML(nt,false));
+  const nd=document.querySelector("#app details.note");
   if(nt&&nd){ $("fb").insertAdjacentHTML("beforeend",`<button type="button" class="ghost" id="seenote">📌 관련 개념 카드 보기</button>`); $("seenote").onclick=()=>{nd.open=true;nd.scrollIntoView({behavior:"smooth",block:"start"})}; }
   $("fb").querySelectorAll(".spk2").forEach(b=>b.onclick=()=>speak(b.dataset.t));
   $("nx").style.display="block"; $("nx").textContent=idx+1<qs.length?"다음 문제 →":"결과 보기"; $("nx").onclick=()=>{idx++; idx<qs.length?renderQ():result()};
@@ -354,13 +425,13 @@ function finish(kind,i,typed){
 function startReview(){ REVIEW=true; label=SHORT; const due=reviewDue();
   if(!due.length){ setQuiz(false); const nx=getReview().map(x=>x.due).sort()[0]; const f=n=>`${Math.floor(n%10000/100)}월 ${n%100}일`;
     $("app").innerHTML=`<div class="card center"><div style="font-size:48px">🎉</div><b>오늘 복습할 문제가 없어요!</b><div class="muted" style="margin-top:6px">${nx?`다음 복습은 ${f(nx)}이에요`:"문제를 풀다 틀리면 여기서 다시 복습할 수 있어요"}</div><a class="mi" style="margin-top:14px;display:block" href="./#study">← 공부 목록</a></div>`; return; }
-  start(due.map(x=>({q:x.q,c:x.c,a:x.a,e:x.e,_u:x.u,_k:(x.u||"").split("|")[0]})),{n:15}); }
+  start(due.map(x=>({q:x.q,c:x.c,a:x.a,e:x.e,why:x.why,_u:x.u,_k:(x.u||"").split("|")[0]})),{n:15}); }
 function startWeak(){ REVIEW=false;
   const M=getMastery(), U=[];
   for(const k in STUDY){const S=STUDY[k];
     if(S.subjects) S.subjects.forEach(s=>s.units.forEach(u=>{if((u.qs||[]).length) U.push({u:k+"|"+s.name+"|"+u.name,qs:u.qs})}));
     else if(S.groups) S.groups.forEach(g=>{if(!g.mock&&!g.all&&(g.qs||[]).length) U.push({u:k+"|"+g.name,qs:g.qs})});}
-  for(let i=U.length-1;i>=0;i--) if(U[i].u.startsWith("w6|")&&!M[U[i].u]) U.splice(i,1);
+  for(let i=U.length-1;i>=0;i--) if(/^(w6|hackers)\|/.test(U[i].u)&&!M[U[i].u])   /* 선행·해커스는 풀어 본 단원만 */ U.splice(i,1);
   U.forEach(x=>{const m=M[x.u]||{ok:0,n:0};x.acc=(m.ok+1)/(m.n+2);x.r=Math.random()});
   U.sort((a,b)=>a.acc-b.acc||a.r-b.r);
   const top=U.slice(0,4), pool=[], want=[3,3,2,2];

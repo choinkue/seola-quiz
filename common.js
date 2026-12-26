@@ -237,7 +237,7 @@ function winterMark(items){
 }
 
 /* ===== 오답 복습 큐(에빙하우스 1·3·7일) · 단원별 정복도 ===== */
-const RV_STEPS=[1,3,7], MK_NAME={elem:"초등",mid:"중등",hanja:"한자",hist:"한국사",eng:"영어단어", w6:"초6선행"};
+const RV_STEPS=[1,3,7], MK_NAME={elem:"초등",mid:"중등",hanja:"한자",hist:"한국사",eng:"영어단어", w6:"초6선행", hackers:"해커스"};
 function _ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function _sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function dnum(d){d=d||new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
@@ -247,8 +247,8 @@ function getReview(){const r=_ld("seola_review",[]);return Array.isArray(r)?r:[]
 function reviewDue(){const t=dnum();return getReview().filter(x=>x.due<=t)}
 function reviewWrong(o){
   const L=getReview(), id=qid(o), it=L.find(x=>x.id===id);
-  if(it){it.st=0;it.due=dplus(RV_STEPS[0]);it.d=dnum()}
-  else L.push({id,q:o.q,c:o.c,a:o.a,e:o.e||"",u:o._u||"",d:dnum(),st:0,due:dplus(RV_STEPS[0])});
+  if(it){it.st=0;it.due=dplus(RV_STEPS[0]);it.d=dnum();if(o.why)it.why=o.why}
+  else L.push({id,q:o.q,c:o.c,a:o.a,e:o.e||"",u:o._u||"",d:dnum(),st:0,due:dplus(RV_STEPS[0]),...(o.why?{why:o.why}:{})});
   _sv("seola_review",L.slice(-300));
 }
 function reviewRight(o){

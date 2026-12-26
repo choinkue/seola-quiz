@@ -636,6 +636,27 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
   .hintb{background:#fff8e6;color:#7a4a0c;border:2px solid #f3dd8a;font-size:18px}
   .toast.p3ov .toast-in{background:#fff;max-height:86vh;overflow:auto}
 </style>
+<style>
+  /* 한자·과목 화면: 두꺼운 입체 그림자를 덜고 높이·간격을 맞춰요 */
+  .calm{word-break:keep-all}
+  .calm .modes{gap:8px}
+  .calm .mode{min-height:64px;margin:0;padding:8px 12px;gap:10px;border:2px solid #dbe8f6!important;border-radius:16px!important;background:#f7fbff!important;box-shadow:none!important}
+  .calm .mode:active{transform:none;background:#eaf4ff!important}
+  .calm .mode .ic{flex:none;width:36px;text-align:center;font-size:28px;filter:none}
+  .calm .mode>span:not(.ic){flex:1;min-width:0;line-height:1.3}
+  .calm .mode small{font-size:14px;line-height:1.35}
+  .calm .mode.locked{background:#f3f4f6!important;border-style:dashed!important;opacity:.85}
+  .calm .row{gap:6px}.calm .row button{height:42px;margin:8px 0 0;padding:0;font-size:16px;box-shadow:none}
+  .chips.subj{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .chips.subj .chip{flex:1 1 96px;min-width:0;height:42px;margin:0;padding:0 4px;font-size:15px;white-space:nowrap;border:2px solid #b9d4f5;border-radius:12px;box-shadow:none}
+  .chips.subj .chip:active{transform:none;box-shadow:none}
+  .hjset{margin-top:12px;border-top:1px solid #e3ecf6;padding-top:10px}
+  .hjrow{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+  .hjset .sw{flex:none;width:52px;height:30px;margin:0;padding:3px;border:0;border-radius:99px;background:#cfd8e3;box-shadow:none;display:flex}
+  .hjset .sw i{width:24px;height:24px;border-radius:50%;background:#fff}
+  .hjset .sw.on{background:#2f80ed;justify-content:flex-end}
+  .hjset .hjsub{display:block;width:100%;height:40px;margin:8px 0 0;padding:0;font-size:15px;border-radius:12px;background:#f1f5fa;color:#4a5b78;border:0;box-shadow:none}
+</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -799,7 +820,7 @@ function both(st,p){return `${esc(label(st,p))}<span class="upc">${esc(upper(st,
 
 /* ---------- 저장 ---------- */
 const LS="seolhun_v2";
-function defaults(){return {mast:{},conf:{},due:{},days:{},xp:0,dayxp:{},names:{},shelf:[0,0,0,0,0,0,0,0],sched:{},stars:0,own:{},wbox:[],coupons:[],cuse:[],theme:"night",deco:"",skin:"",mis:{},dict:[],notes:[],meal:{},hist:[],seen:{},mathBest:{}}}
+function defaults(){return {mast:{},conf:{},due:{},days:{},xp:0,dayxp:{},names:{},shelf:[0,0,0,0,0,0,0,0],sched:{},stars:0,own:{},wbox:[],coupons:[],cuse:[],theme:"night",deco:"",skin:"",mis:{},dict:[],notes:[],meal:{},hist:[],seen:{},mathBest:{},hanja_unlock_5:false,wbox5bak:[]}}
 function loadS(){try{const v=JSON.parse(localStorage.getItem(LS)||"{}");return Object.assign(defaults(),v)}catch(e){return defaults()}}
 let S=loadS();
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -1489,7 +1510,7 @@ function runMath(u){
   show();
 }
 function renderSchoolStudy(){
-  $app.innerHTML=`<button class="back" id="bk">← 홈</button><div class="card"><h2>🏫 학교 공부</h2><div class="modes">
+  $app.innerHTML=`<button class="back" id="bk">← 홈</button><div class="card calm"><h2>🏫 학교 공부</h2><div class="modes">
   <button class="mode" id="m"><span class="ic">➗</span><span>수학<small>2학년 2학기 단원별 핵심정리·문제</small></span></button>
   <button class="mode" id="k"><span class="ic">📝</span><span>국어<small>2학년 2학기 단원별 핵심정리·문제·받아쓰기</small></span></button></div></div>`;
   document.getElementById("bk").onclick=()=>go("home");
@@ -1949,7 +1970,7 @@ function mkSimilar(u){return u.gen?(q=>mkItem(u.gen())):null}
 /* 단원 목록 */
 function subjMenu(sub){
   const isM=sub==="math",L=unitList(sub),B=S.bank||{};
-  $app.innerHTML=`<button class="back" id="bk">← 학교 공부</button><div class="chips"><button class="chip" id="cx1" type="button">${isM?"🎲 섞어 풀기":"✏️ 받아쓰기"}</button><button class="chip" id="cx2" type="button">${isM?"🧮 계산 연습":"🎲 전체 섞어 풀기"}</button><button class="chip" id="cx3" type="button">${isM?"📦 오답 복습":"🔤 낱말 블록"}</button></div><div class="card"><h2>${isM?"➗ 수학 · 2학년 2학기":"📝 국어 · 2학년 2학기"}</h2><div class="muted">단원을 누르면 핵심정리와 문제가 나와요.</div>
+  $app.innerHTML=`<button class="back" id="bk">← 학교 공부</button><div class="chips subj"><button class="chip" id="cx1" type="button">${isM?"🎲 섞어 풀기":"✏️ 받아쓰기"}</button><button class="chip" id="cx2" type="button">${isM?"🧮 계산 연습":"🎲 전체 섞어 풀기"}</button><button class="chip" id="cx3" type="button">${isM?"📦 오답 복습":"🔤 낱말 블록"}</button></div><div class="card calm"><h2>${isM?"➗ 수학 · 2학년 2학기":"📝 국어 · 2학년 2학기"}</h2><div class="muted">단원을 누르면 핵심정리와 문제가 나와요.</div>
   <div class="modes">${L.map(u=>`<button class="mode" data-u="${u.id}"><span class="ic">${u.ic}</span><span>${esc(u.n)}<small>핵심정리 + 문제${B[sub+"_"+u.id]!=null?` · 첫 도전 최고 ${B[sub+"_"+u.id]}%`:""}</small></span></button>`).join("")}
   <button class="mode" id="mix"><span class="ic">🎲</span><span>전체 섞어 풀기<small>모든 단원에서 10문제</small></span></button>
   ${isM?`<button class="mode" id="pr"><span class="ic">🧮</span><span>계산 연습<small>덧셈·뺄셈·곱셈·나눗셈·시간 단위</small></span></button>`
@@ -2204,7 +2225,7 @@ function renderMyDay(){
   <button class="nc s7" data-go="note"><span class="nci" style="font-size:36px">🔔</span><em>학교 알림</em><small>${meal?"급식 "+esc(meal[0]):"급식 · 알림장"}</small></button>
   <button class="nc s1" data-go="chart"><span class="nci" style="font-size:36px">📈</span><em>공부 기록</em><small>그래프 · 지도</small></button>
   <button class="nc s3" data-go="course"><span class="nci" style="font-size:36px">🎧</span><em>오늘 영어 코스</em><small>30분 파닉스</small></button>
-  <button class="nc s4" data-go="wbox"><span class="nci" style="font-size:36px">📦</span><em>오답 복습</em><small>${wbDue().length?"오늘 "+wbDue().length+"개":(S.wbox||[]).length+"개 대기"}</small></button>
+  <button class="nc s4" data-go="wbox"><span class="nci" style="font-size:36px">📦</span><em>오답 복습</em><small>${wbDue().length?"오늘 "+wbDue().length+"개":wbList().length+"개 대기"}</small></button>
   <button class="nc s5" data-go="blocks"><span class="nci" style="font-size:36px">🔤</span><em>글자 블록</em><small>듣고 조립하기</small></button></div>
   <div class="npill" style="margin-top:12px"><b style="font-size:18px">오늘 공부 결과</b><small>${sum.length?esc(sum.join(" · ")):"아직 공부 전이에요"}</small></div>
   ${tabBar("myday")}</div>`;
@@ -2293,7 +2314,9 @@ function ttsQ(q){
 const WB_STEPS=[1,3,7];
 function isoPlus(n){const d=new Date();d.setDate(d.getDate()+n);return isoDay(d)}
 const wbSame=(x,q)=>x.q===q.q&&x.c[x.a]===q.c[q.a]&&(x.svg||"")===(q.svg||"")&&(x.big||"")===(q.big||"")&&(x.bigText||"")===(q.bigText||"");
-function wbDue(){const t=today();return (S.wbox||[]).filter(x=>!x.due||x.due<=t)}
+/* 5급 잠금 중에는 상자에 남아 있는 5급 한자는 지우지 않고 복습에서만 빼요 */
+function wbList(){return (S.wbox||[]).filter(x=>S.hanja_unlock_5||!isHJ5Item(x))}
+function wbDue(){const t=today();return wbList().filter(x=>!x.due||x.due<=t)}
 /* 핵심 개념 한 줄: 문제 해설이 있으면 그것, 없으면 단원 핵심정리에서 가장 가까운 줄 */
 function concept(q){
   if(q.e)return q.e;
@@ -2315,16 +2338,16 @@ function boxAdd(q,o){
   }catch(e){}
 }
 function renderWrongBox(){
-  nightOn(0);const n=(S.wbox||[]).length,due=wbDue(),m=due.length;
+  nightOn(0);const box=wbList(),n=box.length,due=wbDue(),m=due.length;
   const back=()=>go(window.__wbBack||"math");
-  const next=(S.wbox||[]).map(x=>x.due).filter(Boolean).sort()[0];
-  const stage=k=>(S.wbox||[]).filter(x=>(x.st||0)===k).length;
+  const next=box.map(x=>x.due).filter(Boolean).sort()[0];
+  const stage=k=>box.filter(x=>(x.st||0)===k).length;
   $app.innerHTML=`<button class="back" id="bk">← 돌아가기</button><div class="card center"><h2>📦 오답 복습 상자</h2>${buddy(!n?"상자가 비었어요! 아주 잘하고 있어요.":m?`오늘 다시 풀 문제가 ${m}개 있어요. 세 번 맞히면 졸업이에요!`:`오늘 복습은 끝! 다음 복습은 ${esc(next.slice(5).replace("-","월 "))}일이에요.`)}
   ${n?`<div class="wbst">${WB_STEPS.map((d,k)=>`<span><b>${stage(k)}</b>${d}일 뒤 단계</span>`).join("")}</div>`:""}
   ${m?`<div class="muted" style="font-size:18px">맞히면 ⭐ +1 보너스!</div><button id="go1">복습 시작 (${Math.min(10,m)}문제)</button><div style="text-align:left;margin-top:10px">${due.slice(-6).reverse().map(x=>`<div class="muted" style="margin:4px 0">• ${esc(x.big||x.bigText||x.q)}</div>`).join("")}</div>`:""}</div>`;
   document.getElementById("bk").onclick=back;
   const g=document.getElementById("go1");if(g)g.onclick=()=>{
-    const pick=shuffle(wbDue()).slice(0,10).map(x=>{const right=x.c[x.a],c=shuffle(x.c);return Object.assign({},x,{c,a:c.indexOf(right)})});let gain=0;
+    const pick=shuffle(wbDue()).slice(0,10).map(x=>{const y=hjSafeChoices(x),right=y.c[y.a],c=shuffle(y.c);return Object.assign({},y,{c,a:c.indexOf(right)})});let gain=0;
     runMCQ({items:pick,tag:"오답 복습",label:"오답 복습",bankKey:"wbox",review:1,
       onAnswer:(q,good)=>{
         const it=S.wbox.find(x=>wbSame(x,q));if(!it)return;
@@ -2594,8 +2617,22 @@ const HJ5=`價 값 가|客 손 객|見 볼 견|決 결단할 결|結 맺을 결|
 const HJ7=`家 집 가|間 사이 간|江 강 강|車 수레 거|工 장인 공|空 빌 공|氣 기운 기|記 기록할 기|男 사내 남|內 안 내|農 농사 농|答 대답 답|道 길 도|動 움직일 동|力 힘 력|立 설 립|每 매양 매|名 이름 명|物 물건 물|方 모 방|不 아닐 불|事 일 사|算 셈 산|上 윗 상|色 빛 색|夕 저녁 석|姓 성 성|世 인간 세|少 적을 소|所 바 소|數 셈 수|市 저자 시|時 때 시|食 밥 식|植 심을 식|心 마음 심|語 말씀 어|然 그럴 연|午 낮 오|右 오른 우|有 있을 유|育 기를 육|邑 고을 읍|入 들 입|子 아들 자|字 글자 자|自 스스로 자|場 마당 장|電 번개 전|前 앞 전|全 온전 전|正 바를 정|祖 할아버지 조|足 발 족|左 왼 좌|住 살 주|主 임금 주|重 무거울 중|地 땅 지|紙 종이 지|直 곧을 직|千 일천 천|天 하늘 천|川 내 천|草 풀 초|靑 푸를 청|寸 마디 촌|春 봄 춘|出 날 출|便 편할 편|平 평평할 평|下 아래 하|夏 여름 하|漢 한수 한|海 바다 해|花 꽃 화|話 말씀 화|活 살 활|孝 효도 효|後 뒤 후|休 쉴 휴|敎 가르칠 교|校 학교 교|九 아홉 구|國 나라 국|軍 군사 군|金 쇠 금|南 남녘 남|女 계집 녀|年 해 년|大 큰 대|東 동녘 동|六 여섯 륙|萬 일만 만|母 어미 모|木 나무 목|門 문 문|民 백성 민|白 흰 백|父 아비 부|北 북녘 북|四 넉 사|山 메 산|三 석 삼|生 날 생|西 서녘 서|先 먼저 선|小 작을 소|水 물 수|室 집 실|十 열 십|五 다섯 오|王 임금 왕|外 바깥 외|月 달 월|二 두 이|人 사람 인|日 날 일|一 한 일|長 긴 장|弟 아우 제|中 가운데 중|學 배울 학|韓 한국 한|兄 형 형|火 불 화`;
 function parseHJ(str,lv){return str.split("|").map(t=>{const a=t.trim().split(" ");return {c:a[0],e:a[a.length-1],h:a.slice(1,-1).join(" "),lv}})}
 const HJ={ "7":parseHJ(HJ7,"7"), "6":parseHJ(HJ6,"6"), "5":parseHJ(HJ5,"5") };
-const HJLV={"7":"7급","6":"6급","5":"5급","all":"5·6·7급 섞기"};
-function hjPool(lv){return lv==="all"?[...HJ["7"],...HJ["6"],...HJ["5"]]:HJ[lv]}
+const HJLV={"7":"7급","6":"6급","5":"5급"};
+/* 5급 잠금(기본): S.hanja_unlock_5 가 켜지기 전에는 5급을 출제·복습하지 않아요 */
+const hjName=lv=>lv==="all"?(S.hanja_unlock_5?"5·6·7급 섞기":"6·7급 섞기"):HJLV[lv];
+function hjPool(lv){return lv==="all"?[...HJ["7"],...HJ["6"],...(S.hanja_unlock_5?HJ["5"]:[])]:HJ[lv]}
+const HJ_ONLY5=new Set(HJ["5"].map(x=>x.c).filter(c=>!HJ["6"].some(y=>y.c===c)&&!HJ["7"].some(y=>y.c===c)));
+const HJ_TAGS=["훈음 고르기","한자 찾기","한자어 읽기"];
+const hasHJ5=t=>[...String(t)].some(c=>HJ_ONLY5.has(c));
+function isHJ5Item(x){return (HJ_TAGS.includes(x.tag)||/^한자/.test(x.from||""))&&hasHJ5((x.big||"")+((x.c&&x.c[x.a])||""))}
+/* 예전 '섞기'에서 담긴 6·7급 문제는 보기에 5급이 섞여 있을 수 있어 잠금 중에는 보기를 새로 만들어요 */
+function hjSafeChoices(x){
+  if(S.hanja_unlock_5||(x.tag!=="훈음 고르기"&&x.tag!=="한자 찾기"))return x;
+  const pool=hjPool("all"),ch=x.tag==="훈음 고르기"?x.big:x.c[x.a],h=pool.find(y=>y.c===ch);
+  if(!h)return x;
+  const n=hjQ(h,pool,x.tag==="훈음 고르기"?"A":"B");
+  return Object.assign({},x,{c:n.c,a:n.a});
+}
 function hmv(c){const m=S.hmast&&S.hmast[c];return m==null?null:m}
 function hupd(c,ok){S.hmast=S.hmast||{};const o=S.hmast[c];S.hmast[c]=o==null?(ok?.7:.25):.6*o+.4*(ok?1:0);}
 function hjPick(pool,n){
@@ -2678,33 +2715,49 @@ function runMCQ(o){
 
 /* ---------- 한자 화면 ---------- */
 function hjProgress(lv){const p=hjPool(lv);return {n:p.filter(x=>(hmv(x.c)||0)>=.7).length,t:p.length}}
+function hjSetUnlock(on){S.hanja_unlock_5=on;save();renderHanja()}
+function hjAskUnlock(){if(confirm("5급은 아직 시작 전이에요.\n지금 5급 문제를 열까요?"))hjSetUnlock(true)}
 function renderHanja(){
-  $app.innerHTML=`<button class="back" id="bk">← 홈</button><div class="card"><h2>🈶 한자 공부</h2><div class="muted">한자를 보고 훈과 음을 맞혀요. 급수를 골라 보세요.</div>
-  <div class="modes">${["7","6","5","all"].map(lv=>{const p=hjProgress(lv);return `<button class="mode" data-lv="${lv}"><span class="ic">${lv==="7"?"🥉":lv==="6"?"🥈":lv==="5"?"🥇":"🎲"}</span><span>${HJLV[lv]} 문제<small>익힌 한자 ${p.n}/${p.t}${S.bank&&S.bank["hj"+lv]!=null?` · 첫 도전 최고 ${S.bank["hj"+lv]}%`:""}</small></span></button>`}).join("")}
+  const open=!!S.hanja_unlock_5,n5=(S.wbox||[]).filter(isHJ5Item).length,bak=(S.wbox5bak||[]).length;
+  const item=lv=>{
+    if(lv==="5"&&!open)return `<button class="mode locked" id="lock5" type="button"><span class="ic">🔒</span><span>5급<small>아직 시작 전 · 눌러서 열기</small></span></button>`;
+    const p=hjProgress(lv);return `<button class="mode" data-lv="${lv}"><span class="ic">${lv==="7"?"🥉":lv==="6"?"🥈":lv==="5"?"🥇":"🎲"}</span><span>${hjName(lv)} 문제<small>익힌 한자 ${p.n}/${p.t}${S.bank&&S.bank["hj"+lv]!=null?` · 최고 ${S.bank["hj"+lv]}%`:""}</small></span></button>`};
+  $app.innerHTML=`<button class="back" id="bk">← 홈</button><div class="card calm"><h2>🈶 한자 공부</h2><div class="muted">한자를 보고 훈과 음을 맞혀요.</div>
+  <div class="modes">${["7","6","all","5"].map(item).join("")}
   <button class="mode" id="hw"><span class="ic">📝</span><span>한자어 읽기<small>學校·先生 같은 낱말</small></span></button>
-  <button class="mode" id="tb"><span class="ic">📋</span><span>한자 급수표<small>눌러서 훈·음 듣기</small></span></button></div></div>`;
+  <button class="mode" id="tb"><span class="ic">📋</span><span>한자 급수표<small>눌러서 훈·음 듣기</small></span></button></div>
+  <div class="hjset"><div class="hjrow"><span>5급 출제 <b>${open?"켜짐":"꺼짐"}</b></span><button type="button" id="tg5" class="sw${open?" on":""}" role="switch" aria-checked="${open}" aria-label="5급 출제"><i></i></button></div>
+  ${n5?`<button type="button" class="hjsub" id="clr5">5급 오답 기록 비우기 (${n5}개)</button>`:""}${bak?`<button type="button" class="hjsub" id="und5">비운 5급 오답 되돌리기 (${bak}개)</button>`:""}</div></div>`;
   document.getElementById("bk").onclick=()=>go("home");
   document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>startHanja(b.dataset.lv));
+  const lk=document.getElementById("lock5");if(lk)lk.onclick=hjAskUnlock;
+  document.getElementById("tg5").onclick=()=>open?hjSetUnlock(false):hjAskUnlock();
+  const cl=document.getElementById("clr5");if(cl)cl.onclick=()=>{
+    if(!confirm(`오답 상자에서 5급 한자 ${n5}개만 비울까요?\n다른 문제는 그대로이고, 되돌릴 수 있어요.`))return;
+    S.wbox5bak=(S.wbox5bak||[]).concat(S.wbox.filter(isHJ5Item)).slice(-200);S.wbox=S.wbox.filter(x=>!isHJ5Item(x));save();renderHanja()};
+  const un=document.getElementById("und5");if(un)un.onclick=()=>{
+    S.wbox=(S.wbox||[]).concat(S.wbox5bak.filter(x=>!(S.wbox||[]).some(y=>wbSame(y,x))));S.wbox5bak=[];save();renderHanja()};
   document.getElementById("tb").onclick=()=>renderHJTable("7");
   document.getElementById("hw").onclick=startHJWords;
 }
 function renderHJTable(lv){
   const p=hjPool(lv);
-  $app.innerHTML=`<button class="back" id="bk">← 한자 공부</button><div class="card"><h2>📋 ${HJLV[lv]} 한자</h2><div class="row"><button class="${lv==="7"?"":"soft"}" data-l="7">7급</button><button class="${lv==="6"?"":"soft"}" data-l="6">6급</button><button class="${lv==="5"?"":"soft"}" data-l="5">5급</button></div><div class="legend"><span style="background:#bfe8d1">잘함</span><span style="background:#ffe9a8">보통</span><span style="background:#ffc6c6">약함</span><span style="background:#eef2f6">아직</span></div>
+  $app.innerHTML=`<button class="back" id="bk">← 한자 공부</button><div class="card calm"><h2>📋 ${HJLV[lv]} 한자</h2><div class="row"><button class="${lv==="7"?"":"soft"}" data-l="7">7급</button><button class="${lv==="6"?"":"soft"}" data-l="6">6급</button><button class="${lv==="5"?"":"soft"}" data-l="5">5급</button></div><div class="legend"><span style="background:#bfe8d1">잘함</span><span style="background:#ffe9a8">보통</span><span style="background:#ffc6c6">약함</span><span style="background:#eef2f6">아직</span></div>
   <div class="cells" style="grid-template-columns:repeat(4,1fr)">${p.map(x=>{const v=hmv(x.c);const bg=v==null?"#eef2f6":v>=.8?"#bfe8d1":v>=.5?"#ffe9a8":"#ffc6c6";return `<button class="cell" data-c="${x.c}" style="background:${bg}"><b class="hj" style="font-size:30px">${x.c}</b><small style="font-size:12px">${esc(x.h)} ${esc(x.e)}</small></button>`}).join("")}</div></div>`;
   document.getElementById("bk").onclick=renderHanja;
   document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>renderHJTable(b.dataset.l));
   document.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{const x=p.find(y=>y.c===b.dataset.c);speakKo(x.h+" "+x.e)});
 }
 function startHanja(lv){
+  if(lv==="5"&&!S.hanja_unlock_5)return renderHanja();
   const pool=hjPool(lv),xs=hjPick(pool,10),items=xs.map(x=>hjQ(x,pool));
-  runMCQ({items,tag:HJLV[lv],label:"한자 "+HJLV[lv]+" 결과",bankKey:"hj"+lv,onBack:renderHanja,
+  runMCQ({items,tag:hjName(lv),label:"한자 "+hjName(lv)+" 결과",bankKey:"hj"+lv,onBack:renderHanja,
     onAnswer:(q,good)=>{hupd(q.ch,good);save()},
     similar:q=>{const x=pool.find(y=>y.c===q.ch);return hjQ(x,pool,q.hanjaOpts?"A":"B")}});
 }
 
 function startHJWords(){
-  const all=HJWORDS.map(w=>{const right=w[1],c=shuffle(w.slice(1,5));return {q:"이 한자어를 바르게 읽은 것은?",big:w[0],c,a:c.indexOf(right),e:`${w[0]} 은(는) ‘${right}’`,speak:right,tag:"한자어 읽기"}});
+  const all=HJWORDS.filter(w=>S.hanja_unlock_5||!hasHJ5(w[0])).map(w=>{const right=w[1],c=shuffle(w.slice(1,5));return {q:"이 한자어를 바르게 읽은 것은?",big:w[0],c,a:c.indexOf(right),e:`${w[0]} 은(는) ‘${right}’`,speak:right,tag:"한자어 읽기"}});
   const items=shuffle(freshPick(all.map(x=>x),"hjw",10));markSeen(items,"hjw");
   runMCQ({items,tag:"한자어",label:"한자어 읽기 결과",bankKey:"hjw",onBack:renderHanja});
 }
