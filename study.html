@@ -169,6 +169,20 @@
   details.note th,details.note td{padding:5px 4px}
   details.note .tip{margin-top:8px;color:#9a5d12;font-weight:bold}
 </style>
+<style>
+  /* 한자 메뉴: 칩·버튼 높이와 간격을 맞춰요 */
+  .hjm{word-break:keep-all}
+  html body .hjm .opt{display:flex;align-items:center;gap:6px;min-height:60px;margin-top:8px;padding:8px 12px;line-height:1.3;font-size:19px;border-width:2px;border-radius:16px;box-shadow:none}
+  .hjm .opt>span:first-child{flex:1;min-width:0}
+  .hjm .opt .muted,.hjm .opt .mp{flex:none;white-space:nowrap;margin:0;font-size:14px}
+  html body .hjm .opt.locked{background:#f3f4f6;border-style:dashed;border-color:#cfc3b2;color:var(--sub)}
+  .hjchips{display:flex;gap:6px;margin-top:10px}
+  html body .hjchips button{flex:1;min-width:0;height:44px;margin:0;padding:0;font-size:17px;white-space:nowrap;border-radius:12px;background:#fff;color:var(--sub);border:2px dashed #cfc3b2;box-shadow:none}
+  html body .hjchips button.on{background:#ffd36e;color:#6b4f00;border:2px solid #f0bf2a}
+  .hjfoot{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .hjfoot .hjchips{margin-top:6px}
+  html body .hjm .hjsub{height:44px;margin-top:8px;padding:0 6px;font-size:15px;border-radius:12px;background:#f3ece3;color:var(--ink);box-shadow:none;white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -177,7 +191,7 @@
 <div class="mini" id="mini" hidden></div>
 <div id="app"></div>
 </div>
-<script src="common.js?v=20261226b"></script>
+<script src="common.js?v=20261226c"></script>
 <script src="study-data.js?v=20261223a"></script>
 <script src="study-winter.js?v=20261226a"></script>
 <script src="study-hackers.js?v=20261226b"></script>
@@ -186,8 +200,8 @@ const $=id=>document.getElementById(id);
 const key=new URLSearchParams(location.search).get("s")||"hist";
 const SPECIAL=key==="review"||key==="weak";
 const SUB=SPECIAL?{title:key==="review"?"🔁 오늘의 오답 복습":"🎯 약점 집중 10문제"}:(STUDY[key]||STUDY.hist);
-const SHORT=SUB.title.replace(/^\S+\s/,"");
-$("stitle").textContent=SUB.title; document.title=SHORT;
+const SHORT=key==="hanja"?"한자급수":SUB.title.replace(/^\S+\s/,"");
+$("stitle").textContent=key==="hanja"?"📜 한자급수":SUB.title; document.title=SHORT;
 let qs=[],idx=0,res=[],answered=false,label="",path=[];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cnt=a=>a.reduce((s,x)=>s+x.length,0);
@@ -200,7 +214,7 @@ renderLv();
 const MAST=getMastery();
 function mTag(us){let ok=0,n=0;us.forEach(u=>{const m=MAST[u];if(m){ok+=m.ok;n+=m.n}});if(!n)return "";const p=Math.round(ok/n*100);return `<span class="mp ${p>=80?"g":p>=60?"y":"r"}">정복 ${p}%</span>`}
 const uKey=(s,u)=>key+"|"+s.name+"|"+u.name, gKey=g=>key+"|"+g.name;
-function btn(i,name,n,extra,us){return `<button class="opt" data-i="${i}" ${extra||""}>${escH(name)} <span class="muted">${n===null?"":n?n+"문제":"준비 중"}</span>${us?mTag(us):""}</button>`}
+function btn(i,name,n,extra,us){return `<button class="opt" data-i="${i}" ${extra||""}><span>${escH(name)}</span> <span class="muted">${n===null?"":n?n+"문제":"준비 중"}</span>${us?mTag(us):""}</button>`}
 /* 📌 핵심 개념 & 공식 노트 (초6 선행 단원) */
 function noteOf(u){const p=String(u||"").split("|"), S=STUDY[p[0]]; if(!S||!S.subjects) return null;
   const s=S.subjects.find(x=>x.name===p[1]), un=s&&s.units.find(x=>x.name===p[2]); return un&&un.note||null}
@@ -261,11 +275,44 @@ function whyHTML(q,mine){
   const hit=Object.keys(W).find(k=>nz(k)===nz(mine)), rest=q.c.filter(c=>W[c]&&c!==hit);
   return `<div class="why">${hit?`❌ <b>‘${escH(hit)}’</b>이(가) 안 되는 이유<br>${escH(W[hit])}`:""}<details ${hit?"":"open"}><summary>다른 보기 해설</summary><ul>${rest.map(c=>`<li><b>${escH(c)}</b><br>${escH(W[c])}</li>`).join("")}</ul></details></div>`;
 }
+/* 📜 한자: 배운 급수만 켜서 풀기 */
+const HJ_BAK="seola_review_hanja_bak";
+const hjLvOf=s=>(s.name.match(/(\d)급/)||[])[1];
+function hjAsk(lv){ if(confirm("아직 시작 전인 급수예요. 이 급수를 열까요?")){ hjSetUnlock(lv,true); return true } return false }
+function hjChips(pos){const U=hjUnlock();
+  return `<div class="hjchips" role="group" aria-label="배운 급수 (${pos})">${["6","5","4"].map(v=>`<button type="button" data-hj="${v}" class="${U[v]?"on":""}" aria-pressed="${U[v]}">${U[v]?"✅":"🔒"} ${v}급</button>`).join("")}</div>`}
+function hjMenu(){
+  const U=hjUnlock(), S=SUB.subjects.map((s,i)=>({s,i,lv:hjLvOf(s)})).sort((a,b)=>b.lv-a.lv);
+  const open=S.filter(x=>U[x.lv]), lvs=open.map(x=>x.lv).sort(), total=cnt(open.map(x=>subQs(x.s)));
+  const allName=!lvs.length?"전체 풀기":lvs.length===1?lvs[0]+"급 전체 풀기":lvs.join("·")+"급 합쳐 풀기";
+  const locked=getReview().filter(x=>isLockedU(x.u)).length, bak=_ld(HJ_BAK,[]).length;
+  $("app").innerHTML=`<div class="card hjm"><h2 class="sec">📜 한자급수</h2><div class="muted">배운 급수만 켜 주세요. 켠 급수만 문제와 복습에 나와요.</div>${hjChips("위")}`+
+    S.map(x=>U[x.lv]?btn(x.i,x.s.name,subQs(x.s).length,"",x.s.units.map(u=>uKey(x.s,u)))
+      :`<button type="button" class="opt locked" data-lock="${x.lv}"><span>🔒 ${escH(x.s.name)}</span> <span class="muted">눌러서 열기</span></button>`).join("")+
+    `<button type="button" class="opt" data-i="all" ${total?"":"disabled"}><span>📝 ${allName}</span> <span class="muted">${total?total+"문제":"열린 급수 없음"}</span></button>
+    <div class="hjfoot"><div class="muted">내가 배운 급수</div>${hjChips("아래")}
+    ${locked?`<button type="button" class="hjsub" id="hjclr">잠긴 급수 오답 기록 비우기 (${locked}개)</button>`:""}${bak?`<button type="button" class="hjsub" id="hjund">비운 오답 되돌리기 (${bak}개)</button>`:""}</div></div>`;
+  const redraw=()=>{const y=scrollY;hjMenu();scrollTo(0,y)};
+  $("app").querySelectorAll("[data-hj]").forEach(b=>b.onclick=()=>{const v=b.dataset.hj;
+    if(hjUnlock()[v]) hjSetUnlock(v,false); else if(!hjAsk(v)) return; redraw()});
+  $("app").querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>{if(hjAsk(b.dataset.lock)) redraw()});
+  $("app").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const v=b.dataset.i;
+    if(v==="all"){ label=SHORT+" · "+allName; return start(open.flatMap(x=>subQs(x.s))) }
+    path=[+v]; menu(); scrollTo(0,0)});
+  if($("hjclr")) $("hjclr").onclick=()=>{
+    if(!confirm(`잠긴 급수의 오답 기록 ${locked}개만 비울까요?\n다른 기록은 그대로이고, 되돌릴 수 있어요.`)) return;
+    const L=getReview(); _sv(HJ_BAK,_ld(HJ_BAK,[]).concat(L.filter(x=>isLockedU(x.u))).slice(-300));
+    _sv("seola_review",L.filter(x=>!isLockedU(x.u))); redraw()};
+  if($("hjund")) $("hjund").onclick=()=>{
+    const L=getReview(), have=new Set(L.map(x=>x.id));
+    _sv("seola_review",_ld(HJ_BAK,[]).filter(x=>!have.has(x.id)).concat(L).slice(-300)); _sv(HJ_BAK,[]); redraw()};
+}
 function menu(){
   if(SPECIAL){location.href="./#study";return}
   REVIEW=false; setQuiz(false);
   if(key==="hackers") return hkMenu();
-  let h=`<div class="card">`;
+  if(key==="hanja"&&!path.length) return hjMenu();
+  let h=`<div class="card${key==="hanja"?" hjm":""}">`;
   if(path.length) h+=`<a class="back" href="#" id="bk">← 뒤로</a>`;
   if(SUB.groups){                       // 한국사: 기본(4~6급) / 심화(1~3급) 상자 → 시대별
     const T=[{k:"basic",name:"🌱 기본 (4~6급)"},{k:"adv",name:"🔥 심화 (1~3급)"}];
@@ -289,7 +336,7 @@ function menu(){
     h+=`<h2 class="sec">${escH(s.name)} · ${SUB.unitLabel||"단원평가"}</h2>`;
     h+=s.units.length?s.units.map((u,i)=>btn(i,u.name,(u.qs||[]).length,(u.qs||[]).length?"":"disabled",[uKey(s,u)])).join("")
       :`<div class="muted" style="margin:10px 0">단원 문제를 준비하고 있어요. 교재 사진을 보내 주면 단원별로 만들어 넣어요.</div>`;
-    if(total) h+=`<button class="opt" data-i="all" type="button">🔀 ${escH(s.name)} 전체 섞어 풀기 <span class="muted">${total}문제</span></button>`;
+    if(total) h+=`<button class="opt" data-i="all" type="button"><span>🔀 ${escH(s.name)} 전체 섞어 풀기</span> <span class="muted">${total}문제</span></button>`;
   }
   $("app").innerHTML=h+`</div>`;
   const bk=$("bk"); if(bk) bk.onclick=e=>{e.preventDefault();path.pop();menu()};
@@ -423,7 +470,7 @@ function finish(kind,i,typed){
 }
 /* 오늘의 오답 복습 / 약점 집중 */
 function startReview(){ REVIEW=true; label=SHORT; const due=reviewDue();
-  if(!due.length){ setQuiz(false); const nx=getReview().map(x=>x.due).sort()[0]; const f=n=>`${Math.floor(n%10000/100)}월 ${n%100}일`;
+  if(!due.length){ setQuiz(false); const nx=reviewOpen().map(x=>x.due).sort()[0]; const f=n=>`${Math.floor(n%10000/100)}월 ${n%100}일`;
     $("app").innerHTML=`<div class="card center"><div style="font-size:48px">🎉</div><b>오늘 복습할 문제가 없어요!</b><div class="muted" style="margin-top:6px">${nx?`다음 복습은 ${f(nx)}이에요`:"문제를 풀다 틀리면 여기서 다시 복습할 수 있어요"}</div><a class="mi" style="margin-top:14px;display:block" href="./#study">← 공부 목록</a></div>`; return; }
   start(due.map(x=>({q:x.q,c:x.c,a:x.a,e:x.e,why:x.why,_u:x.u,_k:(x.u||"").split("|")[0]})),{n:15}); }
 function startWeak(){ REVIEW=false;
@@ -431,6 +478,7 @@ function startWeak(){ REVIEW=false;
   for(const k in STUDY){const S=STUDY[k];
     if(S.subjects) S.subjects.forEach(s=>s.units.forEach(u=>{if((u.qs||[]).length) U.push({u:k+"|"+s.name+"|"+u.name,qs:u.qs})}));
     else if(S.groups) S.groups.forEach(g=>{if(!g.mock&&!g.all&&(g.qs||[]).length) U.push({u:k+"|"+g.name,qs:g.qs})});}
+  for(let i=U.length-1;i>=0;i--) if(isLockedU(U[i].u)) U.splice(i,1);
   for(let i=U.length-1;i>=0;i--) if(/^(w6|hackers)\|/.test(U[i].u)&&!M[U[i].u])   /* 선행·해커스는 풀어 본 단원만 */ U.splice(i,1);
   U.forEach(x=>{const m=M[x.u]||{ok:0,n:0};x.acc=(m.ok+1)/(m.n+2);x.r=Math.random()});
   U.sort((a,b)=>a.acc-b.acc||a.r-b.r);
@@ -448,7 +496,7 @@ function result(){
   const d=new Date(); const text=`[설아 공부] ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} (${label})\n점수: ${ok} / ${n} (${pct}점)${grade?" · "+grade:""}\n`+(wrong.length?`\n틀린 문제 ${wrong.length}개\n`+wrong.map((r,i)=>`${i+1}. ${r.q} (정답: ${r.ans} / 내 답: ${r.mine})`).join("\n"):"\n모두 맞았어요! 💯");
   $("app").innerHTML=`<div class="pg big">${penguin(pct>=60?"happy":"sad")}</div><div class="card center"><div class="muted">${escH(label)}</div><div class="score">${ok} / ${n}</div><div style="font-size:20px;font-weight:bold">${pct}점</div>${grade?`<div class="gain" style="font-size:22px">🎓 ${grade}</div>`:""}<div class="gain">이번에 모은 별 ⭐+${gain} <span class="muted">(보너스 +${bonus})</span></div></div>
   <div class="card"><button id="mail">📧 아빠한테 메일 보내기</button><button class="ghost" id="sms">💬 아빠한테 문자 보내기</button><button class="soft" id="copy">📋 결과 복사하기</button><div class="copied" id="cp"></div><button class="ghost" id="again">다시 풀기</button><a class="mi" style="margin-top:12px;display:block" href="./">🏠 홈으로</a></div>
-  <div class="card center muted">🔁 복습 대기 ${getReview().length}개 · 오늘 복습할 것 ${reviewDue().length}개</div>
+  <div class="card center muted">🔁 복습 대기 ${reviewOpen().length}개 · 오늘 복습할 것 ${reviewDue().length}개</div>
   ${wrong.length?`<div class="card"><b>틀린 문제 ${wrong.length}개</b><table>${wrong.map(r=>`<tr><td>${escH(r.q)}<br><span class="muted">정답: ${escH(r.ans)} · 내 답: ${escH(r.mine)}</span></td></tr>`).join("")}</table></div>`:""}`;
   $("mail").onclick=()=>{location.href="mailto:"+atob("Y2hvaW5rdWVAZ21haWwuY29t")+"?subject="+encodeURIComponent(`[설아 공부] ${label} ${ok}/${n} (${pct}점)`)+"&body="+encodeURIComponent(text)};
   $("sms").onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch(e){} location.href="sms:?body="+encodeURIComponent(text); $("cp").textContent="문자 앱에서 받는 사람에 '아빠'를 고르고 보내줘 💬"};

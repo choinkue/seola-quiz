@@ -244,7 +244,13 @@ function dnum(d){d=d||new Date();return d.getFullYear()*10000+(d.getMonth()+1)*1
 function dplus(n){const d=new Date();d.setDate(d.getDate()+n);return dnum(d)}
 function qid(q){const s=q.q+"|"+q.c[q.a];let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "q"+(h>>>0).toString(36)}
 function getReview(){const r=_ld("seola_review",[]);return Array.isArray(r)?r:[]}
-function reviewDue(){const t=dnum();return getReview().filter(x=>x.due<=t)}
+/* 한자 급수 잠금: 배운 급수만 출제·복습 (기본 6급만). 잠긴 급수의 기록은 지우지 않고 대상에서만 빼요 */
+const HJ_KEY="seola_hanja_unlock";
+function hjUnlock(){const v=_ld(HJ_KEY,{})||{};const o={"6":true,"5":false,"4":false};for(const k in o)if(typeof v[k]==="boolean")o[k]=v[k];return o}
+function hjSetUnlock(lv,on){const o=hjUnlock();o[lv]=!!on;_sv(HJ_KEY,o)}
+function isLockedU(u){const m=String(u||"").match(/^hanja\|한자 (\d)급/);return !!m&&hjUnlock()[m[1]]===false}
+function reviewOpen(){return getReview().filter(x=>!isLockedU(x.u))}
+function reviewDue(){const t=dnum();return reviewOpen().filter(x=>x.due<=t)}
 function reviewWrong(o){
   const L=getReview(), id=qid(o), it=L.find(x=>x.id===id);
   if(it){it.st=0;it.due=dplus(RV_STEPS[0]);it.d=dnum();if(o.why)it.why=o.why}
