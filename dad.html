@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>아빠 현황</title>
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f4ef;color:#2b2a33;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.5}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+  h1{font-size:23px;margin:6px 0 2px}h2{font-size:18px;margin:22px 0 8px}
+  .muted{color:#6f6a78;font-size:14px}
+  a{color:#2457d6}
+  .bar{display:flex;gap:8px;margin-top:10px}
+  .bar>*{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:2px solid #2457d6;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+  button{background:#2457d6;color:#fff}button:disabled{opacity:.55}
+  .bar a{background:#fff}
+  .kids{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kid,.it,.filters{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(40,30,10,.07)}
+  .kid{padding:12px;min-width:0}.kid b{font-size:19px}
+  .kid dl{display:grid;grid-template-columns:1fr auto;gap:2px 6px;margin:8px 0 0}
+  .kid dt{color:#6f6a78;font-size:14px}.kid dd{margin:0;font-weight:800;text-align:right}
+  .filters{padding:10px;display:flex;flex-wrap:wrap;gap:8px}
+  .filters select,.filters input{flex:1;min-width:0;height:42px;font:inherit;border:2px solid #e3ded3;border-radius:10px;padding:0 8px;background:#fff;color:inherit}
+  .filters button{width:auto;height:42px;border:0;border-radius:10px;padding:0 12px;font:inherit;background:#eeeae1;color:#2b2a33;cursor:pointer}
+  .it{padding:12px;margin-top:10px;overflow-wrap:anywhere}
+  .it .h{display:flex;justify-content:space-between;gap:8px;color:#6f6a78;font-size:14px}
+  .it .t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:4px}
+  .it .s{white-space:nowrap;font-weight:800;font-size:18px}
+  .tag{display:inline-block;border-radius:99px;padding:0 9px;font-weight:700;background:#ffe9f1;color:#a12a5c}.tag.b{background:#e6f0ff;color:#1f4aa8}
+  .w{margin-top:6px;background:#fdeeee;color:#8a1f1f;border-radius:10px;padding:6px 10px;font-size:14px}
+  .ev{margin-top:6px;background:#fff6d8;border-radius:10px;padding:6px 10px;font-size:14px}
+  #msg{margin-top:10px;min-height:22px}#msg.err{color:#b3261e;font-weight:700}
+  .more{width:100%;margin-top:12px;min-height:44px;border-radius:12px;border:2px solid #d8d2c5;background:#fff;color:#2b2a33;font:inherit;cursor:pointer}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="./">← 앱으로</a>
+  <h1>👨‍👧‍👦 아빠 현황</h1>
+  <div class="muted">설아·설훈이가 공부를 마치면 자동으로 여기에 쌓여요.</div>
+  <div class="bar">
+    <button id="reload" type="button">🔄 새로고침</button>
+    <a href="https://docs.google.com/spreadsheets/d/1ir0R4qYvFeohDPELy0QangPH1dmE4-mhfrOuFafsol0/edit" target="_blank" rel="noopener noreferrer">📊 구글 시트</a>
+  </div>
+  <div id="msg" class="muted" role="status"></div>
+  <h2>오늘 <span id="today" class="muted"></span></h2>
+  <div class="kids" id="sum"></div>
+  <h2>최근 공부 기록</h2>
+  <div class="filters">
+    <select id="fk" aria-label="아이"><option value="">전체 아이</option><option>설아</option><option>설훈</option></select>
+    <input id="fd" type="date" aria-label="날짜">
+    <button id="all" type="button">전체 날짜</button>
+  </div>
+  <div id="list"></div>
+  <button id="more" class="more" type="button" hidden>더 보기</button>
+</div>
+<script>
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxmK0lwCy_wChantY4g7mjJ8H9kRVKZEUNcvBIEqNahWy1bybrqD_dx_ECwYGd8OWJcFA/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+let rows=[], shown=50, busy=false;
+/* 시각·날짜는 이미 한국 시각 숫자에 Z만 붙은 문자열이라 타임존 변환 없이 잘라서 써요 */
+const norm=r=>({time:String(r["시각"]||"").replace("T"," ").slice(0,16),date:String(r["날짜"]||"").slice(0,10),child:String(r["아이"]||""),
+  subject:String(r["과목"]||""),unit:String(r["단원/유형"]||""),score:Number(r["맞은수"])||0,total:Number(r["전체수"])||0,xp:Number(r["XP"])||0,
+  wrong:String(r["틀린문제"]||""),ev:String(r["겨울달력평가"]||"")});
+function paintSum(){
+  const t=todayStr(); $("today").textContent=t;
+  $("sum").innerHTML=["설아","설훈"].map(k=>{
+    const a=rows.filter(r=>r.child===k&&r.date===t&&r.total>0);
+    const ok=a.reduce((s,r)=>s+r.score,0), avg=a.length?Math.round(a.reduce((s,r)=>s+r.score/r.total*100,0)/a.length)+"점":"-";
+    return `<div class="kid" data-kid="${k}"><b>${k}</b><dl><dt>공부 횟수</dt><dd>${a.length}회</dd><dt>맞은 개수</dt><dd>${ok}개</dd><dt>평균 점수</dt><dd>${avg}</dd></dl></div>`;
+  }).join("");
+}
+function paintList(){
+  const k=$("fk").value, d=$("fd").value;
+  const a=rows.filter(r=>(!k||r.child===k)&&(!d||r.date===d));
+  $("list").innerHTML=a.length?a.slice(0,shown).map(r=>`<div class="it">
+    <div class="h"><span>${esc(r.time||r.date)}</span><span class="tag ${r.child==="설훈"?"b":""}">${esc(r.child)}</span></div>
+    <div class="t"><div><b>${esc(r.subject)}</b><br><span class="muted">${esc(r.unit)}</span></div>${r.total>0?`<div class="s">${r.score} / ${r.total}</div>`:""}</div>
+    ${r.wrong?`<div class="w">❌ ${esc(r.wrong)}</div>`:""}${r.ev?`<div class="ev">📅 ${esc(r.ev)}</div>`:""}</div>`).join("")
+    :`<div class="it muted">${rows.length?"조건에 맞는 기록이 없어요.":"아직 기록이 없어요."}</div>`;
+  $("more").hidden=a.length<=shown;
+}
+async function load(){
+  if(busy) return; busy=true; $("reload").disabled=true; $("msg").className="muted"; $("msg").textContent="불러오는 중…";
+  try{
+    const res=await fetch(ENDPOINT+"?t="+Date.now(),{cache:"no-store"});
+    const j=await res.json();
+    if(!j||!j.ok||!Array.isArray(j.rows)) throw new Error("bad response");
+    rows=j.rows.map(norm).reverse().sort((a,b)=>b.time.localeCompare(a.time));
+    $("msg").textContent=`기록 ${rows.length}개 · ${new Date().toTimeString().slice(0,5)}에 불러왔어요`;
+    paintSum(); paintList();
+  }catch(e){
+    $("msg").className="err"; $("msg").textContent="기록을 불러오지 못했어요. 인터넷을 확인하고 새로고침을 눌러 주세요.";
+  }finally{ busy=false; $("reload").disabled=false; }
+}
+$("reload").onclick=load;
+$("fk").onchange=$("fd").onchange=()=>{shown=50;paintList()};
+$("all").onclick=()=>{$("fd").value="";shown=50;paintList()};
+$("more").onclick=()=>{shown+=50;paintList()};
+paintSum(); paintList(); load();
+</script>
+</body>
+</html>

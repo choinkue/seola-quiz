@@ -80,9 +80,10 @@
   <div class="card cheer" id="cheer"></div>
   <div class="card sign" id="sign"></div>
 </div>
+<script src="report.js?v=20261227a"></script>
 <script>
 const KID=new URLSearchParams(location.search).get("kid")==="seolhun"?"seolhun":"seola";
-const NAME=KID==="seolhun"?"조설훈":"조설아";
+const NAME=KID==="seolhun"?"조설훈":"조설아", CHILD=KID==="seolhun"?"설훈":"설아";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -177,6 +178,7 @@ function openDay(d){
   const write=(s,t,m)=>{const cur=ld(evKey(d),{})||{}; delete cur.stamp; delete cur.tags; delete cur.memo;
     if(s)cur.stamp=s; if(t.length)cur.tags=t; if(m)cur.memo=m;
     if(Object.keys(cur).length) sv(evKey(d),cur); else try{localStorage.removeItem(evKey(d))}catch(e){}
+    if(s||t.length||m) studyReport({child:CHILD,date:d,subject:"겨울방학 달력",unit:"일별 평가",eval:[s?STAMPS[s][0]+" "+STAMPS[s][1]:"",t.join(", "),m].filter(Boolean).join(" · ")});
     close(); paint()};
   o.querySelector("#x").onclick=close;
   o.querySelector("#del").onclick=()=>{if(confirm("이 날의 도장과 평가를 지울까요?")) write("",[],"")};
@@ -184,6 +186,7 @@ function openDay(d){
 }
 function toggleGot(id){
   const R=ld(RKEY,{})||{}, g=R[id]||{}; if(g.got) delete g.got; else g.got=iso(new Date()); R[id]=g; sv(RKEY,R); paint();
+  if(g.got){const w=WEEKS.find(x=>x[0]===id); studyReport({child:CHILD,subject:"보상",unit:w[1]+" 선물"+(g.name?" · "+g.name:""),eval:"선물 수령"})}
 }
 function openWeek(id){
   const w=WEEKS.find(x=>x[0]===id), g=(ld(RKEY,{})||{})[id]||{};
