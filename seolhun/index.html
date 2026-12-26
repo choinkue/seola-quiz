@@ -660,8 +660,9 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="../study-data.js?v=20261223a"></script>
-<script src="preview.js?v=20261226a"></script>
+<script src="../study-data.js?v=20261227a"></script>
+<script src="../report.js?v=20261227a"></script>
+<script src="preview.js?v=20261227a"></script>
 <script>
 /* ===== 단계별 단어 데이터: [단어, 그림, 핵심 소리] ===== */
 const STAGES = [
@@ -805,6 +806,9 @@ function setupCanvas(text,onDone){
 }
 /* ===================== 설훈이의 공부방 v2 ===================== */
 const DAD_EMAIL="choinkue@gmail.com";
+/* 아빠 현황 자동 기록 */
+function rpt(subject,unit,score,total,xp,wrong){ try{studyReport({child:"설훈",subject,unit,score,total,xp,wrong})}catch(e){} }
+const bankSubject=k=>k==="wbox"?"오답 복습":/^math/.test(k)?"수학":/^ko/.test(k)?"국어":/^hs/.test(k)?"한국사":/^hj/.test(k)?"한자":/^en/.test(k)?"영어":/^sci/.test(k)?"과학":"기타";
 const $app=document.getElementById("app");
 const rand=n=>Math.floor(Math.random()*n);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1226,7 +1230,9 @@ function finishDay(){
   const r=addXP(total); d.xpGiven=r.gain; d.lvUp=r.newL>r.oldL?r.newL:0; d.improved=improved;
   S.hist.unshift({date:today(),s:d.start.pct,e:d.end.pct,xp:r.gain});S.hist=S.hist.slice(0,60);
   d.starsGot=(d.stars||0)+1;S.stars=(S.stars||0)+d.starsGot;
-  save(); return r;
+  save();
+  rpt("영어","파닉스 하루 마무리 (시작 "+d.start.pct+"% → 마무리 "+d.end.pct+"%)",d.end.ok!=null?d.end.ok:Math.round(d.end.pct),d.end.n!=null?d.end.n:100,r.gain,(d.end.fix||[]).map(k=>typeof k==="string"?slabel(k):k.word));
+  return r;
 }
 function reportText(){
   const d=D(),L=lvOf(S.xp),{r,part}=robotInfo(L),dt=new Date();
@@ -1427,6 +1433,7 @@ function startDict(li){
   function done(){
     const ok=items.length-wrong.length,sc=Math.round(ok/items.length*100);
     if(l.best==null||sc>l.best)l.best=sc;save();
+    rpt("국어",l.title||"받아쓰기",ok,items.length,0,wrong.map(x=>x.w+" ← "+x.mine));
     $app.innerHTML=`<div class="card center"><h2>받아쓰기 결과</h2><div class="score">${sc}점</div><div class="muted">${ok}/${items.length} · 점수는 첫 도전만 기록돼요</div>
     ${wrong.length?`<div class="wl" style="text-align:left">${wrong.map(x=>`<b>${esc(x.w)}</b> ← <span class="mine">${esc(x.mine)}</span>`).join("<br>")}</div><button id="st">틀린 것 공부하기 →</button>`:buddy("전부 맞았어! 대단해!","big","jump")}
     <button class="ghost" id="bk2">목록으로</button></div>`;
@@ -1493,6 +1500,7 @@ function runMath(u){
   }
   function fin(){
     const pct=ok*10;
+    rpt("수학","계산 연습 · "+MUNITS[u].n,ok,10,0,wrong.map(q=>q.q.replace(" = ?","")+" = "+q.a));
     if(first){S.stars=(S.stars||0)+(pct>=90?3:pct>=70?2:pct>=50?1:0);const d=D();d["m_"+u]=pct;if(S.mathBest[u]==null||pct>S.mathBest[u])S.mathBest[u]=pct;save()}
     $app.innerHTML=`<div class="card center"><h2>${MUNITS[u].n.split(" ")[0]} 결과</h2><div class="score">${pct}%</div><div class="muted">${first?"오늘 첫 도전 점수가 기록돼요":"오늘 두 번째부터는 연습으로만 기록돼요"}</div>
     ${wrong.length?`<div class="wl" style="text-align:left;white-space:pre-line">${wrong.map(q=>esc(q.q.replace(" = ?","")+" = "+q.a)).join("\n")}</div><button id="st">틀린 것 공부하기 →</button>`:buddy("전부 맞았어!","big","jump")}<button class="ghost" id="bk2">수학 메뉴</button></div>`;
@@ -2205,6 +2213,7 @@ function renderHomeN(){
   <div class="ncards">${subj.map((s,i)=>`<button class="nc ${s[2]} ${dn[i]?"lit":""}" data-go="${s[3]}"><span class="nci">${IC[s[0]]}</span><em>${s[1]}</em></button>`).join("")}</div>
   <button class="nrob" id="rb"><div class="nrobi">${robotSVG(r,part,34,true)}</div><div class="nrobt"><div>🤖 레벨 <b>${L}</b> · ${L>80?"🌍 지구 되찾기 "+(L-80)+"/20":r+"호 "+part+"/10"}</div><div class="xpbar"><i style="width:${pg.cur/pg.need*100}%"></i></div></div></button>
   <div class="nrep"><button id="repsms" type="button">💬 아빠 문자</button><button id="repmail" type="button">📧 아빠 메일</button></div><div class="repmsg" id="repmsg"></div>
+  <div style="text-align:center;margin:12px 0 4px"><a href="../dad.html" style="font-size:14px;color:#cdd8f5;text-decoration:none">👨‍👧‍👦 아빠 현황</a></div>
   ${tabBar("home")}</div>`;
   const q=id=>document.getElementById(id);
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -2515,6 +2524,7 @@ function renderBlocks(kind){
   function end(){
     S.mis=S.mis&&S.mis.d===today()?S.mis:{d:today()};const k="bk_"+kind;let g=0;
     if(!S.mis[k]){g=perfect>=4?2:perfect>=2?1:0;S.mis[k]=1;S.stars=(S.stars||0)+g;save()}
+    rpt(kind==="en"?"영어":"국어","글자 블록",perfect,pool.length,0,"");
     $app.innerHTML=`<div class="card center"><h2>글자 블록 끝!</h2><div class="score">${perfect}/${pool.length}</div><div class="muted">실수 없이 만든 낱말 ${perfect}개</div>${g?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ +${g} 별을 모았어요</div>`:""}${buddy(perfect>=4?"블록 박사네!":"잘했어, 또 해 보자!","big","jump")}<button id="again" type="button">한 번 더</button><button class="ghost" id="bk2" type="button">돌아가기</button></div>`;
     document.getElementById("again").onclick=()=>renderBlocks(kind);
     document.getElementById("bk2").onclick=()=>go(kind==="en"?"english":"korean");
@@ -2559,7 +2569,7 @@ function renderReward(){
     document.getElementById("pact").onclick=()=>{
       const msg=document.getElementById("rmsg"),bt=document.getElementById("pact").getBoundingClientRect();
       if(act==="coupon"){const c=it.c;if((S.stars||0)<c.p){msg.textContent=`별이 ${c.p-(S.stars||0)}개 더 필요해요!`;return}
-        S.stars-=c.p;S.cuse.push({id:"u"+Date.now(),cid:c.id,n:c.n,p:c.p,t:today(),u:null});save();starBurst(bt.left+bt.width/2,bt.top);renderReward();return}
+        S.stars-=c.p;S.cuse.push({id:"u"+Date.now(),cid:c.id,n:c.n,p:c.p,t:today(),u:null});save();rpt("보상","쿠폰 교환 · "+c.n+" (⭐"+c.p+")",0,0,0,"");starBurst(bt.left+bt.width/2,bt.top);renderReward();return}
       const x=it.x,own=isOwn(x);
       if(!own){if((S.stars||0)<x.p){msg.textContent=`별이 ${x.p-(S.stars||0)}개 더 필요해요!`;return}S.stars-=x.p;S.own[x.id]=1}
       S[x.t]=x.v;save();starBurst(bt.left+bt.width/2,bt.top);nightOn(1);renderReward();
@@ -2684,6 +2694,7 @@ function runMCQ(o){
     document.getElementById("unk").onclick=()=>answer(null,true);
   }
   function fin(){
+    rpt(o.subject||bankSubject(o.bankKey),o.label||o.bankKey,ok,items.length,0,wrong.map(q=>(q.big||q.bigText||q.q)+" → "+q.c[q.a]));
     if(o.review){const g=o.reviewGain?o.reviewGain():0;$app.innerHTML=`<div class="card center"><h2>오답 복습 결과</h2><div class="score">${ok}/${items.length}</div>${g?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ 보너스 +${g} · 맞힌 ${ok}개는 상자에서 비웠어요!</div>`:`<div class="muted">아직 상자에 남은 문제는 다음에 또 도전해요</div>`}${buddy(ok===items.length?"전부 맞혔어! 상자가 비었어!":"조금만 더 하면 돼!","big","jump")}<button class="ghost" id="bk2">돌아가기</button></div>`;document.getElementById("bk2").onclick=o.onBack;return}
     const pct=Math.round(ok/items.length*100),dk="b_"+o.bankKey,d=D(),first=d[dk]==null;
     let gain=0;if(first){d[dk]=pct;d["bl_"+o.bankKey]=o.label||o.bankKey;gain=(pct>=90?3:pct>=70?2:pct>=50?1:0)+(pct===100?1:0);S.stars=(S.stars||0)+gain}
@@ -2886,7 +2897,9 @@ function runExam(mode){
     const by={};res.forEach(r=>{(by[r.s]=by[r.s]||[]).push(r.sc)});Object.keys(by).forEach(s=>by[s]=by[s].reduce((a,b)=>a+b,0)/by[s].length);
     const slow=res.filter(r=>r.k==="read"&&r.sc===.5).length;
     S.pexam=S.pexam||[];const rec={d:today(),t:mode,rd:pc(rd)==null?0:pc(rd),np:pc(np)==null?0:pc(np),sp:pc(sp),by,slow,n:res.length};
-    S.pexam.push(rec);if(S.pexam.length>40)S.pexam.shift();save();renderExamResult(rec);
+    S.pexam.push(rec);if(S.pexam.length>40)S.pexam.shift();save();
+    rpt("영어",(mode==="quick"?"읽기 체크":"실력 평가")+" · 읽기 "+rec.rd+"%",res.filter(r=>r.sc===1).length,res.length,0,"");
+    renderExamResult(rec);
   };
   function show(){
     if(i>=items.length)return fin();
@@ -2976,6 +2989,7 @@ function runLadder(lv){
   function fin(){
     const sc=Math.round(pts/items.length*100),pass=sc>=80;const st=rlState();
     if(st.best[lv]==null||sc>st.best[lv])st.best[lv]=sc;if(pass)st.pass[lv]=1;save();
+    rpt("영어","읽기 사다리 "+(lv+1)+"단계",Math.round(pts*10)/10,items.length,0,miss);
     $app.innerHTML=`<div class="card center"><h2>${pass?"통과! 🎉":"조금만 더!"}</h2><div class="score">${sc}점</div>${buddy(pass?"다음 단계로 가자!":"같은 단계를 한 번 더 해 봐요","big",pass?"jump":"")}
     ${miss.length?`<div class="exbox">틀린 것: ${miss.map(esc).join(", ")}<br>👉 틀린 단어는 소리 하나하나를 말하며 3번 읽어요.</div>`:""}
     <button id="n1" type="button">${pass&&lv<LADDER.length-1?"다음 단계 가기":"한 번 더"}</button><button class="ghost" id="n2" type="button">단계 목록</button></div>`;
@@ -3119,6 +3133,7 @@ function startTest(){
     if(pass){miss.forEach(w=>{t.weak=[...new Set([...(t.weak||[]),w])]});d.cleared=1;d.lvDone=t.lv;t.lv=Math.min(t.lv+1,RUNGS.length);if(S.stars!=null){S.stars+=3}}
     else t.weak=[...new Set([...(t.weak||[]),...miss.filter(w=>!r.letters)])].slice(-30);
     save();
+    rpt("영어","읽기 루틴 확인 시험",ok,v.length,0,miss);
     $app.innerHTML=`<div class="card center"><h2>${pass?"통과! 🎉":"아직이에요, 보완해요 💪"}</h2><div class="score">${sc}점</div>${buddy(pass?"잘했어! 다음 단계는 내일 열려!":"틀린 것을 같이 고쳐 보자!","big",pass?"jump":"")}
     ${pass?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ +3 별을 모았어요</div>`:""}${miss.length?`<div class="exbox">틀린 것: ${miss.map(esc).join(", ")}</div>`:""}
     ${pass?`<button id="n" type="button">루틴으로</button>`:`<button id="fix" type="button">🔧 틀린 것 보완하기</button>`}</div>`;

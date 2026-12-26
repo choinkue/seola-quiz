@@ -112,7 +112,7 @@ function unitPage(id){
   document.getElementById("bk").onclick=renderPreview;
   document.getElementById("go").onclick=()=>{
     const k="u_"+u.id,items=freshPick(u.qs.map(x=>item(u,x)),k,10);markSeen(items,k);
-    runMCQ({items,tag:u.n,label:"초3 "+u.n+" 결과",bankKey:u.id,onBack:()=>unitPage(id)});
+    runMCQ({items,tag:u.n,label:"초3 "+u.n+" 결과",bankKey:u.id,subject:(SUBS.find(x=>x[0]===u.sub)||[])[1],onBack:()=>unitPage(id)});
   };
 }
 })();

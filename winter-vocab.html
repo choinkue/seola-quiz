@@ -115,6 +115,7 @@
   <div id="app"></div>
 </div>
 
+<script src="report.js?v=20261227a"></script>
 <script src="winter-vocab-data.js"></script>
 <script>
 /* ⛄ 방학기간 영어단어 — 단어 데이터는 winter-vocab-data.js 한 파일만 고치면 돼요.
@@ -803,6 +804,10 @@
     if(!s || s.finished) return;
     s.finished = true;
     var ok = s.results.filter(function(r){ return r.ok; }).length, n = s.results.length;
+    if(n && (s.mode === "random" || s.mode === "day" || s.mode === "review") && window.studyReport){
+      studyReport({ child: "설아", subject: "영어", unit: "방학 영어단어 · " + s.track.short + (s.mode === "review" ? " 오답" : ""), score: ok, total: n,
+        wrong: s.results.filter(function(r){ return !r.ok; }).map(function(r){ return r.en + " = " + r.ko + " (내 답: " + (r.mine || "빈칸") + ")"; }) });
+    }
     if(s.mode === "random"){
       var st = s.state;
       st.done = true;
