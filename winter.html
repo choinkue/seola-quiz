@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울방학 칭찬 달력</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#fff8ef;color:#2b2a33;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:17px;line-height:1.5}
+  body.seolhun{background:#eef7ff}
+  .wrap{max-width:600px;margin:0 auto;padding:14px 8px 48px}
+  h1{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;font-size:clamp(20px,6vw,26px);text-align:center;margin:8px 0 2px;word-break:keep-all}
+  h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;font-size:21px;margin:0 0 8px}
+  .sub{text-align:center;color:#7a7584;font-size:15px}
+  .back{display:inline-block;color:#6b4f00;font-weight:bold;text-decoration:none;background:#fff;border:2px solid #f0bf2a;border-radius:12px;padding:3px 12px}
+  .card{background:#fff;border-radius:20px;padding:14px 12px;margin-top:12px;box-shadow:0 6px 24px rgba(80,60,30,.08)}
+  .card.cal{padding:10px 6px}
+  button{font-family:inherit;font-size:17px;font-weight:bold;border:0;border-radius:14px;padding:11px 12px;cursor:pointer;background:#f07b3f;color:#fff}
+  button.ghost{background:#fff;color:#c65a20;border:2px solid #f07b3f}
+  button.soft{background:#f3ece3;color:#2b2a33}
+  input,textarea{font-family:inherit;font-size:17px;border:2px solid #efe6da;border-radius:12px;padding:8px 10px;width:100%;background:#fffdf9;color:#2b2a33}
+  input:disabled{background:#f6f2ec;color:#5b5663}
+  .badges{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+  .mb{font-size:13px;font-weight:bold;border-radius:99px;padding:2px 14px}
+  .m12{background:#ffe3e3;border-color:#ffc4c4}.m1{background:#e3f0ff;border-color:#c2dcfb}
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.35fr);gap:3px}
+  .hd{text-align:center;font-size:12px;color:#7a7584;font-weight:bold;white-space:nowrap;overflow:hidden}
+  .hd.sat{color:#2f6fd6}.hd.sun{color:#d64545}
+  .day,.gift{min-width:0;min-height:66px;margin:0;padding:2px 0;border-radius:9px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.15;color:#2b2a33;font-weight:normal}
+  .day .n{font-size:11px;font-weight:bold;white-space:nowrap}
+  .day .s{font-size:22px;line-height:1.3}
+  .day .w{font-size:9.5px;font-weight:bold;color:#a25a00;background:#fff3c4;border-radius:5px;padding:1px 2px;margin-top:4px;line-height:1.2}
+  .day .c{font-size:11px;margin-top:auto}
+  .day.today{border-color:#f07b3f;box-shadow:0 0 0 1px #f07b3f}
+  .day.off{visibility:hidden}
+  .gift{background:#fff7d6;border-color:#f3dd8a;font-size:10px}
+  .gift.got{background:#e6f6ee;border-color:#8fd0ae}
+  .gift b{display:block;font-size:11px;white-space:nowrap}
+  .gift .t{font-size:9px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;margin-top:2px;white-space:nowrap}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:13px;margin-top:10px;color:#5b5663}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  td,th{border-bottom:1px solid #efe6da;padding:7px 2px;vertical-align:middle;text-align:left;font-size:14px}
+  td input{font-size:15px;padding:6px 7px}
+  td button{width:100%;font-size:13px;padding:8px 2px}
+  .tally{font-size:12px;color:#7a7584;margin-top:3px}
+  .cheer{text-align:center;font-family:"Jua",sans-serif;font-size:19px;background:#fff3c9}
+  .sign{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .seal{width:76px;height:76px;flex:none;border-radius:50%;border:3px dashed #cfc3b2;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#8b8172;line-height:1.25}
+  .seal.on{border:4px solid #d64545;color:#d64545;font-weight:bold;transform:rotate(-10deg)}
+  .ov{position:fixed;inset:0;background:rgba(40,30,10,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+  .sheet{background:#fff;width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px 22px}
+  .stamps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+  .stamps button,.chips button{background:#f7f3ee;color:#2b2a33;border:3px solid transparent;font-weight:normal}
+  .stamps button{font-size:15px;padding:9px 4px}
+  .stamps button i{display:block;font-style:normal;font-size:28px}
+  .stamps button.on{border-color:#f07b3f;background:#fff0e4;font-weight:bold}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .chips button{font-size:15px;padding:6px 11px;border-radius:99px;border-width:2px}
+  .chips button.on{background:#ffecb8;border-color:#f0bf2a;font-weight:bold}
+  .chips span{font-size:15px;background:#ffecb8;border-radius:99px;padding:4px 11px}
+  .row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+  .big{text-align:center;font-size:54px;line-height:1.3}
+  .memo{background:#fff8e6;border-radius:14px;padding:12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg{font-size:14px;color:#d64545;min-height:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" id="home" href="./">← 앱으로</a>
+  <h1 id="title"></h1>
+  <div class="sub" id="goal"></div>
+  <div class="card cal">
+    <div class="badges"><span class="mb m12">❄️ 12월</span><span class="mb m1">🌅 1월</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span>🔴 Excellent</span><span>🟣 Good</span><span>👍 좋아요</span><span>🟢 아쉬워요</span><span>💬 코멘트</span></div>
+  </div>
+  <div class="card"><button id="pmode" type="button" style="width:100%"></button><div id="ptools"></div></div>
+  <div class="card"><h2>🎁 주간 선물 기록표</h2><table id="gifts"></table></div>
+  <div class="card cheer" id="cheer"></div>
+  <div class="card sign" id="sign"></div>
+</div>
+<script>
+const KID=new URLSearchParams(location.search).get("kid")==="seolhun"?"seolhun":"seola";
+const NAME=KID==="seolhun"?"조설훈":"조설아";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const START="2026-12-25", END="2027-01-18";
+const STAMPS={ex:["🔴","Excellent","Excellent (최고!)"],good:["🟣","Good","Good (잘했어요!)"],like:["👍","좋아요","좋아요! (참 잘했어요)"],need:["🟢","아쉬워요","아쉬워요 (Needs Work)"]};
+const TAGS=["스스로 함","집중력 최고","오답 꼼꼼히","조금 산만함","재도전 필요"];
+const WEEKS=[["w1","1주차","2026-12-21","2026-12-27"],["w2","2주차","2026-12-28","2027-01-03"],["w3","3주차","2027-01-04","2027-01-10"],["w4","4주차","2027-01-11","2027-01-17"],["bonus","완주 보너스","2027-01-18","2027-01-18"]];
+const evKey=d=>`winter_eval_${KID}_${d}`, RKEY=`winter_reward_${KID}`, PINKEY="winter_pin";
+let parent=false;
+
+function days(a,b){const out=[],d=new Date(a+"T12:00:00");while(iso(d)<=b){out.push(iso(d));d.setDate(d.getDate()+1)}return out}
+const inRange=d=>d>=START&&d<=END;
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
+const dayName=d=>"일월화수목금토"[new Date(d+"T12:00:00").getDay()];
+
+/* 그날 학습 목표를 채웠는지 */
+function goalDone(date){
+  if((ld(evKey(date),{})||{}).done) return true;
+  if(KID==="seola") return false;               // 설아는 문제를 풀 때 common.js 가 done 을 남겨요
+  const S=ld("seolhun_v2",{})||{}, d=(S.days||{})[date]||{}, set=new Set();
+  if(d.start) set.add("en");
+  const rt=((S.rt||{}).days||{})[date]; if(rt&&(rt.l||rt.t!=null)) set.add("en");
+  Object.keys(d).forEach(k=>{const m=k.match(/^b_(math|ko|hs|hj|en|sci)/); if(m&&d[k]!=null) set.add(m[1]); if(k.indexOf("m_")===0) set.add("math")});
+  return set.size>=2;
+}
+function syncSeolaToday(){
+  if(KID!=="seola") return;
+  const t=new Date(), v=ld("seola_day_log",null), today=iso(t);
+  if(!inRange(today)||!v||v.date!==t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()) return;
+  const vocab=v.items.some(e=>String(e.label).indexOf("영어단어")===0), n=v.items.reduce((s,e)=>s+(+e.n||0),0);
+  if(vocab||n>=15){const r=ld(evKey(today),{})||{}; r.done=true; sv(evKey(today),r)}
+}
+
+function tally(w){
+  const c={ex:0,good:0,like:0,need:0};
+  days(w[2],w[3]).filter(inRange).forEach(d=>{const s=(ld(evKey(d),{})||{}).stamp; if(s in c)c[s]++});
+  return c;
+}
+const tallyText=c=>Object.keys(STAMPS).filter(k=>c[k]).map(k=>`${STAMPS[k][1]} ${c[k]}`).join(" · ")||"아직 도장 없음";
+
+function dayCell(d){
+  if(!inRange(d)) return `<span class="day off"></span>`;
+  const r=ld(evKey(d),{})||{}, s=STAMPS[r.stamp], today=d===iso(new Date());
+  const label=(d===START||d.slice(8)==="01")?md(d):+d.slice(8);
+  const body=s?`<span class="s">${s[0]}</span>`:goalDone(d)?`<span class="w">확인<br>대기</span>`:"";
+  return `<button type="button" class="day ${d<"2027"?"m12":"m1"}${today?" today":""}" data-d="${d}" aria-label="${md(d)} ${s?s[1]:""}"><span class="n">${label}</span>${body}${r.memo||(r.tags||[]).length?'<span class="c">💬</span>':""}</button>`;
+}
+function giftCell(w){
+  const g=(ld(RKEY,{})||{})[w[0]]||{}, c=tally(w);
+  const t=Object.keys(STAMPS).filter(k=>c[k]).map(k=>`<span>${STAMPS[k][0]}${c[k]}</span>`).join("");
+  return `<button type="button" class="gift ${g.got?"got":""}" data-w="${w[0]}"><b>${w[0]==="bonus"?"보너스":w[1]}</b><span>${g.got?"받았어요✅":w[0]==="bonus"?"개학<br>마무리":"선물<br>받기"}</span><span class="t">${t}</span></button>`;
+}
+function paint(){
+  syncSeolaToday();
+  let h=["월","화","수","목","금","토","일"].map((x,i)=>`<span class="hd ${i===5?"sat":i===6?"sun":""}">${x}</span>`).join("")+`<span class="hd">주간 선물</span>`;
+  WEEKS.forEach(w=>{
+    const row=days(w[2],w[3]);
+    h+=row.map(dayCell).join("")+'<span class="day off"></span>'.repeat(7-row.length)+giftCell(w);
+  });
+  $("grid").innerHTML=h;
+  $("grid").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>openDay(b.dataset.d));
+  $("grid").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>openWeek(b.dataset.w));
+  paintParent(); paintGifts(); paintSign();
+  const n=days(START,END).filter(d=>(ld(evKey(d),{})||{}).stamp).length;
+  $("cheer").textContent=n>=20?`🏆 도장 ${n}개! ${NAME}, 정말 대단해!`:n>=10?`🌟 도장 ${n}개! 벌써 이만큼 했어!`:n?`💪 도장 ${n}개! 하루하루 쌓여 가요`:`⛄ ${NAME}, 겨울방학도 즐겁게 시작해 볼까?`;
+}
+
+function sheet(html){
+  close(); const o=document.createElement("div"); o.className="ov"; o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  o.onclick=e=>{if(e.target===o)close()}; document.body.appendChild(o); return o;
+}
+function close(){document.querySelectorAll(".ov").forEach(o=>o.remove())}
+function openDay(d){
+  const r=ld(evKey(d),{})||{}, title=`<h2>${md(d)} (${dayName(d)})${goalDone(d)?" · 목표 완료 ✅":""}</h2>`;
+  if(!parent){
+    const s=STAMPS[r.stamp];
+    const o=sheet(title+(s?`<div class="big">${s[0]}</div><div class="sub">${s[2]}</div>`:`<div class="sub">${goalDone(d)?"부모님 도장을 기다리고 있어요 ⏳":"아직 도장이 없어요"}</div>`)+
+      ((r.tags||[]).length?`<div class="chips" style="justify-content:center">${r.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:"")+
+      (r.memo?`<div class="memo">💌 ${esc(r.memo)}</div>`:"")+`<div class="row"><button type="button" id="x">닫기</button></div>`);
+    o.querySelector("#x").onclick=close; return;
+  }
+  let stamp=r.stamp||"", tags=new Set(r.tags||[]);
+  const o=sheet(title+`<div class="stamps">${Object.keys(STAMPS).map(k=>`<button type="button" data-s="${k}" class="${k===stamp?"on":""}"><i>${STAMPS[k][0]}</i>${STAMPS[k][2]}</button>`).join("")}</div>
+    <div class="chips">${TAGS.map(t=>`<button type="button" data-t="${t}" class="${tags.has(t)?"on":""}">${t}</button>`).join("")}</div>
+    <input type="text" id="memo" maxlength="100" placeholder="한 줄 코멘트 (예: 나눗셈 스스로 잘 풀었어!)" value="${esc(r.memo||"")}">
+    <div class="row"><button type="button" class="soft" id="x">취소</button><button type="button" class="ghost" id="del">지우기</button><button type="button" id="ok">저장</button></div>`);
+  o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{stamp=stamp===b.dataset.s?"":b.dataset.s;o.querySelectorAll("[data-s]").forEach(x=>x.classList.toggle("on",x.dataset.s===stamp))});
+  o.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;tags.has(t)?tags.delete(t):tags.add(t);b.classList.toggle("on",tags.has(t))});
+  const write=(s,t,m)=>{const cur=ld(evKey(d),{})||{}; delete cur.stamp; delete cur.tags; delete cur.memo;
+    if(s)cur.stamp=s; if(t.length)cur.tags=t; if(m)cur.memo=m;
+    if(Object.keys(cur).length) sv(evKey(d),cur); else try{localStorage.removeItem(evKey(d))}catch(e){}
+    close(); paint()};
+  o.querySelector("#x").onclick=close;
+  o.querySelector("#del").onclick=()=>{if(confirm("이 날의 도장과 평가를 지울까요?")) write("",[],"")};
+  o.querySelector("#ok").onclick=()=>write(stamp,TAGS.filter(t=>tags.has(t)),o.querySelector("#memo").value.trim());
+}
+function toggleGot(id){
+  const R=ld(RKEY,{})||{}, g=R[id]||{}; if(g.got) delete g.got; else g.got=iso(new Date()); R[id]=g; sv(RKEY,R); paint();
+}
+function openWeek(id){
+  const w=WEEKS.find(x=>x[0]===id), g=(ld(RKEY,{})||{})[id]||{};
+  const o=sheet(`<h2>🎁 ${w[1]} 선물 (${md(w[2]<START?START:w[2])}${w[2]!==w[3]?" ~ "+md(w[3]):""})</h2><div class="memo">${tallyText(tally(w))}</div>
+    <div class="memo">선물: <b>${esc(g.name||"아직 안 정했어요")}</b>${g.got?`<br>✅ ${md(g.got)}에 받았어요`:""}</div>
+    <div class="row"><button type="button" class="soft" id="x">닫기</button>${parent?`<button type="button" id="got">${g.got?"수령 취소":"수령 도장 찍기"}</button>`:""}</div>`);
+  o.querySelector("#x").onclick=close;
+  const b=o.querySelector("#got"); if(b)b.onclick=()=>{close();toggleGot(id)};
+}
+
+function paintGifts(){
+  const R=ld(RKEY,{})||{};
+  $("gifts").innerHTML=`<colgroup><col style="width:25%"><col><col style="width:22%"></colgroup><tr><th>주차</th><th>선물 이름</th><th>수령</th></tr>`+WEEKS.map(w=>{const g=R[w[0]]||{};
+    return `<tr><td><b>${w[1]}</b><div class="tally">${md(w[2]<START?START:w[2])}${w[2]!==w[3]?"~"+md(w[3]):""}</div></td>
+    <td><input type="text" data-n="${w[0]}" maxlength="30" value="${esc(g.name||"")}" placeholder="${parent?"선물 입력":"부모님이 정해요"}" ${parent?"":"disabled"}><div class="tally">${tallyText(tally(w))}</div></td>
+    <td>${parent?`<button type="button" class="${g.got?"soft":""}" data-g="${w[0]}">${g.got?"✅ 취소":"도장"}</button>`:g.got?"🎁 받음":"—"}</td></tr>`}).join("");
+  $("gifts").querySelectorAll("[data-n]").forEach(i=>i.oninput=()=>{const R=ld(RKEY,{})||{}, g=R[i.dataset.n]||{}; g.name=i.value; R[i.dataset.n]=g; sv(RKEY,R)});
+  $("gifts").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>toggleGot(b.dataset.g));
+}
+function paintSign(){
+  const g=(ld(RKEY,{})||{}).sign;
+  $("sign").innerHTML=`<div><h2>✍️ 부모님 확인란</h2><div class="sub" style="text-align:left">${g?md(g)+"에 확인했어요":"방학을 마치면 확인 도장을 찍어 주세요"}</div>${parent?`<button type="button" class="ghost" id="signbtn">${g?"확인 취소":"확인 도장 찍기"}</button>`:""}</div><div class="seal ${g?"on":""}">${g?"참 잘<br>했어요":"부모님<br>확인"}</div>`;
+  const b=$("signbtn"); if(b)b.onclick=()=>{const R=ld(RKEY,{})||{}; if(R.sign) delete R.sign; else R.sign=iso(new Date()); sv(RKEY,R); paint()};
+}
+function getPin(){try{return localStorage.getItem(PINKEY)||"0000"}catch(e){return "0000"}}
+function paintParent(){
+  $("pmode").textContent=parent?"🔓 도장 모드 끄기 (날짜 칸을 눌러 평가해요)":"🔒 부모님 도장 모드";
+  $("pmode").className=parent?"":"ghost";
+  $("ptools").innerHTML=parent?`<div class="row"><button type="button" class="soft" id="chpin">PIN 바꾸기</button></div>`:"";
+  const c=$("chpin"); if(c)c.onclick=()=>askPin("새 PIN 4자리",v=>{try{localStorage.setItem(PINKEY,v)}catch(e){} close(); alert("PIN을 바꿨어요")});
+}
+function askPin(title,done){
+  const o=sheet(`<h2>${title}</h2><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;text-align:center;letter-spacing:10px"><div class="msg" id="pm"></div><div class="row"><button type="button" class="soft" id="x">취소</button></div>`);
+  const p=o.querySelector("#pin"); p.focus();
+  p.oninput=()=>{p.value=p.value.replace(/\D/g,""); if(p.value.length===4&&done(p.value)===false){p.value="";o.querySelector("#pm").textContent="PIN이 달라요"}};
+  o.querySelector("#x").onclick=close;
+}
+$("pmode").onclick=()=>{ if(parent){parent=false;paint();return} askPin("부모님 PIN 4자리",v=>{if(v!==getPin())return false; parent=true; close(); paint()}); };
+
+document.body.className=KID;
+document.title=$("title").textContent=`${NAME} 겨울방학 칭찬 달력`;
+$("home").href=KID==="seolhun"?"seolhun/":"./";
+$("goal").textContent="2026.12.25(금) ~ 2027.01.18(월) · 하루 목표: "+(KID==="seolhun"?"2과목 이상":"15문제 이상 또는 영어단어 1회");
+addEventListener("pageshow",paint);
+addEventListener("storage",paint);
+paint();
+</script>
+</body>
+</html>
