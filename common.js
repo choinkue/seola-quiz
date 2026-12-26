@@ -226,10 +226,18 @@ function penguin(mood, st, gen){
 /* 오늘 푼 결과 기록 (홈 화면 '아빠에게 보내기'용). entry: {label, ok, n, wrong:[문자열]} */
 function dayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function getDayLog(){try{const v=JSON.parse(localStorage.getItem("seola_day_log")||"null");return v&&v.date===dayKey()?v:{date:dayKey(),items:[]}}catch(e){return {date:dayKey(),items:[]}}}
-function dayLog(e){try{const v=getDayLog();const d=new Date();e.time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");v.items.push(e);v.items=v.items.slice(-40);localStorage.setItem("seola_day_log",JSON.stringify(v))}catch(x){}try{attendMark()}catch(x){}}
+function dayLog(e){try{const v=getDayLog();const d=new Date();e.time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");v.items.push(e);v.items=v.items.slice(-40);localStorage.setItem("seola_day_log",JSON.stringify(v));winterMark(v.items)}catch(x){}try{attendMark()}catch(x){}}
+
+/* 겨울방학 칭찬 달력: 하루 15문제 이상 또는 영어단어 1회면 그 날짜에 '확인 대기' 표시 */
+function winterMark(items){
+  const d=new Date(), t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(t<"2026-12-25"||t>"2027-01-18") return;
+  if(!items.some(e=>String(e.label).indexOf("영어단어")===0) && items.reduce((s,e)=>s+(+e.n||0),0)<15) return;
+  const k="winter_eval_seola_"+t, r=JSON.parse(localStorage.getItem(k)||"{}"); r.done=true; localStorage.setItem(k,JSON.stringify(r));
+}
 
 /* ===== 오답 복습 큐(에빙하우스 1·3·7일) · 단원별 정복도 ===== */
-const RV_STEPS=[1,3,7], MK_NAME={elem:"초등",mid:"중등",hanja:"한자",hist:"한국사",eng:"영어단어"};
+const RV_STEPS=[1,3,7], MK_NAME={elem:"초등",mid:"중등",hanja:"한자",hist:"한국사",eng:"영어단어", w6:"초6선행"};
 function _ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function _sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function dnum(d){d=d||new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}

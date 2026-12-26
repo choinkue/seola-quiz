@@ -143,6 +143,14 @@
 .pad canvas{display:block;width:100%;height:190px;touch-action:none;background-image:linear-gradient(#e8e2f5 1px,transparent 1px),linear-gradient(90deg,#e8e2f5 1px,transparent 1px);background-size:24px 24px}
 </style>
 <style>.cmb{white-space:nowrap;color:#e8590c;font-weight:bold}</style>
+<style>
+  details.note{margin-top:12px;background:#fff8e6;border:2px solid #f3dd8a;border-radius:16px;padding:10px 12px;text-align:left;color:var(--ink);font-size:17px}
+  details.note summary{font-weight:bold;cursor:pointer}
+  details.note ul{margin:8px 0;padding-left:20px}
+  details.note table{table-layout:fixed;margin-top:6px;font-size:15px;background:#fff;word-break:keep-all;overflow-wrap:anywhere}
+  details.note th,details.note td{padding:5px 4px}
+  details.note .tip{margin-top:8px;color:#9a5d12;font-weight:bold}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -151,8 +159,9 @@
 <div class="mini" id="mini" hidden></div>
 <div id="app"></div>
 </div>
-<script src="common.js?v=20261223a"></script>
+<script src="common.js?v=20261226a"></script>
 <script src="study-data.js?v=20261223a"></script>
+<script src="study-winter.js?v=20261226a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const key=new URLSearchParams(location.search).get("s")||"hist";
@@ -173,6 +182,18 @@ const MAST=getMastery();
 function mTag(us){let ok=0,n=0;us.forEach(u=>{const m=MAST[u];if(m){ok+=m.ok;n+=m.n}});if(!n)return "";const p=Math.round(ok/n*100);return `<span class="mp ${p>=80?"g":p>=60?"y":"r"}">정복 ${p}%</span>`}
 const uKey=(s,u)=>key+"|"+s.name+"|"+u.name, gKey=g=>key+"|"+g.name;
 function btn(i,name,n,extra,us){return `<button class="opt" data-i="${i}" ${extra||""}>${escH(name)} <span class="muted">${n===null?"":n?n+"문제":"준비 중"}</span>${us?mTag(us):""}</button>`}
+/* 📌 핵심 개념 & 공식 노트 (초6 선행 단원) */
+function noteOf(u){const p=String(u||"").split("|"), S=STUDY[p[0]]; if(!S||!S.subjects) return null;
+  const s=S.subjects.find(x=>x.name===p[1]), un=s&&s.units.find(x=>x.name===p[2]); return un&&un.note||null}
+function noteHTML(n,open){
+  return `<details class="note" ${open?"open":""}><summary>📌 핵심 개념 &amp; 공식 노트</summary><ul>${n.lines.map(l=>`<li>${escH(l)}</li>`).join("")}</ul><table>${n.table.map((r,i)=>`<tr>${r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")}</tr>`).join("")}</table><div class="tip">💡 ${escH(n.tip)}</div></details>`;
+}
+function unitPage(s,u){
+  $("app").innerHTML=`<div class="card"><a class="back" href="#" id="bk">← 뒤로</a><h2 class="sec">${escH(u.name)}</h2>${noteHTML(u.note,true)}<button id="go" type="button">🎯 문제 풀기 (${Math.min(10,u.qs.length)}문제)</button></div>`;
+  $("bk").onclick=e=>{e.preventDefault();menu()};
+  $("go").onclick=()=>{label=SHORT+" · "+s.name+" · "+u.name; start(u.qs)};
+  scrollTo(0,0);
+}
 function menu(){
   if(SPECIAL){location.href="./#study";return}
   REVIEW=false; setQuiz(false);
@@ -219,6 +240,7 @@ function menu(){
     }
     const s=SUB.subjects[path[0]];
     if(v==="all"){ label=SHORT+" · "+s.name+" 전체"; return start(subQs(s)); }
+    if(s.units[+v].note) return unitPage(s,s.units[+v]);
     label=SHORT+" · "+s.name+" · "+s.units[+v].name; start(s.units[+v].qs);
   });
 }
@@ -275,6 +297,7 @@ function renderQ(){
   if(typ){ $("tok").onclick=()=>{const v=$("ti").value.trim(); if(v) finish("t",0,v)}; $("ti").onkeydown=e=>{if(e.key==="Enter"){const v=$("ti").value.trim(); if(v) finish("t",0,v)}}; }
   $("unk").onclick=()=>finish("u");
   try{ mountPad(q) }catch(e){}
+  const nt=noteOf(q.u); if(nt) $("unk").insertAdjacentHTML("afterend",noteHTML(nt,false));
 }
 
 /* 연습장 (손글씨 메모) — 문제 아래. 수학·과학은 펼쳐서 시작, 풀이는 저장하지 않음 */
@@ -321,6 +344,8 @@ function finish(kind,i,typed){
   if($("ti")) $("ti").disabled=true; if($("tok")) $("tok").disabled=true; $("unk").disabled=true;
   $("fb").className="fb "+(ok?"ok":"no");
   $("fb").innerHTML=(ok?"<b>정답! 🎉</b>":kind==="u"?"<b>괜찮아요, 같이 확인해 봐요 🤝</b>":"<b>아쉬워요 😢</b>")+(ok?"":`<div class="ans">정답: <b>${escH(ans)}</b></div>`)+`<div class="ans">💡 핵심 개념: ${escH(q.e)}</div>`+exampleHTML(q)+(note?`<div class="rvnote">${note}</div>`:"");
+  const nt=ok?null:noteOf(q.u), nd=document.querySelector("#app details.note");
+  if(nt&&nd){ $("fb").insertAdjacentHTML("beforeend",`<button type="button" class="ghost" id="seenote">📌 관련 개념 카드 보기</button>`); $("seenote").onclick=()=>{nd.open=true;nd.scrollIntoView({behavior:"smooth",block:"start"})}; }
   $("fb").querySelectorAll(".spk2").forEach(b=>b.onclick=()=>speak(b.dataset.t));
   $("nx").style.display="block"; $("nx").textContent=idx+1<qs.length?"다음 문제 →":"결과 보기"; $("nx").onclick=()=>{idx++; idx<qs.length?renderQ():result()};
   $("nx").scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -335,6 +360,7 @@ function startWeak(){ REVIEW=false;
   for(const k in STUDY){const S=STUDY[k];
     if(S.subjects) S.subjects.forEach(s=>s.units.forEach(u=>{if((u.qs||[]).length) U.push({u:k+"|"+s.name+"|"+u.name,qs:u.qs})}));
     else if(S.groups) S.groups.forEach(g=>{if(!g.mock&&!g.all&&(g.qs||[]).length) U.push({u:k+"|"+g.name,qs:g.qs})});}
+  for(let i=U.length-1;i>=0;i--) if(U[i].u.startsWith("w6|")&&!M[U[i].u]) U.splice(i,1);
   U.forEach(x=>{const m=M[x.u]||{ok:0,n:0};x.acc=(m.ok+1)/(m.n+2);x.r=Math.random()});
   U.sort((a,b)=>a.acc-b.acc||a.r-b.r);
   const top=U.slice(0,4), pool=[], want=[3,3,2,2];

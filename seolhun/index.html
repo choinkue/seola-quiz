@@ -626,10 +626,21 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
   .goal{margin-top:8px;background:#fff;border-radius:16px;padding:8px 12px;font-size:16px;color:#2b3a67}.goal .xpbar{margin-top:4px}
   @media (prefers-reduced-motion:reduce){.party{animation:none}}
 </style>
+<style>
+  .wrow{display:flex;gap:8px}
+  .wrow a,.wrow button{flex:1;min-width:0;display:block;margin:0;padding:7px 4px;border-radius:18px;border:1.5px solid rgba(170,200,255,.5);background:#fff;color:#23303d;box-shadow:none;text-align:center;text-decoration:none;font-family:inherit;font-size:16px;font-weight:bold;line-height:1.3}
+  .wrow small{display:block;font-size:12px;font-weight:normal;color:#6f7d8a}
+  .p3card{text-align:left;font-size:18px;color:#23303d}
+  .p3card ol{margin:8px 0;padding-left:22px}
+  .p3card table{table-layout:fixed;background:#f4f8fc;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+  .hintb{background:#fff8e6;color:#7a4a0c;border:2px solid #f3dd8a;font-size:18px}
+  .toast.p3ov .toast-in{background:#fff;max-height:86vh;overflow:auto}
+</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <script src="../study-data.js?v=20261223a"></script>
+<script src="preview.js?v=20261226a"></script>
 <script>
 /* ===== 단계별 단어 데이터: [단어, 그림, 핵심 소리] ===== */
 const STAGES = [
@@ -2150,7 +2161,7 @@ const IC={
 };
 function subjDone(){
   const d=D(),k=Object.keys(d),has=re=>k.some(x=>re.test(x)&&d[x]!=null);
-  return [!!d.start,has(/^(b_math_|m_)/),has(/^b_ko_/),has(/^b_hs_/),has(/^b_hj/)];
+  return [!!d.start||has(/^b_en_/),has(/^(b_math_|m_)/),has(/^b_ko_/),has(/^b_hs_/),has(/^b_hj/)];
 }
 function nightOn(on){const c=document.body.classList;c.toggle("night",!!on);["night","sunset","sea","space"].forEach(t=>c.remove("th-"+t));if(on)c.add("th-"+(S.theme||"night"))}
 function tabBar(cur){
@@ -2169,6 +2180,7 @@ function renderHomeN(){
   <div class="ngreet">안녕! 오늘 공부할까?</div>
   <div class="npill"><b>학습 홈</b><small>다섯 과목이 하나씩 켜져요!</small></div>
   ${missionHTML(dn,n)}
+  <div class="wrow"><a href="../winter.html?kid=seolhun">⛄ 칭찬 달력<small>12/25 ~ 1/18</small></a><button type="button" data-go="preview">🌱 초3 미리보기<small>겨울방학 특집</small></button></div>
   <div class="ncards">${subj.map((s,i)=>`<button class="nc ${s[2]} ${dn[i]?"lit":""}" data-go="${s[3]}"><span class="nci">${IC[s[0]]}</span><em>${s[1]}</em></button>`).join("")}</div>
   <button class="nrob" id="rb"><div class="nrobi">${robotSVG(r,part,34,true)}</div><div class="nrobt"><div>🤖 레벨 <b>${L}</b> · ${L>80?"🌍 지구 되찾기 "+(L-80)+"/20":r+"호 "+part+"/10"}</div><div class="xpbar"><i style="width:${pg.cur/pg.need*100}%"></i></div></div></button>
   <div class="nrep"><button id="repsms" type="button">💬 아빠 문자</button><button id="repmail" type="button">📧 아빠 메일</button></div><div class="repmsg" id="repmsg"></div>
@@ -2297,7 +2309,7 @@ function boxAdd(q,o){
     if(!q||!q.c||q.a==null)return;
     S.wbox=S.wbox||[];const old=S.wbox.find(x=>wbSame(x,q));
     if(old){old.st=0;old.due=isoPlus(WB_STEPS[0]);save();return}
-    S.wbox.push({q:q.q,c:q.c,a:q.a,e:concept(q),svg:q.svg||"",big:q.big||"",bigText:q.bigText||"",hanjaOpts:q.hanjaOpts||false,speak:q.speak||"",tag:q.tag||"",from:(o&&o.label)||"",t:today(),st:0,due:isoPlus(WB_STEPS[0])});
+    S.wbox.push({q:q.q,c:q.c,a:q.a,e:concept(q),svg:q.svg||"",big:q.big||"",bigText:q.bigText||"",hanjaOpts:q.hanjaOpts||false,speak:q.speak||"",tag:q.tag||"",wu:q.wu||"",speakQ:q.speakQ||"",en:q.en||0,auto:q.auto||0,from:(o&&o.label)||"",t:today(),st:0,due:isoPlus(WB_STEPS[0])});
     if(S.wbox.length>200)S.wbox=S.wbox.slice(-200);
     save();
   }catch(e){}
@@ -2613,9 +2625,11 @@ function runMCQ(o){
     const q=items[i];
     $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(o.tag||"")}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>${statLine()}
     <div class="card center">${q.tag?`<div class="tag">${esc(q.tag)}</div>`:""}<div class="q">${esc(q.q)}</div><button class="speak sm" id="spq" type="button">🔊 듣기</button>${q.svg?`<div class="qsvg">${q.svg}</div>`:""}${q.big?`<div class="word hj">${esc(q.big)}</div>`:""}${q.bigText?`<div class="word" style="font-size:36px;letter-spacing:0">${esc(q.bigText)}</div>`:""}
-    <div class="opts ${q.hanjaOpts?"c2":"c1"}">${q.c.map((t,k)=>`<button class="opt ${q.hanjaOpts?"hj":""}" data-k="${k}">${esc(t)}</button>`).join("")}</div><button class="unk" id="unk" type="button">? 잘 모르겠음</button></div><div id="sheet"></div>`;
+    <div class="opts ${q.hanjaOpts?"c2":"c1"}">${q.c.map((t,k)=>`<button class="opt ${q.hanjaOpts?"hj":""}" data-k="${k}">${esc(t)}</button>`).join("")}</div>${q.wu?`<button class="hintb" id="p3h" type="button">💡 개념 힌트</button>`:""}<button class="unk" id="unk" type="button">? 잘 모르겠음</button></div><div id="sheet"></div>`;
     document.getElementById("bk").onclick=()=>askLeave(o.onBack);
     document.getElementById("spq").onclick=()=>ttsQ(q);
+    const ph=document.getElementById("p3h");if(ph)ph.onclick=()=>p3Hint(q.wu);
+    if(q.auto)ttsQ(q);
     let done=false;
     const answer=(b,unsure)=>{
       if(done)return;done=true;const good=!!b&&+b.dataset.k===q.a;
@@ -2766,7 +2780,7 @@ function go(v,a){
   try{scrollTo(0,0)}catch(e){}
   nightOn(v==='home'||v==='myday'||v==='reward');
   ({home:renderHomeN,myday:renderMyDay,reward:renderReward,english:renderEnglish,course:renderCourse,chart:renderChart,robots:renderRobots,sched:renderSched,note:()=>{schoolTab="meal";renderSchool()},
-    school:renderSchoolStudy,math:renderMath,korean:renderKorean,dict:renderDict,hist:renderHist,hanja:renderHanja,admin:renderAdmin,wbox:()=>{window.__wbBack="myday";renderWrongBox()},blocks:()=>renderBlocks(a||"en")})[v]();
+    preview:renderPreview,school:renderSchoolStudy,math:renderMath,korean:renderKorean,dict:renderDict,hist:renderHist,hanja:renderHanja,admin:renderAdmin,wbox:()=>{window.__wbBack="myday";renderWrongBox()},blocks:()=>renderBlocks(a||"en")})[v]();
 }
 /* ---------- 파닉스 실력 평가: 그림·보기·힌트 없이 '진짜 읽기' 확인 ---------- */
 const PSEUDO=[
