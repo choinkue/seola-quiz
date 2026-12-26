@@ -638,6 +638,8 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 </style>
 <style>
   /* 한자·과목 화면: 두꺼운 입체 그림자를 덜고 높이·간격을 맞춰요 */
+  /* 밤 테마의 흰 글씨가 흰 카드 안 문제 지문까지 물려받지 않게 */
+  body.night .card{color:var(--ink)}
   .calm{word-break:keep-all}
   .calm .modes{gap:8px}
   .calm .mode{min-height:64px;margin:0;padding:8px 12px;gap:10px;border:2px solid #dbe8f6!important;border-radius:16px!important;background:#f7fbff!important;box-shadow:none!important}
@@ -662,6 +664,7 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 <div class="wrap" id="app"></div>
 <script src="../study-data.js?v=20261223a"></script>
 <script src="preview.js?v=20261226a"></script>
+<script src="bank.js?v=20261226b"></script>
 <script>
 /* ===== 단계별 단어 데이터: [단어, 그림, 핵심 소리] ===== */
 const STAGES = [
@@ -1471,7 +1474,7 @@ function numPad(onKey){
 }
 function runMath(u){
   const first=!(S.days[today()]&&S.days[today()]["m_"+u]);
-  const qs=Array.from({length:10},()=>genMath(u));let i=0,ok=0;const wrong=[];COMBO=0;
+  const cKey=q=>"calc:"+q.q,avoid=lastKeys(),qs=Array.from({length:10},()=>genFresh(()=>genMath(u),cKey,avoid));markKeys(qs.map(cKey));let i=0,ok=0;const wrong=[];COMBO=0;
   const toBox=q=>{const c=shuffle([...new Set([q.a,q.a+1,q.a+10,q.a>1?q.a-1:q.a+2])].map(String));boxAdd({q:q.q,c,a:c.indexOf(String(q.a)),e:q.ex.split("\n")[0],tag:"계산"},{label:"계산 연습"})};
   const miss=q=>{comboHit(false);wrong.push(q);toBox(q);document.getElementById("unk").disabled=true;document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 풀이를 보자!","sm")}<div class="ans" style="white-space:pre-line">💡 ${esc(q.ex)}</div></div><button id="nx">다음 →</button></div>`;document.getElementById("nx").onclick=()=>{i++;show()}};
   function show(){
@@ -1501,7 +1504,7 @@ function runMath(u){
   }
   function studyM(list,k){
     if(k>=list.length){go("math");return}
-    const q=list[k],nq=genMath(u);let val="";
+    const q=list[k],nq=genFresh(()=>genMath(u),cKey,avoid);let val="";
     $app.innerHTML=`<div class="card center"><div class="tag">틀린 것 공부 ${k+1}/${list.length}</div><div class="q" style="font-size:26px">${esc(q.q)}</div><div class="fb ok" style="display:block;color:var(--ink);white-space:pre-line;text-align:left;background:#fff8e6">${esc(q.ex)}</div>
     <div class="q" style="font-size:26px;margin-top:10px">비슷한 새 문제: ${esc(nq.q)}</div><div class="word" id="v" style="min-height:60px">&nbsp;</div>${numPad()}</div>`;
     const v=document.getElementById("v");
@@ -1940,33 +1943,63 @@ const HIST2=[{"q":"우리나라 최초의 나라 이름은?","c":["고조선","�
 {"q":"우리나라를 대표하는 꽃은?","c":["무궁화","벚꽃","장미","해바라기"],"a":0,"e":"무궁화는 나라꽃이에요."}];
 const HJWORDS=[["學校","학교","학원","교실","학생"],["先生","선생","학생","선배","생일"],["兄弟","형제","자매","부모","사촌"],["父母","부모","형제","모녀","자녀"],["日月","일월","월일","명월","일출"],["山水","산수","산천","수산","화산"],["大小","대소","소대","대중","대수"],["東西","동서","서동","동남","남북"],["南北","남북","동서","남동","북남"],["王子","왕자","왕녀","황자","주자"],["生日","생일","내일","평일","일생"],["靑年","청년","소년","중년","장년"],["韓國","한국","외국","중국","한글"],["國民","국민","시민","주민","인민"],["萬年","만년","천년","백년","내년"],["火山","화산","화분","화상","등산"]];
 
+/* 추가 문제 은행(bank.js) 합치기. 파일을 못 불러와도 기존 문제로 동작해요 */
+(function(){
+  if(typeof SEOLHUN_BANK==="undefined")return;
+  const add=(list,by)=>list.forEach(u=>(by[u.id]||[]).forEach(a=>u.qs.push(Q(a[0],a[1],a[2],a[3]))));
+  add(MATH2,SEOLHUN_BANK.ma);add(KO2,SEOLHUN_BANK.ko);
+  SEOLHUN_BANK.hist.forEach(a=>HIST2.push({q:a[0],c:[a[1],...a[2]],a:0,e:a[3]}));
+  SEOLHUN_BANK.hj.forEach(w=>HJWORDS.push(w));
+})();
+
 /* 단원 데이터 접근 */
 function unitList(sub){return sub==="math"?MATH2:KO2}
 function unitOf(sub,id){return unitList(sub).find(u=>u.id===id)}
-/* 최근 푼 문제 기록: 안 푼 문제 먼저, 다 풀었으면 오래전에 푼 것부터 */
+/* 같은 문제 반복 줄이기 (모든 메뉴가 함께 써요)
+   seolhun_seen = {문제키:{n:본 횟수,t:마지막 시각}} · seolhun_last = 최근 3판의 문제키
+   고르는 순서: 최근 3판에 안 나온 것 → 본 횟수가 적은 것(안 본 문제 먼저) → 오래전에 본 것 */
+const SEEN_LS="seolhun_seen",LAST_LS="seolhun_last";
 function qHash(s){let a=0;for(let i=0;i<s.length;i++)a=(a*31+s.charCodeAt(i))|0;return (a>>>0).toString(36)}
-const qKey=x=>x.q+"|"+(x.c&&x.c[x.a])+(x.svg?"|"+qHash(x.svg):"");
-function seenList(k){S.seenQ=S.seenQ||{};return S.seenQ[k]||(S.seenQ[k]=[])}
-function freshPick(cands,k,n){
-  const L=seenList(k),m=new Map();cands.forEach(x=>{if(!m.has(qKey(x)))m.set(qKey(x),x)});
-  const arr=shuffle([...m.values()]);
-  arr.sort((a,b)=>L.indexOf(qKey(a))-L.indexOf(qKey(b)));
-  return arr.slice(0,n);
+const qKey=x=>x.q+"|"+(x.c&&x.c[x.a])+(x.big?"|"+x.big:"")+(x.bigText?"|"+x.bigText:"")+(x.svg?"|"+qHash(x.svg):"");
+function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+let SEEN=readJSON(SEEN_LS),LAST=readJSON(LAST_LS);
+if(!Array.isArray(LAST))LAST=[];
+if(!SEEN||typeof SEEN!=="object"){ /* 처음 한 번: 예전 기록(seolhun_v2)은 읽기만 해서 '본 문제'로 옮겨요 */
+  SEEN={};
+  Object.values(S.seenQ||{}).forEach(L=>L.forEach((k,i)=>{SEEN[k]={n:1,t:i+1}}));
+  Object.keys(S.hmast||{}).forEach(c=>{SEEN["hj:"+c]={n:1,t:1}});
 }
-function markSeen(items,k){const L=seenList(k);items.forEach(x=>{const i=L.indexOf(qKey(x));if(i>=0)L.splice(i,1);L.push(qKey(x))});if(L.length>150)L.splice(0,L.length-150);save()}
+const lastKeys=()=>new Set(LAST.flat());
+function pickFresh(arr,n,keyFn){
+  keyFn=keyFn||qKey;
+  const m=new Map();arr.forEach(x=>{const k=keyFn(x);if(!m.has(k))m.set(k,x)});
+  const last=lastKeys(),rank=k=>{const v=SEEN[k]||{n:0,t:0};return [last.has(k)?1:0,v.n,v.t]};
+  return shuffle([...m.keys()]).map(k=>({k,r:rank(k)})).sort((a,b)=>a.r[0]-b.r[0]||a.r[1]-b.r[1]||a.r[2]-b.r[2]).slice(0,n).map(x=>m.get(x.k));
+}
+function markKeys(keys){
+  const t=Date.now();keys.forEach(k=>{const v=SEEN[k]||{n:0,t:0};SEEN[k]={n:v.n+1,t}});
+  LAST=LAST.concat([keys]).slice(-3);
+  const ks=Object.keys(SEEN);if(ks.length>4000)ks.sort((a,b)=>SEEN[a].t-SEEN[b].t).slice(0,ks.length-3000).forEach(k=>delete SEEN[k]);
+  try{localStorage.setItem(SEEN_LS,JSON.stringify(SEEN));localStorage.setItem(LAST_LS,JSON.stringify(LAST))}catch(e){}
+}
+function freshPick(cands,k,n){return pickFresh(cands,n)}
+function markSeen(items){markKeys(items.map(qKey))}
+/* 새로 만드는 문제: 최근 3판에 나온 것과 같은 식·숫자는 다시 만들어요 */
+function genFresh(make,keyFn,avoid){let q;for(let t=0;t<200;t++){q=make();if(!avoid.has(keyFn(q)))break}avoid.add(keyFn(q));return q}
 function buildItems(u){
   const k="u_"+u.id,st=u.qs.map(mkItem);let items;
   if(!u.gen)items=freshPick(st,k,10);
   else{
     const gen=[],ks=new Set(st.map(qKey));
-    for(let t=0;t<80&&gen.length<30;t++){const g=mkItem(u.gen());if(!ks.has(qKey(g))){ks.add(qKey(g));gen.push(g)}}
+    const last=lastKeys();
+    for(let t=0;t<200&&gen.length<30;t++){const g=mkItem(u.gen());if(!ks.has(qKey(g))&&!last.has(qKey(g))){ks.add(qKey(g));gen.push(g)}}
     const sp=freshPick(st,k,u.sn||(u.heavy?4:5)),used=new Set(sp.map(qKey));
     items=sp.concat(freshPick(gen.filter(x=>!used.has(qKey(x))),k,10-sp.length));
     if(items.length<10)items=items.concat(freshPick(st.filter(x=>!used.has(qKey(x))),k,10-items.length));
   }
   items=shuffle(items);markSeen(items,k);return items;
 }
-function mkSimilar(u){return u.gen?(q=>mkItem(u.gen())):null}
+function mkSimilar(u){return u.gen?(q=>genFresh(()=>mkItem(u.gen()),qKey,lastKeys().add(qKey(q)))):null}
 /* 단원 목록 */
 function subjMenu(sub){
   const isM=sub==="math",L=unitList(sub),B=S.bank||{};
@@ -1978,7 +2011,9 @@ function subjMenu(sub){
   document.getElementById("bk").onclick=()=>go("school");
   document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>renderUnit(sub,b.dataset.u));
   document.getElementById("mix").onclick=()=>{
-    const k=sub+"_mix",items=shuffle(freshPick(L.flatMap(u=>u.qs.map(mkItem).concat(u.gen?[0,1,2].map(()=>mkItem(u.gen())):[])),k,10));markSeen(items,k);
+    const avoid=lastKeys(),nGen=isM?3:2;
+    const gen=shuffle(L.filter(u=>u.gen)).slice(0,nGen).map(u=>genFresh(()=>mkItem(u.gen()),qKey,avoid));
+    const items=shuffle(gen.concat(pickFresh(L.flatMap(u=>u.qs.map(mkItem)),10-gen.length)));markSeen(items);
     runMCQ({items,tag:"섞어 풀기",label:(isM?"수학":"국어")+" 섞어 풀기 결과",bankKey:sub+"_mix",onBack:()=>subjMenu(sub)});
   };
   document.getElementById("cx1").onclick=()=>document.getElementById(isM?"mix":"dk").click();
@@ -2347,10 +2382,12 @@ function renderWrongBox(){
   ${m?`<div class="muted" style="font-size:18px">맞히면 ⭐ +1 보너스!</div><button id="go1">복습 시작 (${Math.min(10,m)}문제)</button><div style="text-align:left;margin-top:10px">${due.slice(-6).reverse().map(x=>`<div class="muted" style="margin:4px 0">• ${esc(x.big||x.bigText||x.q)}</div>`).join("")}</div>`:""}</div>`;
   document.getElementById("bk").onclick=back;
   const g=document.getElementById("go1");if(g)g.onclick=()=>{
-    const pick=shuffle(wbDue()).slice(0,10).map(x=>{const y=hjSafeChoices(x),right=y.c[y.a],c=shuffle(y.c);return Object.assign({},y,{c,a:c.indexOf(right)})});let gain=0;
+    const wKey=x=>"wb:"+qKey(x),due10=pickFresh(wbDue(),10,wKey);markKeys(due10.map(wKey));
+    const pick=shuffle(due10).map(x=>{const y=hjSafeChoices(x),right=y.c[y.a],c=shuffle(y.c);return Object.assign({},y,{c,a:c.indexOf(right)})});let gain=0;
     runMCQ({items:pick,tag:"오답 복습",label:"오답 복습",bankKey:"wbox",review:1,
       onAnswer:(q,good)=>{
-        const it=S.wbox.find(x=>wbSame(x,q));if(!it)return;
+        const its=S.wbox.filter(x=>wbSame(x,q));if(!its.length)return; /* 같은 문제가 겹쳐 담겼으면 하나로 정리 */
+        const it=its[0];S.wbox=S.wbox.filter(x=>x===it||!its.includes(x));
         if(good){it.st=(it.st||0)+1;if(it.st>=WB_STEPS.length)S.wbox=S.wbox.filter(x=>x!==it);else it.due=isoPlus(WB_STEPS[it.st]);S.stars=(S.stars||0)+1;gain++}
         else{it.st=0;it.due=isoPlus(WB_STEPS[0])}
         save();
@@ -2593,7 +2630,7 @@ function renderDictBank(){
   $app.innerHTML=`<button class="back" id="bk">← 국어</button><div class="card"><h2>📖 학교 급수표 · 2-2단계</h2><div class="muted">‘한글, 틀려도 괜찮아!’ 1~10급 받아쓰기예요. 띄어쓰기도 잘 보며 써 봐요. (마침표·물음표는 안 써도 괜찮아요)</div><button id="rall" type="button">🎲 전체 급수 랜덤 10문제</button><div class="modes">${SHEETS.map(row).join("")}</div></div>
   <div class="card"><h2>✏️ 단원별 받아쓰기</h2><div class="muted">단원마다 10개씩! 먼저 읽어 보고, 듣고 써 봐요.</div><div class="modes">${KO2.map(row).join("")}</div></div>`;
   document.getElementById("bk").onclick=()=>subjMenu("ko");
-  document.getElementById("rall").onclick=()=>{const t="받아쓰기 · 급수 랜덤";const w=shuffle(SHEETS.flatMap(u=>u.words)).slice(0,10);let i=S.dict.findIndex(x=>x.title===t);if(i<0){S.dict.push({title:t,words:w,preset:1});i=S.dict.length-1}else S.dict[i].words=w;save();startDict(i)};
+  document.getElementById("rall").onclick=()=>{const t="받아쓰기 · 급수 랜덤";const dKey=w=>"dict:"+w,w=shuffle(pickFresh(SHEETS.flatMap(u=>u.words),10,dKey));markKeys(w.map(dKey));let i=S.dict.findIndex(x=>x.title===t);if(i<0){S.dict.push({title:t,words:w,preset:1});i=S.dict.length-1}else S.dict[i].words=w;save();startDict(i)};
   document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>renderDictUnit(b.dataset.u));
 }
 function renderDictUnit(id){
@@ -2622,6 +2659,7 @@ const HJLV={"7":"7급","6":"6급","5":"5급"};
 const hjName=lv=>lv==="all"?(S.hanja_unlock_5?"5·6·7급 섞기":"6·7급 섞기"):HJLV[lv];
 function hjPool(lv){return lv==="all"?[...HJ["7"],...HJ["6"],...(S.hanja_unlock_5?HJ["5"]:[])]:HJ[lv]}
 const HJ_ONLY5=new Set(HJ["5"].map(x=>x.c).filter(c=>!HJ["6"].some(y=>y.c===c)&&!HJ["7"].some(y=>y.c===c)));
+const HJ_OPEN=new Set([...HJ["7"],...HJ["6"]].map(x=>x.c));
 const HJ_TAGS=["훈음 고르기","한자 찾기","한자어 읽기"];
 const hasHJ5=t=>[...String(t)].some(c=>HJ_ONLY5.has(c));
 function isHJ5Item(x){return (HJ_TAGS.includes(x.tag)||/^한자/.test(x.from||""))&&hasHJ5((x.big||"")+((x.c&&x.c[x.a])||""))}
@@ -2636,11 +2674,10 @@ function hjSafeChoices(x){
 function hmv(c){const m=S.hmast&&S.hmast[c];return m==null?null:m}
 function hupd(c,ok){S.hmast=S.hmast||{};const o=S.hmast[c];S.hmast[c]=o==null?(ok?.7:.25):.6*o+.4*(ok?1:0);}
 function hjPick(pool,n){
-  const seen=pool.filter(x=>hmv(x.c)!=null),unseen=pool.filter(x=>hmv(x.c)==null);
-  const out=[];const add=a=>a.forEach(x=>{if(out.length<n&&!out.includes(x))out.push(x)});
-  add(seen.slice().sort((a,b)=>hmv(a.c)-hmv(b.c)).filter(x=>hmv(x.c)<.8).slice(0,5));
-  add(shuffle(unseen).slice(0,Math.max(3,n-out.length-2)));
-  add(shuffle(pool));
+  const key=x=>"hj:"+x.c,last=lastKeys();
+  const weak=pool.filter(x=>hmv(x.c)!=null&&hmv(x.c)<.8&&!last.has(key(x))).sort((a,b)=>hmv(a.c)-hmv(b.c)).slice(0,3);
+  const out=weak.concat(pickFresh(pool.filter(x=>!weak.includes(x)),n-weak.length,key));
+  markKeys(out.map(key));
   return shuffle(out);
 }
 function hjQ(x,pool,type){
@@ -2684,7 +2721,7 @@ function runMCQ(o){
     document.getElementById("unk").onclick=()=>answer(null,true);
   }
   function fin(){
-    if(o.review){const g=o.reviewGain?o.reviewGain():0;$app.innerHTML=`<div class="card center"><h2>오답 복습 결과</h2><div class="score">${ok}/${items.length}</div>${g?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ 보너스 +${g} · 맞힌 ${ok}개는 상자에서 비웠어요!</div>`:`<div class="muted">아직 상자에 남은 문제는 다음에 또 도전해요</div>`}${buddy(ok===items.length?"전부 맞혔어! 상자가 비었어!":"조금만 더 하면 돼!","big","jump")}<button class="ghost" id="bk2">돌아가기</button></div>`;document.getElementById("bk2").onclick=o.onBack;return}
+    if(o.review){const g=o.reviewGain?o.reviewGain():0;$app.innerHTML=`<div class="card center"><h2>오답 복습 결과</h2><div class="score">${ok}/${items.length}</div>${g?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ 보너스 +${g} · 맞힌 ${ok}개는 며칠 뒤에 다시 나와요 (세 번 맞히면 졸업)</div>`:`<div class="muted">아직 상자에 남은 문제는 다음에 또 도전해요</div>`}${buddy(ok===items.length?"전부 맞혔어! 정말 잘했어!":"조금만 더 하면 돼!","big","jump")}<button class="ghost" id="bk2">돌아가기</button></div>`;document.getElementById("bk2").onclick=o.onBack;return}
     const pct=Math.round(ok/items.length*100),dk="b_"+o.bankKey,d=D(),first=d[dk]==null;
     let gain=0;if(first){d[dk]=pct;d["bl_"+o.bankKey]=o.label||o.bankKey;gain=(pct>=90?3:pct>=70?2:pct>=50?1:0)+(pct===100?1:0);S.stars=(S.stars||0)+gain}
     S.bank=S.bank||{};if(first&&(S.bank[o.bankKey]==null||pct>S.bank[o.bankKey]))S.bank[o.bankKey]=pct;
@@ -2757,7 +2794,7 @@ function startHanja(lv){
 }
 
 function startHJWords(){
-  const all=HJWORDS.filter(w=>S.hanja_unlock_5||!hasHJ5(w[0])).map(w=>{const right=w[1],c=shuffle(w.slice(1,5));return {q:"이 한자어를 바르게 읽은 것은?",big:w[0],c,a:c.indexOf(right),e:`${w[0]} 은(는) ‘${right}’`,speak:right,tag:"한자어 읽기"}});
+  const all=HJWORDS.filter(w=>S.hanja_unlock_5||[...w[0]].every(c=>HJ_OPEN.has(c))).map(w=>{const right=w[1],c=shuffle(w.slice(1,5));return {q:"이 한자어를 바르게 읽은 것은?",big:w[0],c,a:c.indexOf(right),e:`${w[0]} 은(는) ‘${right}’`,speak:right,tag:"한자어 읽기"}});
   const items=shuffle(freshPick(all.map(x=>x),"hjw",10));markSeen(items,"hjw");
   runMCQ({items,tag:"한자어",label:"한자어 읽기 결과",bankKey:"hjw",onBack:renderHanja});
 }
@@ -2779,7 +2816,7 @@ function startHist(id){
   const hk="hs_"+g.id,cand=pool.map(q=>{const c=q.c.slice(),ans=c[q.a],sh=shuffle(c);return {id:q.q,q:q.q,c:sh,a:sh.indexOf(ans),e:q.e,g:q.g}});
   const items=shuffle(freshPick(cand,hk,10));markSeen(items,hk);
   runMCQ({items,tag:"한국사",label:"한국사 "+g.name.replace("기본 · ","")+" 결과",bankKey:"hs_"+g.id,onBack:renderHist,
-    similar:q=>{const same=all.filter(x=>x.g===q.g&&x.q!==q.id);if(!same.length)return null;const n=same[rand(same.length)],ans=n.c[n.a],sh=shuffle(n.c);return {q:n.q,c:sh,a:sh.indexOf(ans),e:n.e}}});
+    similar:q=>{const same=all.filter(x=>x.g===q.g&&x.q!==q.id);if(!same.length)return null;const n=pickFresh(same,1)[0],ans=n.c[n.a],sh=shuffle(n.c);return {q:n.q,c:sh,a:sh.indexOf(ans),e:n.e}}});
 }
 
 /* ---------- 아빠에게 보내기 · 오늘 요약 ---------- */
