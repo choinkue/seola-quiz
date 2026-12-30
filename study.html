@@ -522,4 +522,5 @@ function result(){
 $("tolist").onclick=e=>{ if(document.body.classList.contains("inq")){ e.preventDefault(); if(confirm("풀던 문제를 그만두고 목록으로 갈까요?")){ if(SPECIAL) location.href="./#study"; else menu(); } } else if(!SPECIAL&&path.length){ e.preventDefault(); path.pop(); menu(); } };
 if(key==="review") startReview(); else if(key==="weak") startWeak(); else menu();
 </script>
+<script src="review.js?v=1"></script>
 </body></html>
