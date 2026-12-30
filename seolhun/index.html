@@ -627,6 +627,12 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
   @media (prefers-reduced-motion:reduce){.party{animation:none}}
 </style>
 <style>
+  html body .readbtn{display:inline-block;width:auto;margin:0 0 0 6px;padding:2px 10px;font-size:15px;line-height:1.5;vertical-align:middle;white-space:nowrap;border-radius:99px;background:#e6f5ff;color:#2a6a98;border:2px solid #b9defa;box-shadow:none;letter-spacing:0}
+  .rsm{background:#e6f6ee;border:3px solid #8fd0ae;border-radius:20px;padding:6px 10px;text-align:center}
+  html body .rsm .rsm-go{display:block;width:100%;margin:0;padding:2px;background:transparent;border:0;box-shadow:none;color:#1f5c40;font-size:17px;word-break:keep-all}
+  .rsm-go small{display:block;font-size:13px;color:#4d7a66;overflow-wrap:anywhere}
+  html body .rsm .rsm-new{width:auto;margin:2px 0 0;padding:2px 10px;font-size:13px;background:#fff;color:#5b6b62;border:2px solid #cfe6da;border-radius:99px;box-shadow:none}
+  .nh .tgoal{margin:0}
   .wrow{display:flex;gap:8px}
   .wrow a,.wrow button{flex:1;min-width:0;display:block;margin:0;padding:7px 4px;border-radius:18px;border:1.5px solid rgba(170,200,255,.5);background:#fff;color:#23303d;box-shadow:none;text-align:center;text-decoration:none;font-family:inherit;font-size:16px;font-weight:bold;line-height:1.3}
   .wrow small{display:block;font-size:12px;font-weight:normal;color:#6f7d8a}
@@ -663,7 +669,7 @@ body:not(.night){background:linear-gradient(180deg,#dfe8ff 0,#eef4ff 40%,#f6fbff
 <body>
 <div class="wrap" id="app"></div>
 <script src="../study-data.js?v=20261227a"></script>
-<script src="../report.js?v=20261227a"></script>
+<script src="../report.js?v=20261228a"></script>
 <script src="preview.js?v=20261227a"></script>
 <script src="bank.js?v=20261226b"></script>
 <script>
@@ -997,7 +1003,7 @@ function qCard(q,o,cb){
   }
   $app.innerHTML=`${head}<div class="card qcard">${body}${o.mode!=="guided"?`<button class="unk" id="unk" type="button">? 잘 모르겠음</button>`:""}</div><div id="sheet"></div>`;
   const unk=document.getElementById("unk"); if(unk) unk.onclick=()=>judge(false,"",null);
-  const bk=document.getElementById("bk"); if(bk) bk.onclick=()=>askLeave(()=>{o.onExit&&o.onExit()},"오늘 코스는 이어서 할 수 있어요!");
+  const bk=document.getElementById("bk"); if(bk) bk.onclick=()=>askLeave(()=>{o.onExit&&o.onExit()},"오늘 코스는 이어서 할 수 있어요!",o.saved&&o.saved());
   const sp=document.getElementById("sp"); if(sp) sp.onclick=()=>speak(q.word);
   if(q.t==="dictate"||q.t==="listen") setTimeout(()=>speak(q.word),350);
 
@@ -1035,15 +1041,15 @@ function qCard(q,o,cb){
 }
 /* 여러 문제 연속 */
 function runQs(qs,o,done){
-  let i=0,res=[];COMBO=0;
+  let i=o.from?o.from.i:0,res=o.from?o.from.res.slice():[];COMBO=0;
   const mk=()=>`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(o.tag||"")}</span><div class="bar"><i style="width:${i/qs.length*100}%"></i></div><span class="qn">${i+1}/${qs.length}</span></div>`;
   function show(){
     if(i>=qs.length) return done(res);
     const q=qs[i];
-    qCard(q,{head:mk(),mode:o.mode||"normal",onExit:o.onExit},(ok,mine)=>{
+    qCard(q,{head:mk(),mode:o.mode||"normal",onExit:o.onExit,saved:o.saved},(ok,mine)=>{
       res.push({sk:q.sk,x:q.x,type:q.t,ok,mine,q});comboHit(ok);
       if(o.mast&&(o.mode||"normal")==="normal"){upd(q.sk,ok);if(!ok&&q.t!=="dictate"&&q.t!=="listen"&&mine)S.conf[q.sk]=mine;save()}
-      i++;show();
+      i++;o.save&&o.save(i,res);show();
     });
   }
   show();
@@ -1089,9 +1095,10 @@ function renderCourse(){
 }
 function startCheck(){
   const d=D(); d.used=d.used||[]; const avoid=new Set(d.used);
-  const first=Object.keys(S.mast).length<6; const keys=pickKeys(first?12:10);
-  const qs=buildQs(keys,avoid); d.used=[...avoid]; d.t0=d.t0||Date.now(); save();
-  runQs(qs,{tag:first?"진단":"시작 체크",mast:true,onExit:renderCourse},res=>{
+  const F=checkSaved("start"),first=F?F.first:Object.keys(S.mast).length<6;
+  const qs=F?F.qs:buildQs(pickKeys(first?12:10),avoid); if(!F)d.used=[...avoid]; d.t0=d.t0||Date.now(); save();
+  runQs(qs,Object.assign({tag:first?"진단":"시작 체크",mast:true,onExit:renderCourse},checkKeep("start",qs,first,F)),res=>{
+    resumeDone(null,"start"); goalAdd("seolhun",res.length);
     const ok=res.filter(r=>r.ok).length, pct=Math.round(ok/res.length*100);
     const wrongK={};res.forEach(r=>{if(!r.ok)wrongK[r.sk]=(wrongK[r.sk]||0)+1});
     let weak=Object.keys(wrongK).sort((a,b)=>wrongK[b]-wrongK[a]||mval(a)-mval(b)).slice(0,3);
@@ -1129,11 +1136,12 @@ function renderRest(){
   document.getElementById("go").onclick=()=>{clearInterval(iv);endCheck()};
 }
 function endCheck(){
-  const d=D(),weak=d.start.weak,avoid=new Set(d.used||[]);
+  const d=D(),weak=d.start.weak,avoid=new Set(d.used||[]),F=checkSaved("end");
   const keys=[];weak.forEach(k=>{keys.push(k,k)});
-  pickKeys(10,weak).forEach(k=>{if(keys.length<10)keys.push(k)});
-  const qs=shuffle(buildQs(keys,avoid)); d.used=[...avoid];
-  runQs(qs,{tag:"마무리 체크",mast:true,onExit:renderCourse},res=>{
+  if(!F)pickKeys(10,weak).forEach(k=>{if(keys.length<10)keys.push(k)});
+  const qs=F?F.qs:shuffle(buildQs(keys,avoid)); if(!F)d.used=[...avoid]; save();
+  runQs(qs,Object.assign({tag:"마무리 체크",mast:true,onExit:renderCourse},checkKeep("end",qs,false,F)),res=>{
+    resumeDone(null,"end");
     const ok=res.filter(r=>r.ok).length,pct=Math.round(ok/res.length*100);
     const fix=[];res.forEach(r=>{if(!r.ok&&!fix.find(f=>f.sk===r.sk))fix.push({sk:r.sk,word:r.q.word})});
     d.end={pct,ok,n:res.length,fix:fix.map(f=>f.sk),weakRes:weak.map(k=>({sk:k,ok:res.filter(r=>r.sk===k&&r.ok).length,n:res.filter(r=>r.sk===k).length}))};
@@ -1414,26 +1422,28 @@ function renderDict(){
   document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>startDict(+b.dataset.i));
   document.getElementById("sv").onclick=()=>{const t=document.getElementById("tt").value.trim()||"받아쓰기",w=document.getElementById("tw").value.split("\n").map(norm).filter(Boolean);if(!w.length)return;S.dict.push({title:t,words:w});save();renderDict()};
 }
-function startDict(li){
-  const l=S.dict[li],items=shuffle(l.words);let i=0;const wrong=[];
+function startDict(li,F){
+  const l=S.dict[li],items=F?F.items:shuffle(l.words),sid=F?F.sid:newSid();let i=F?F.i:0;const wrong=F?F.wrong.slice():[];
+  const keep=()=>resumeSave({kind:"dict",sid,i:i+1,n:items.length,wrong,items,title:l.title,label:l.title});
   function show(){
     if(i>=items.length) return done();
     const w=items[i];
     $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">받아쓰기</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>
     <div class="card center"><div class="tag">${i+1}번</div><div class="q">잘 듣고 써 보세요</div><button class="speak" id="sp" style="font-size:28px;padding:14px 30px">🔊 다시 듣기</button>
     <input id="an" class="inp" style="font-size:28px;text-align:center" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="ck">확인</button></div><div id="sheet"></div>`;
-    document.getElementById("bk").onclick=()=>askLeave(()=>go("dict"));
+    document.getElementById("bk").onclick=()=>askLeave(()=>go("dict"),null,resumeHas(sid));
     document.getElementById("sp").onclick=()=>speakKo(w); setTimeout(()=>speakKo(w),300);
     const an=document.getElementById("an");
     const chk=()=>{const mine=norm(an.value);if(!mine)return;const ok=PUN(mine)===PUN(w);
-      if(ok){i++;show();return}
-      wrong.push({w,mine});
+      if(ok){keep();i++;show();return}
+      wrong.push({w,mine});keep();
       document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 맞춤법을 같이 보자!","sm")}<div class="ans">정답: <span style="font-family:inherit">${diffHTML(w,mine)}</span><br><span class="muted">내가 쓴 것: ${esc(mine)}</span></div></div><button id="nx">다음 →</button></div>`;
       document.getElementById("nx").onclick=()=>{i++;show()};
     };
     document.getElementById("ck").onclick=chk; an.onkeydown=e=>{if(e.key==="Enter")chk()};
   }
   function done(){
+    resumeDone(sid);
     const ok=items.length-wrong.length,sc=Math.round(ok/items.length*100);
     if(l.best==null||sc>l.best)l.best=sc;save();
     rpt("국어",l.title||"받아쓰기",ok,items.length,0,wrong.map(x=>x.w+" ← "+x.mine));
@@ -1479,29 +1489,32 @@ function renderMathPractice(){
 function numPad(onKey){
   return `<div class="pad">${["1","2","3","4","5","6","7","8","9","⌫","0","확인"].map(k=>`<button class="${k==="확인"?"":"soft"}" data-k="${k}">${k}</button>`).join("")}</div>`;
 }
-function runMath(u){
-  const first=!(S.days[today()]&&S.days[today()]["m_"+u]);
-  const cKey=q=>"calc:"+q.q,avoid=lastKeys(),qs=Array.from({length:10},()=>genFresh(()=>genMath(u),cKey,avoid));markKeys(qs.map(cKey));let i=0,ok=0;const wrong=[];COMBO=0;
+function runMath(u,F){
+  const first=!(S.days[today()]&&S.days[today()]["m_"+u]),sid=F?F.sid:newSid();
+  const cKey=q=>"calc:"+q.q,avoid=lastKeys(),qs=F?F.items:Array.from({length:10},()=>genFresh(()=>genMath(u),cKey,avoid));if(!F)markKeys(qs.map(cKey));let i=F?F.i:0,ok=F?F.ok:0;const wrong=F?F.wrong.slice():[];COMBO=F?F.combo||0:0;
+  const keep=()=>resumeSave({kind:"math",sid,u,i:i+1,n:qs.length,ok,wrong,items:qs,combo:COMBO,label:"계산 연습 · "+MUNITS[u].n});
   const toBox=q=>{const c=shuffle([...new Set([q.a,q.a+1,q.a+10,q.a>1?q.a-1:q.a+2])].map(String));boxAdd({q:q.q,c,a:c.indexOf(String(q.a)),e:q.ex.split("\n")[0],tag:"계산"},{label:"계산 연습"})};
-  const miss=q=>{comboHit(false);wrong.push(q);toBox(q);document.getElementById("unk").disabled=true;document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 풀이를 보자!","sm")}<div class="ans" style="white-space:pre-line">💡 ${esc(q.ex)}</div></div><button id="nx">다음 →</button></div>`;document.getElementById("nx").onclick=()=>{i++;show()}};
+  const miss=q=>{comboHit(false);wrong.push(q);toBox(q);keep();document.getElementById("unk").disabled=true;document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy("괜찮아, 풀이를 보자!","sm")}<div class="ans" style="white-space:pre-line">💡 ${esc(q.ex)}</div></div><button id="nx">다음 →</button></div>`;document.getElementById("nx").onclick=()=>{i++;show()}};
   function show(){
     if(i>=qs.length) return fin();
     const q=qs[i];let val="";
     $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${MUNITS[u].n.split(" ")[0]}</span><div class="bar"><i style="width:${i/10*100}%"></i></div><span class="qn">${i+1}/10</span></div>${statLine()}
-    <div class="card center"><div class="q" style="font-size:30px">${esc(q.q)}</div><div class="word" id="v" style="min-height:70px;letter-spacing:2px">&nbsp;</div>${numPad()}<button class="unk" id="unk" type="button">? 잘 모르겠음</button></div><div id="sheet"></div>`;
+    <div class="card center"><div class="q" style="font-size:30px">${esc(q.q)}${readBtn(q)}</div><div class="word" id="v" style="min-height:70px;letter-spacing:2px">&nbsp;</div>${numPad()}<button class="unk" id="unk" type="button">? 잘 모르겠음</button></div><div id="sheet"></div>`;
     let done=false;
     document.getElementById("unk").onclick=()=>{if(done)return;done=true;miss(q)};
-    document.getElementById("bk").onclick=()=>askLeave(()=>go("math"));
+    document.getElementById("bk").onclick=()=>askLeave(()=>go("math"),null,resumeHas(sid));
+    readWire(q);
     const v=document.getElementById("v");
     document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{
       const k=b.dataset.k;
       if(done)return;
-      if(k==="⌫")val=val.slice(0,-1);else if(k==="확인"){if(!val)return;done=true;if(+val===q.a){ok++;i++;comboHit(true);show()}else miss(q);return}
+      if(k==="⌫")val=val.slice(0,-1);else if(k==="확인"){if(!val)return;done=true;if(+val===q.a){ok++;comboHit(true);keep();i++;show()}else miss(q);return}
       else if(val.length<6)val+=k;
       v.textContent=val||" ";
     });
   }
   function fin(){
+    resumeDone(sid);
     const pct=ok*10;
     rpt("수학","계산 연습 · "+MUNITS[u].n,ok,10,0,wrong.map(q=>q.q.replace(" = ?","")+" = "+q.a));
     if(first){S.stars=(S.stars||0)+(pct>=90?3:pct>=70?2:pct>=50?1:0);const d=D();d["m_"+u]=pct;if(S.mathBest[u]==null||pct>S.mathBest[u])S.mathBest[u]=pct;save()}
@@ -2132,9 +2145,11 @@ function renderAdmin(){
   <div class="card"><b>🎯 영역별 첫 도전 최고점 (낮은 순)</b>${bank.length?bank.map(x=>`<div style="margin:6px 0;text-align:left">${esc(x.n)} <b style="float:right;color:${x.v>=80?"var(--ok,#2a9d5c)":x.v>=60?"#c98a00":"var(--no)"}">${x.v}%</b></div>`).join(""):`<div class="muted">아직 문제 기록이 없어요</div>`}</div>
   ${weak.length?`<div class="card"><b>🔤 약한 파닉스 소리 TOP5</b><div class="muted" style="text-align:left;margin-top:6px">${weak.slice(0,5).map(x=>esc(x.k)+" "+Math.round(x.m*100)+"%").join(" · ")}</div></div>`:""}
   ${dq.length?`<div class="card"><b>✏️ 받아쓰기 최고점</b>${dq.map(x=>`<div style="margin:6px 0;text-align:left">${esc(x.title)} <b style="float:right">${x.best}점</b></div>`).join("")}</div>`:""}
+  <div class="card">${goalPickHTML("seolhun")}</div>
   <div class="card"><b>🛠 관리</b><div class="modes"><button class="mode" id="a1"><span class="ic">🍚</span><span>급식·알림장<small>학교 등록, 알림장 쓰기</small></span></button><button class="mode" id="a2"><span class="ic">✏️</span><span>받아쓰기 목록<small>학교 급수표 넣기</small></span></button><button class="mode" id="a4"><span class="ic">🤖</span><span>로봇·악당 전시관<small>모든 로봇, 강화, 전투 장면 미리 보기</small></span></button><button class="mode" id="a5"><span class="ic">🎫</span><span>쿠폰 관리<small>쿠폰 만들기 · 교환/사용 기록</small></span></button><button class="mode" id="a6"><span class="ic">💾</span><span>기록 백업·복원<small>JSON 내보내기 · 불러오기</small></span></button><button class="mode" id="a3"><span class="ic">📋</span><span>기록 복사<small>문자·메일에 붙여 넣기</small></span></button></div><div class="muted" id="am"></div><button class="ghost" id="al">🔒 잠그기</button></div>`;
   const q=id=>document.getElementById(id);
   q("bk").onclick=()=>go("home");
+  goalPickWire("seolhun",$app);
   q("a4").onclick=renderGallery;q("a5").onclick=renderCouponAdmin;q("a6").onclick=renderBackup;q("a1").onclick=()=>go("note");q("a2").onclick=()=>go("dict");
   q("a3").onclick=async()=>{try{await navigator.clipboard.writeText(adminReport());q("am").textContent="복사했어요!"}catch(e){q("am").textContent="복사가 안 되면 화면을 길게 눌러 선택해 주세요"}};
   q("al").onclick=()=>{window.__adm=0;go("home")};
@@ -2240,11 +2255,13 @@ function renderHomeN(){
   const subj=[["en","영어","s1","english"],["ma","수학","s2","math"],["ko","국어","s3","korean"],["hs","한국사","s4","hist"],["hj","한자","s5","hanja"]];
   $app.innerHTML=`<div class="nh">
   <div class="ntop"><div class="nchip"><span id="clk"></span><span id="wx" class="nwx">${wxHTML(wxCache&&wxCache.day===today()?wxCache:null)}</span></div><span class="nstar">⭐ ${S.stars||0}</span><button id="adm" type="button" class="nlock" aria-label="아빠 관리자">🔒</button></div>
+  ${goalHTML("seolhun")}
+  ${resumeHTML()}
   <div class="notter"><img src="${BUDDY}" alt="수달 친구">${S.deco?`<span class="odeco d-${S.deco}">${DECO[S.deco]}</span>`:""}</div>
   <div class="ngreet">안녕! 오늘 공부할까?</div>
   <div class="npill"><b>학습 홈</b><small>다섯 과목이 하나씩 켜져요!</small></div>
   ${missionHTML(dn,n)}
-  <div class="wrow"><a href="../winter.html?kid=seolhun">⛄ 칭찬 달력<small>12/25 ~ 1/18</small></a><button type="button" data-go="preview">🌱 초3 미리보기<small>겨울방학 특집</small></button></div>
+  <div class="wrow"><a href="../winter.html?child=seolhun">🗓️ 겨울방학 칭찬달력<small>12/25 ~ 1/18</small></a><button type="button" data-go="preview">🌱 초3 미리보기<small>겨울방학 특집</small></button></div>
   <div class="ncards">${subj.map((s,i)=>`<button class="nc ${s[2]} ${dn[i]?"lit":""}" data-go="${s[3]}"><span class="nci">${IC[s[0]]}</span><em>${s[1]}</em></button>`).join("")}</div>
   <button class="nrob" id="rb"><div class="nrobi">${robotSVG(r,part,34,true)}</div><div class="nrobt"><div>🤖 레벨 <b>${L}</b> · ${L>80?"🌍 지구 되찾기 "+(L-80)+"/20":r+"호 "+part+"/10"}</div><div class="xpbar"><i style="width:${pg.cur/pg.need*100}%"></i></div></div></button>
   <div class="nrep"><button id="repsms" type="button">💬 아빠 문자</button><button id="repmail" type="button">📧 아빠 메일</button></div><div class="repmsg" id="repmsg"></div>
@@ -2252,6 +2269,7 @@ function renderHomeN(){
   ${tabBar("home")}</div>`;
   const q=id=>document.getElementById(id);
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  document.querySelector("[data-goalset]").onclick=()=>go("admin");resumeWire();
   q("rb").onclick=heroPose;wireMission();q("adm").onclick=()=>go("admin");wireTabs();
   q("repmail").onclick=()=>{location.href=`mailto:${DAD_EMAIL}?subject=${encodeURIComponent("설훈이 오늘 공부")}&body=${encodeURIComponent(dadText())}`};
   q("repsms").onclick=async()=>{const t=dadText();try{await navigator.clipboard.writeText(t);q("repmsg").textContent="복사했어요! 문자 앱이 열려요"}catch(e){}location.href=`sms:${DAD_PHONE}?body=${encodeURIComponent(t)}`};
@@ -2342,8 +2360,8 @@ function renderReward(){
   });
 }
 /* ---------- 보완판: 나가기 모달 · 오답 상자 · 쿠폰 · 백업 · 글자 블록 · SVG 문제 · 상점 미리보기 ---------- */
-function askLeave(yes,sub){
-  const m=modal(`${buddy("지금 나가면 이번 문제가 저장 안 돼요!","big","shake")}${sub?`<div class="muted">${esc(sub)}</div>`:""}<div class="lvrow"><button class="ghost" id="lv1" type="button">계속 풀기</button><button id="lv2" type="button">나갈래요</button></div>`,"leave");
+function askLeave(yes,sub,saved){
+  const m=modal(`${buddy(saved?"지금까지 푼 건 저장했어! 홈에서 이어 풀 수 있어.":"지금 나가면 이번 문제가 저장 안 돼요!","big",saved?"":"shake")}${sub?`<div class="muted">${esc(sub)}</div>`:""}<div class="lvrow"><button class="ghost" id="lv1" type="button">계속 풀기</button><button id="lv2" type="button">나갈래요</button></div>`,"leave");
   m.querySelector("#lv1").onclick=()=>m.remove();
   m.querySelector("#lv2").onclick=()=>{m.remove();yes&&yes()};
 }
@@ -2392,8 +2410,12 @@ function renderWrongBox(){
   document.getElementById("bk").onclick=back;
   const g=document.getElementById("go1");if(g)g.onclick=()=>{
     const wKey=x=>"wb:"+qKey(x),due10=pickFresh(wbDue(),10,wKey);markKeys(due10.map(wKey));
-    const pick=shuffle(due10).map(x=>{const y=hjSafeChoices(x),right=y.c[y.a],c=shuffle(y.c);return Object.assign({},y,{c,a:c.indexOf(right)})});let gain=0;
-    runMCQ({items:pick,tag:"오답 복습",label:"오답 복습",bankKey:"wbox",review:1,
+    const pick=shuffle(due10).map(x=>{const y=hjSafeChoices(x),right=y.c[y.a],c=shuffle(y.c);return Object.assign({},y,{c,a:c.indexOf(right)})});
+    runMCQ(Object.assign({items:pick,tag:"오답 복습",label:"오답 복습",bankKey:"wbox",review:1},wbHooks(0)));
+  };
+}
+function wbHooks(gain){
+  return {
       onAnswer:(q,good)=>{
         const its=S.wbox.filter(x=>wbSame(x,q));if(!its.length)return; /* 같은 문제가 겹쳐 담겼으면 하나로 정리 */
         const it=its[0];S.wbox=S.wbox.filter(x=>x===it||!its.includes(x));
@@ -2401,8 +2423,7 @@ function renderWrongBox(){
         else{it.st=0;it.due=isoPlus(WB_STEPS[0])}
         save();
       },
-      reviewGain:()=>gain,onBack:renderWrongBox});
-  };
+      reviewGain:()=>gain,onBack:renderWrongBox};
 }
 /* ---------- 연속 정답 콤보 · 출석 배지 · 축하 ---------- */
 let COMBO=0;
@@ -2515,7 +2536,7 @@ function renderBackup(){
     if(!d||typeof d!=="object"||(d.xp==null&&!d.days)){msg("설훈이 백업이 아니에요.");return}
     const m=modal(`${buddy("지금 기록이 백업 내용으로 바뀌어요. 괜찮아요?","big","")}<div class="lvrow"><button class="ghost" id="rn" type="button">취소</button><button id="ry" type="button">복원할게요</button></div>`,"leave");
     m.querySelector("#rn").onclick=()=>m.remove();
-    m.querySelector("#ry").onclick=()=>{try{localStorage.setItem(LS,JSON.stringify(Object.assign(defaults(),d)));location.reload()}catch(e){m.remove();msg("복원에 실패했어요.")}};
+    m.querySelector("#ry").onclick=()=>{try{localStorage.setItem(LS,JSON.stringify(Object.assign(defaults(),d)));resumeClear();location.reload()}catch(e){m.remove();msg("복원에 실패했어요.")}};
   };
 }
 /* ---- 글자 블록 조합 ---- */
@@ -2703,15 +2724,16 @@ function hjQ(x,pool,type){
 }
 /* ---------- 객관식 공용 엔진 ---------- */
 function runMCQ(o){
-  const items=o.items;let i=0,ok=0;const wrong=[];COMBO=0;
+  const F=o.from,items=o.items,sid=F?F.sid:newSid();let i=F?F.i:0,ok=F?F.ok:0;const wrong=F?F.wrong.slice():[];COMBO=F?F.combo||0:0;
+  const keep=()=>resumeSave({kind:"mcq",sid,i:i+1,n:items.length,ok,wrong,items,combo:COMBO,gain:o.reviewGain?o.reviewGain():0,tag:o.tag,label:o.label,bankKey:o.bankKey,subject:o.subject,review:o.review?1:0});
   function show(){
     if(i>=items.length)return fin();
     const q=items[i];
     $app.innerHTML=`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(o.tag||"")}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>${statLine()}
-    <div class="card center">${q.tag?`<div class="tag">${esc(q.tag)}</div>`:""}<div class="q">${esc(q.q)}</div><button class="speak sm" id="spq" type="button">🔊 듣기</button>${q.svg?`<div class="qsvg">${q.svg}</div>`:""}${q.big?`<div class="word hj">${esc(q.big)}</div>`:""}${q.bigText?`<div class="word" style="font-size:36px;letter-spacing:0">${esc(q.bigText)}</div>`:""}
+    <div class="card center">${q.tag?`<div class="tag">${esc(q.tag)}</div>`:""}<div class="q">${esc(q.q)}${readBtn(q)}</div>${q.svg?`<div class="qsvg">${q.svg}</div>`:""}${q.big?`<div class="word hj">${esc(q.big)}</div>`:""}${q.bigText?`<div class="word" style="font-size:36px;letter-spacing:0">${esc(q.bigText)}</div>`:""}
     <div class="opts ${q.hanjaOpts?"c2":"c1"}">${q.c.map((t,k)=>`<button class="opt ${q.hanjaOpts?"hj":""}" data-k="${k}">${esc(t)}</button>`).join("")}</div>${q.wu?`<button class="hintb" id="p3h" type="button">💡 개념 힌트</button>`:""}<button class="unk" id="unk" type="button">? 잘 모르겠음</button></div><div id="sheet"></div>`;
-    document.getElementById("bk").onclick=()=>askLeave(o.onBack);
-    document.getElementById("spq").onclick=()=>ttsQ(q);
+    document.getElementById("bk").onclick=()=>askLeave(o.onBack,null,resumeHas(sid));
+    readWire(q);
     const ph=document.getElementById("p3h");if(ph)ph.onclick=()=>p3Hint(q.wu);
     if(q.auto)ttsQ(q);
     let done=false;
@@ -2721,8 +2743,9 @@ function runMCQ(o){
       document.getElementById("unk").disabled=true;
       if(o.onAnswer)o.onAnswer(q,good);
       comboHit(good);
-      if(good){ok++;setTimeout(()=>{i++;show()},650);return}
+      if(good){ok++;keep();setTimeout(()=>{i++;show()},650);return}
       wrong.push(q);if(!o.review)boxAdd(q,o);document.querySelectorAll(".opt")[q.a].classList.add("right");
+      keep();
       if(q.speak)speakKo(q.speak);
       document.getElementById("sheet").innerHTML=`<div class="sheet"><div class="fb no" style="display:block">${buddy(unsure?"모를 땐 물어보는 게 최고야!":"괜찮아, 같이 알아보자!","sm","shake")}<div class="ans" style="font-size:20px">정답: <span>${esc(q.c[q.a])}</span><br><span class="muted" style="font-size:16px">💡 ${esc(concept(q))}</span></div></div><button id="nx">다음 →</button></div>`;
       document.getElementById("nx").onclick=()=>{i++;show()};
@@ -2731,6 +2754,7 @@ function runMCQ(o){
     document.getElementById("unk").onclick=()=>answer(null,true);
   }
   function fin(){
+    resumeDone(sid);
     rpt(o.subject||bankSubject(o.bankKey),o.label||o.bankKey,ok,items.length,0,wrong.map(q=>(q.big||q.bigText||q.q)+" → "+q.c[q.a]));
     if(o.review){const g=o.reviewGain?o.reviewGain():0;$app.innerHTML=`<div class="card center"><h2>오답 복습 결과</h2><div class="score">${ok}/${items.length}</div>${g?`<div class="muted" style="font-size:20px;color:#c98a00">⭐ 보너스 +${g} · 맞힌 ${ok}개는 며칠 뒤에 다시 나와요 (세 번 맞히면 졸업)</div>`:`<div class="muted">아직 상자에 남은 문제는 다음에 또 도전해요</div>`}${buddy(ok===items.length?"전부 맞혔어! 정말 잘했어!":"조금만 더 하면 돼!","big","jump")}<button class="ghost" id="bk2">돌아가기</button></div>`;document.getElementById("bk2").onclick=o.onBack;return}
     const pct=Math.round(ok/items.length*100),dk="b_"+o.bankKey,d=D(),first=d[dk]==null;
@@ -2753,7 +2777,8 @@ function runMCQ(o){
       document.getElementById("nx").onclick=()=>nq?confirmQ():studyWrong(list,k+1);
     }
     function confirmQ(){
-      $app.innerHTML=`<div class="card center"><div class="tag">확인 문제</div><div class="q">${esc(nq.q)}</div>${nq.big?`<div class="word hj">${esc(nq.big)}</div>`:""}${nq.bigText?`<div class="word" style="font-size:34px;letter-spacing:0">${esc(nq.bigText)}</div>`:""}<div class="opts ${nq.hanjaOpts?"c2":"c1"}">${nq.c.map((t,j)=>`<button class="opt ${nq.hanjaOpts?"hj":""}" data-k="${j}">${esc(t)}</button>`).join("")}</div></div>`;
+      $app.innerHTML=`<div class="card center"><div class="tag">확인 문제</div><div class="q">${esc(nq.q)}${readBtn(nq)}</div>${nq.big?`<div class="word hj">${esc(nq.big)}</div>`:""}${nq.bigText?`<div class="word" style="font-size:34px;letter-spacing:0">${esc(nq.bigText)}</div>`:""}<div class="opts ${nq.hanjaOpts?"c2":"c1"}">${nq.c.map((t,j)=>`<button class="opt ${nq.hanjaOpts?"hj":""}" data-k="${j}">${esc(t)}</button>`).join("")}</div></div>`;
+      readWire(nq);
       document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const good=+b.dataset.k===nq.a;b.classList.add(good?"right":"wrong");if(o.onAnswer)o.onAnswer(nq,good);setTimeout(()=>{if(good)studyWrong(list,k+1);else{document.querySelectorAll(".opt")[nq.a].classList.add("right");setTimeout(()=>studyWrong(list,k+1),900)}},600)});
     }
     card();
@@ -2799,9 +2824,13 @@ function renderHJTable(lv){
 function startHanja(lv){
   if(lv==="5"&&!S.hanja_unlock_5)return renderHanja();
   const pool=hjPool(lv),xs=hjPick(pool,10),items=xs.map(x=>hjQ(x,pool));
-  runMCQ({items,tag:hjName(lv),label:"한자 "+hjName(lv)+" 결과",bankKey:"hj"+lv,onBack:renderHanja,
+  runMCQ(Object.assign({items,tag:hjName(lv),label:"한자 "+hjName(lv)+" 결과",bankKey:"hj"+lv},hjHooks(lv)));
+}
+function hjHooks(lv){
+  const pool=hjPool(lv);
+  return {onBack:renderHanja,
     onAnswer:(q,good)=>{hupd(q.ch,good);save()},
-    similar:q=>{const x=pool.find(y=>y.c===q.ch);return hjQ(x,pool,q.hanjaOpts?"A":"B")}});
+    similar:q=>{const x=pool.find(y=>y.c===q.ch);return x?hjQ(x,pool,q.hanjaOpts?"A":"B"):null}};
 }
 
 function startHJWords(){
@@ -2826,8 +2855,11 @@ function startHist(id){
   const pool=g.all?all:g.qs.map(q=>({...q,g:g.id}));
   const hk="hs_"+g.id,cand=pool.map(q=>{const c=q.c.slice(),ans=c[q.a],sh=shuffle(c);return {id:q.q,q:q.q,c:sh,a:sh.indexOf(ans),e:q.e,g:q.g}});
   const items=shuffle(freshPick(cand,hk,10));markSeen(items,hk);
-  runMCQ({items,tag:"한국사",label:"한국사 "+g.name.replace("기본 · ","")+" 결과",bankKey:"hs_"+g.id,onBack:renderHist,
-    similar:q=>{const same=all.filter(x=>x.g===q.g&&x.q!==q.id);if(!same.length)return null;const n=pickFresh(same,1)[0],ans=n.c[n.a],sh=shuffle(n.c);return {q:n.q,c:sh,a:sh.indexOf(ans),e:n.e}}});
+  runMCQ({items,tag:"한국사",label:"한국사 "+g.name.replace("기본 · ","")+" 결과",bankKey:"hs_"+g.id,onBack:renderHist,similar:histSimilar});
+}
+function histSimilar(q){
+  const same=histAllQs().filter(x=>x.g===q.g&&x.q!==q.id);if(!same.length)return null;
+  const n=pickFresh(same,1)[0],ans=n.c[n.a],sh=shuffle(n.c);return {q:n.q,c:sh,a:sh.indexOf(ans),e:n.e};
 }
 
 /* ---------- 아빠에게 보내기 · 오늘 요약 ---------- */
@@ -3069,15 +3101,15 @@ function listenOnce(target,cb){
   try{rec.start()}catch(e){cb(null)}
 }
 /* 공통 퀴즈 엔진 (자동 채점) */
-function quizSeq(items,tag,done,back){
-  let i=0;const res=[];
+function quizSeq(items,tag,done,back,keep){
+  let i=keep&&keep.from?keep.from.i:0;const res=keep&&keep.from?keep.from.res.slice():[];
   const hd=()=>`<div class="qhead"><button class="back" id="bk">✕</button><span class="qn">${esc(tag)}</span><div class="bar"><i style="width:${i/items.length*100}%"></i></div><span class="qn">${i+1}/${items.length}</span></div>`;
   function fin(){done(res)}
   function nextBtn(ok,w,extra){
     document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}" style="display:block">${ok?"✅ 맞았어요!":`❌ 정답: <b>${esc(w)}</b>`}${extra||""}</div><button id="nx" type="button">다음</button>`;
     document.getElementById("nx").onclick=()=>{i++;show()};
   }
-  function rec(it,ok){res.push({t:it.t,w:it.w,ok});}
+  function rec(it,ok){res.push({t:it.t,w:it.w,ok});if(keep&&ok!==null)keep.save(i+1,res);}
   function show(){
     if(i>=items.length)return fin();
     const it=items[i];document.body.classList.remove("night");
@@ -3102,7 +3134,7 @@ function quizSeq(items,tag,done,back){
           else if(tries>=2){m.remove();rec(it,false);speak(it.w);nextBtn(false,it.w,`<div class="muted">들린 소리: ${esc(r.heard||"…")}</div>`)}
           else{m.disabled=false;m.textContent="🎤 한 번 더";document.getElementById("heard").textContent=`들린 소리: ${r.heard||"…"} · 다시 해 봐요`}});};
     }
-    document.getElementById("bk").onclick=()=>askLeave(back,"지금 하던 것은 저장되지 않아요.");
+    document.getElementById("bk").onclick=()=>askLeave(back,"지금 하던 것은 저장되지 않아요.",keep&&resumeHas(keep.sid));
   }
   show();
 }
@@ -3163,8 +3195,10 @@ function startLearn(){
   teachScreens(r,rungWords(r,8),()=>{dayRt().l=1;save();$app.innerHTML=`<div class="card center"><h2>배우기 끝! 📘</h2>${buddy("이제 시험을 봐 볼까?","big","jump")}<button id="n" type="button">③ 확인 시험으로</button></div>`;document.getElementById("n").onclick=renderRoutine},renderRoutine);
 }
 function startTest(){
-  const t=rt(),r=RUNGS[t.lv],lst=rungWords(r,10),items=mkItems(r,lst);
+  const t=rt(),r=RUNGS[t.lv],v=resumeLoad(),F=v&&v.kind==="read"&&v.lv===t.lv&&!dayRt().cleared?v:null;
+  const items=F?F.items:mkItems(r,rungWords(r,10)),sid=F?F.sid:newSid();
   quizSeq(items,"확인 시험",res=>{
+    resumeDone(sid);
     const v=res.filter(x=>x.ok!==null),ok=v.filter(x=>x.ok).length,sc=Math.round(ok/Math.max(1,v.length)*100),miss=[...new Set(v.filter(x=>!x.ok).map(x=>x.w))],pass=sc>=80;
     const d=dayRt();d.t=Math.max(d.t||0,sc);t.hist.push({d:today(),lv:t.lv,sc});if(t.hist.length>60)t.hist.shift();
     if(pass){miss.forEach(w=>{t.weak=[...new Set([...(t.weak||[]),w])]});d.cleared=1;d.lvDone=t.lv;t.lv=Math.min(t.lv+1,RUNGS.length);if(S.stars!=null){S.stars+=3}}
@@ -3176,7 +3210,7 @@ function startTest(){
     ${pass?`<button id="n" type="button">루틴으로</button>`:`<button id="fix" type="button">🔧 틀린 것 보완하기</button>`}</div>`;
     if(pass)document.getElementById("n").onclick=renderRoutine;
     else document.getElementById("fix").onclick=()=>remedy(r,miss.length?miss:rungWords(r,5));
-  },renderRoutine);
+  },renderRoutine,{sid,from:F,save:(i,res)=>resumeSave({kind:"read",sid,lv:t.lv,i,n:items.length,res,items,label:"읽기 루틴 확인 시험"})});
 }
 function remedy(r,miss){
   let round=0;
@@ -3195,6 +3229,66 @@ function remedy(r,miss){
     },renderRoutine);
   };
   again();
+}
+
+/* ---------- 🔊 읽어주기 ---------- */
+function canSpeak(){return !!(window.speechSynthesis&&window.SpeechSynthesisUtterance)}
+function readBtn(q){
+  if(!canSpeak())return "";   /* 소리를 못 내는 환경에서는 버튼을 숨겨요 */
+  const en=q.en||/^[A-Za-z][A-Za-z0-9 ,.'?!\-]*$/.test(String(q.speakQ||q.q||"").trim());
+  return ` <button class="readbtn" id="spq" type="button">🔊 ${en?"듣기":"읽어주기"}</button>`;
+}
+function readWire(q){const b=document.getElementById("spq");if(b)b.onclick=()=>ttsQ(q)}
+/* ---------- 중간 저장 · 이어풀기: 한 문제라도 풀면 저장, 결과가 나오면 비워요 ---------- */
+function newSid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function resumeKey(){return "seolhun_resume_v1"}
+function resumeLoad(){
+  const v=readJSON(resumeKey());
+  if(!v||v.v!==1||!(v.n>0)||!(v.i>=0&&v.i<=v.n)||!Array.isArray(v.items||v.qs))return null;
+  if((v.kind==="check"||v.kind==="read")&&v.day!==today())return null;   /* 오늘의 코스·루틴은 그날만 */
+  if(v.kind==="dict"&&!(S.dict||[]).some(x=>x.title===v.title))return null;
+  return ["mcq","math","dict","check","read"].includes(v.kind)?v:null;
+}
+function resumeSave(v){v.v=1;v.day=today();try{localStorage.setItem(resumeKey(),JSON.stringify(v))}catch(e){}}
+function resumeClear(){try{localStorage.removeItem(resumeKey())}catch(e){}}
+function resumeHas(sid){const v=resumeLoad();return !!v&&v.sid===sid}
+function resumeDone(sid,phase){const v=resumeLoad();if(v&&(phase?v.kind==="check"&&v.phase===phase:v.sid===sid))resumeClear()}
+function checkSaved(phase){
+  const v=resumeLoad();if(!v||v.kind!=="check"||v.phase!==phase)return null;
+  const qs=v.qs.map(q=>{const sd=SOUNDS[q.sk];if(!sd)return null;
+    const x=q.t==="nonword"?{word:q.word,p:sd.p,st:sd.st,pic:"❓"}:ALL.find(a=>a.word===q.word&&a.st===sd.st);return x?Object.assign({},q,{x}):null});
+  return qs.every(Boolean)?Object.assign({},v,{qs}):null;
+}
+function checkKeep(phase,qs,first,F){
+  const sid=F?F.sid:newSid(),slim=qs.map(q=>({t:q.t,sk:q.sk,word:q.word,opts:q.opts,tiles:q.tiles}));
+  return {from:F?{i:F.i,res:F.res}:null,saved:()=>resumeHas(sid),
+    save:(i,res)=>resumeSave({kind:"check",phase,sid,first,i,n:qs.length,qs:slim,res:res.map(r=>({sk:r.sk,type:r.type,ok:r.ok,mine:r.mine,q:{word:r.q.word}})),label:phase==="start"?"영어 코스 · 시작 체크":"영어 코스 · 마무리 체크"})};
+}
+function resumeRun(){
+  const v=resumeLoad();if(!v)return go("home");
+  nightOn(0);try{scrollTo(0,0)}catch(e){}
+  if(v.kind==="check")return v.phase==="end"?endCheck():startCheck();
+  if(v.kind==="read")return startTest();
+  if(v.kind==="math")return runMath(v.u,v);
+  if(v.kind==="dict")return startDict(S.dict.findIndex(x=>x.title===v.title),v);
+  const k=v.bankKey||"",m=k.match(/^(math|ko)_(.+)$/),u=m&&unitOf(m[1],m[2]);
+  let h={onBack:()=>go("home")};
+  if(k==="wbox")h=wbHooks(v.gain||0);
+  else if(k==="hjw")h={onBack:renderHanja};
+  else if(/^hj/.test(k))h=hjHooks(k.slice(2));
+  else if(/^hs_/.test(k))h={onBack:renderHist,similar:histSimilar};
+  else if(u)h={onBack:()=>renderUnit(m[1],m[2]),similar:mkSimilar(u)};
+  else if(m&&m[2]==="mix")h={onBack:()=>subjMenu(m[1])};
+  else if(window.renderPreview)h={onBack:window.renderPreview};
+  runMCQ(Object.assign({items:v.items,tag:v.tag,label:v.label,bankKey:k,subject:v.subject,review:v.review,from:v},h));
+}
+function resumeHTML(){
+  const v=resumeLoad();if(!v)return "";
+  return `<div class="rsm"><button class="rsm-go" id="rsgo" type="button"><b>▶ 아까 ${v.i<v.n?`풀던 문제 이어풀기 (${v.i+1}/${v.n})`:`푼 문제 결과 보기 (${v.n}/${v.n})`}</b><small>${esc(String(v.label||"").replace(" 결과",""))}</small></button><button class="rsm-new" id="rsnew" type="button">새로 시작 (저장한 것 지우기)</button></div>`;
+}
+function resumeWire(){
+  const g=document.getElementById("rsgo");if(!g)return;g.onclick=resumeRun;
+  document.getElementById("rsnew").onclick=()=>{if(confirm("풀던 문제를 지우고 새로 시작할까요?")){resumeClear();renderHomeN()}};
 }
 
 go("home");

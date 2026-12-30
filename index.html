@@ -209,6 +209,7 @@
   .mstr .mr{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:17px}.mstr .mr span:first-child{width:52px}.mstr .mr .pb{flex:1;height:10px;border-radius:6px;background:#f1e8dc;overflow:hidden}.mstr .mr .pb i{display:block;height:100%}.mstr .mr span:last-child{width:44px;text-align:right}
   .mstr .wk2{font-size:15px;color:var(--sub);margin-top:8px}
 </style>
+<style>.bkc button{font-size:18px;padding:13px}.bkc input[type=file]{display:block;width:100%;font-size:14px;margin:6px 0 10px}.bkc textarea{display:block;width:100%;font-size:13px;padding:8px;border:2px solid var(--line);border-radius:12px;margin-top:6px}.bkc details.set{margin-top:12px}#bkmsg{font-size:15px;margin-top:8px;word-break:keep-all;overflow-wrap:anywhere}</style>
 <style>a.wnt{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:24px;border:3px solid #b9defa;background:#e6f5ff;box-shadow:0 4px 0 #b9defa;text-decoration:none;color:#23303d;font-size:19px}a.wnt b{flex:1;font-weight:normal}a.wnt small{display:block;font-size:14px;color:#5b6b7a}</style>
 </head>
 <body>
@@ -216,6 +217,8 @@
 <div id="v-home" class="view">
   <div class="hdr"><h1>📝 설아의 공부 일과 노트</h1><div class="dt"><span id="today"></span> · <b id="clock"></b></div></div>
   <div class="wx" id="wx" hidden><div class="tp"><span id="wxi"></span> <b id="wxt"></b></div><div class="ds" id="wxd"></div></div>
+  <div id="homegoal"></div>
+  <div class="resumebox"></div>
   <a class="dexb" href="#reward"><span class="pgi" id="dexpg"></span><span><b>조펭솜 보러 가기</b><small id="dexsub"></small></span></a>
   <a class="fishcard" href="#reward"><span class="ico" style="width:42px;height:42px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M38 24L46 14V34Z" fill="#ffb35c"/><ellipse cx="22" cy="24" rx="20" ry="13" fill="#ffc77a" stroke="#f0a040" stroke-width="2"/><circle cx="10" cy="21" r="2.6" fill="#2c3a4f"/><path d="M21 13q7 11 0 22" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/><path d="M36 6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L36 14l-3.3 2 .8-3.7-2.8-2.5 3.7-.4z" fill="#ffd23f" stroke="#f2b705" stroke-width="1"/></svg></span><b>오늘의 생선</b><span class="fc" id="homefish"></span></a>
   <a class="rvbadge" id="homerv" href="study.html?s=review" hidden></a>
@@ -227,11 +230,24 @@
     <a class="t c3" href="#plan"><span class="ico" style="width:54px;height:54px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><circle cx="24" cy="25" r="17" fill="#fff" stroke="#b79cf0" stroke-width="3"/><path d="M24 14v11l7 4" stroke="#8d6ee0" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M8 8l6 5M40 8l-6 5" stroke="#ff8f8f" stroke-width="3.5" stroke-linecap="round"/></svg></span><b>오늘 일정</b><small id="homeplan">학원 · 급식</small></a>
   </div>
   <div class="rep"><div class="repsum" id="repsum"></div><div class="repbtn"><button id="repsms" type="button">💬 아빠 문자</button><button id="repmail" class="m" type="button">📧 아빠 메일</button></div><div class="repmsg" id="repmsg"></div></div>
+  <div class="card bkc">
+    <h2 class="sec">💾 학습 기록 백업 / 복원</h2>
+    <div class="muted">별·펭귄·오답·정복도·진도·겨울방학 기록을 저장해 두면 폰을 바꿔도 되살릴 수 있어요.</div>
+    <button id="bkfile" type="button">⬇️ 백업 파일 저장(.json)</button>
+    <button id="bkcopy" class="ghost" type="button">📋 백업 코드 복사</button>
+    <details class="set"><summary>♻️ 복원하기</summary>
+      <label class="muted" for="bkin">파일 불러오기</label><input id="bkin" type="file" accept=".json,application/json,text/plain">
+      <label class="muted" for="bktext">또는 백업 코드 붙여넣기</label><textarea id="bktext" rows="4" autocomplete="off" spellcheck="false" placeholder="백업 코드를 여기에 붙여넣기"></textarea>
+      <button id="bkrestore" class="soft" type="button">코드 붙여넣기 복원</button>
+    </details>
+    <div class="repmsg" id="bkmsg" role="status"></div>
+  </div>
   <div style="text-align:center;margin:14px 0 4px"><a href="#admin" style="font-size:14px;color:#b8a58a;text-decoration:none">🔒 관리자</a> · <a href="dad.html" style="font-size:14px;color:#b8a58a;text-decoration:none">👨‍👧‍👦 아빠 현황</a></div>
 </div>
 
 <div id="v-study" class="view" hidden>
   <div class="hdr"><h1>📚 공부</h1><div class="dt">오늘은 뭘 풀어 볼까?</div></div>
+  <div class="resumebox"></div>
   <a class="rvbadge" id="studyrv" href="study.html?s=review"></a>
   <a class="weakbtn" href="study.html?s=weak">🎯 약점 집중 10문제<small>정답률이 낮은 단원 위주로 자동으로 골라요</small></a>
   <a class="wnt" href="study.html?s=w6"><span style="font-size:34px">🚀</span><b>초6 선행 특집<small>수학·국어·사회·과학·영어 · 핵심 노트</small></b><span>›</span></a>
@@ -335,8 +351,8 @@
 <div class="muted" style="text-align:center;margin-top:20px">별과 기록은 이 폰의 브라우저에 저장돼요</div>
 </div>
 <nav id="tabs" aria-label="메뉴"><a href="#home" data-t="home"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M6 24L24 8l18 16z" fill="#ff8f8f" stroke="#e86a6a" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="23" width="26" height="18" rx="3" fill="#fff3d6" stroke="#f0c06a" stroke-width="2"/><rect x="20" y="29" width="8" height="12" rx="2" fill="#ffb35c"/><circle cx="36" cy="14" r="3" fill="#ffd23f"/></svg></span><span>홈</span></a><a href="#study" data-t="study"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M24 12C19 8 11 8 6 10v26c5-2 13-2 18 2 5-4 13-4 18-2V10c-5-2-13-2-18 2z" fill="#e6f5ff" stroke="#6fb5e8" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 12v26" stroke="#6fb5e8" stroke-width="2.5"/><path d="M11 17h8M11 23h8M29 17h8M29 23h8" stroke="#9fd0f2" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>공부</span></a><a href="#plan" data-t="plan"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><rect x="7" y="9" width="34" height="32" rx="6" fill="#fff" stroke="#b79cf0" stroke-width="2.5"/><path d="M7 19h34V15a6 6 0 0 0-6-6H13a6 6 0 0 0-6 6z" fill="#c9b6f7" stroke="#b79cf0" stroke-width="2.5"/><path d="M16 5v8M32 5v8" stroke="#8d6ee0" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="28" r="2.6" fill="#ff8f8f"/><circle cx="24" cy="28" r="2.6" fill="#ffd23f"/><circle cx="32" cy="28" r="2.6" fill="#7fc8ff"/><circle cx="16" cy="35" r="2.6" fill="#8fd694"/><circle cx="24" cy="35" r="2.6" fill="#ffb35c"/></svg></span><span>일정</span></a><a href="#reward" data-t="reward"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M38 24L46 14V34Z" fill="#ffb35c"/><ellipse cx="22" cy="24" rx="20" ry="13" fill="#ffc77a" stroke="#f0a040" stroke-width="2"/><circle cx="10" cy="21" r="2.6" fill="#2c3a4f"/><path d="M21 13q7 11 0 22" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/><path d="M36 6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L36 14l-3.3 2 .8-3.7-2.8-2.5 3.7-.4z" fill="#ffd23f" stroke="#f2b705" stroke-width="1"/></svg></span><span>보상</span></a></nav>
-<script src="report.js?v=20261227a"></script>
-<script src="common.js?v=20261227a"></script>
+<script src="report.js?v=20261228a"></script>
+<script src="common.js?v=20261228a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const DAYS=["일","월","화","수","목","금","토"];
@@ -366,9 +382,10 @@ function paintAdmin(){
     return;
   }
   b.innerHTML='<div style="font-size:18px;margin-bottom:10px">현재 모은 별 <b id="adxp">⭐'+getXP()+'</b></div>'
-   +'<div style="display:flex;gap:8px;margin-bottom:10px"><input id="adn" type="number" inputmode="numeric" placeholder="별 개수" style="flex:1;font-size:18px;padding:8px;border:3px solid #ffe0a0;border-radius:14px;font-family:inherit"><button class="opt" id="adadd" style="width:auto;margin:0">＋ 주기</button><button class="opt" id="adsub" style="width:auto;margin:0">－ 빼기</button></div>'
+   +'<div style="display:flex;gap:8px;margin-bottom:10px"><input id="adn" type="number" inputmode="numeric" placeholder="별 개수" style="flex:1;min-width:0;width:100%;font-size:18px;padding:8px;border:3px solid #ffe0a0;border-radius:14px;font-family:inherit"><button class="opt" id="adadd" style="width:auto;flex:none;margin:0">＋ 주기</button><button class="opt" id="adsub" style="width:auto;flex:none;margin:0">－ 빼기</button></div>'
    +'<div style="margin:6px 0 4px;font-size:16px">🐧 레벨·세계여행 바로 보기</div><select id="adjump" style="width:100%;font-size:16px;padding:8px;border:3px solid #ffe0a0;border-radius:14px;font-family:inherit;margin-bottom:8px">'+jumpOpts()+'</select><div style="display:flex;gap:8px;margin-bottom:10px"><button class="opt" id="adgo" style="margin:0">이동해서 도감 보기</button><button class="opt" id="adback" style="margin:0">원래 별로 되돌리기</button></div>'
    +'<button class="opt" id="adday">🧹 오늘 푼 결과 비우기</button><button class="opt" id="adwrong">🧹 오답 기록 비우기</button><button class="opt" id="adlock">🔒 잠그기</button><div class="repmsg" id="admsg" style="display:block"></div>';
+  b.insertAdjacentHTML("afterbegin",goalPickHTML("seola")); goalPickWire("seola",b);
   const say=t=>{$("admsg").textContent=t;$("adxp").textContent="⭐"+getXP()};
   const n=()=>Math.max(0,Math.floor(+$("adn").value||0));
   $("adadd").onclick=()=>{const v=n();if(v){setXP(getXP()+v);say("⭐"+v+"개를 줬어요")}};
@@ -388,12 +405,40 @@ function route(){
   if(h!=="admin") adminOn=false;
   if(h==="admin") paintAdmin();
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===TABOF[h]));
-  if(h==="home"){ homeSubs(); paintDexPg(); paintRep(); paintHomeFish(); paintHomePlan(); paintReviewBadges(); $("homestreak").innerHTML=streakHTML(); }
-  if(h==="study") paintStudy();
+  if(h==="home"){ paintGoal(); paintResume(); homeSubs(); paintDexPg(); paintRep(); paintHomeFish(); paintHomePlan(); paintReviewBadges(); $("homestreak").innerHTML=streakHTML(); }
+  if(h==="study"){ paintResume(); paintStudy(); }
   if(h==="plan") paintPlan();
   if(h==="reward"){ paintReward(); $("rstreak").innerHTML=streakHTML(); }
   scrollTo(0,0);
 }
+
+/* 오늘 목표 · 이어풀기 · 백업 */
+function paintGoal(){ $("homegoal").innerHTML=goalHTML("seola"); $("homegoal").querySelector("[data-goalset]").onclick=()=>{location.hash="#admin"}; }
+function paintResume(){
+  const v=getResume();
+  document.querySelectorAll(".resumebox").forEach(b=>{ b.innerHTML=v?resumeBannerHTML(v):"";
+    const x=b.querySelector(".rsm-new"); if(x) x.onclick=()=>{ if(confirm("풀던 문제를 지우고 새로 시작할까요?")){ clearResume(); paintResume(); } }; });
+}
+addEventListener("pageshow",e=>{ if(e.persisted) route(); });
+const bkSay=t=>{$("bkmsg").textContent=t};
+$("bkfile").onclick=()=>{ try{
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));
+    a.download="seola-backup-"+goalDate()+".json"; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+    bkSay("백업 파일을 저장했어요 ✅");
+  }catch(e){ bkSay("파일 저장이 안 돼요. 코드 복사를 써 주세요."); } };
+$("bkcopy").onclick=async()=>{ const t=backupText();
+  try{ await navigator.clipboard.writeText(t); bkSay("복사했어요! 카톡이나 메모장에 붙여넣어 보관하세요."); }
+  catch(e){ const a=$("bktext"); a.closest("details").open=true; a.value=t; a.focus(); a.select(); bkSay("복사가 안 돼서 아래 칸에 넣어 뒀어요. 길게 눌러 복사해 주세요."); } };
+function tryRestore(text){
+  const r=parseBackup(text); if(r.error){ bkSay(r.error); return; }
+  const when=r.at.slice(0,10)||"날짜 모름", xp=r.data.seola_penguin_xp||0;
+  if(!confirm(`${when} 백업 (⭐${xp})으로 바꿀까요?\n지금 이 폰의 설아 기록은 덮어써져요.`)){ bkSay("복원을 취소했어요."); return; }
+  if(restoreBackup(r.data)){ alert("복원했어요! ✅"); location.reload(); } else bkSay("저장 공간 문제로 복원하지 못했어요. 지금 기록은 그대로예요.");
+}
+$("bkin").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  if(f.size>5e6){ bkSay("파일이 너무 커요. 설아 백업 파일이 맞는지 확인해 주세요."); return; }
+  const r=new FileReader(); r.onload=()=>tryRestore(String(r.result||"")); r.onerror=()=>bkSay("파일을 읽지 못했어요."); r.readAsText(f); };
+$("bkrestore").onclick=()=>tryRestore($("bktext").value);
 
 /* ===== 4탭: 공부·일정·보상 ===== */
 const FISHSVG=c=>`<svg class="fs" viewBox="0 0 64 40" width="56" height="35" aria-hidden="true"><path d="M50 20L63 6V34Z" fill="${c}"/><ellipse cx="28" cy="20" rx="25" ry="15" fill="${c}"/><circle cx="14" cy="16" r="3" fill="#2c3a4f"/><path d="M27 8Q35 20 27 32" stroke="#fff" stroke-opacity=".65" stroke-width="3" fill="none"/></svg>`;
