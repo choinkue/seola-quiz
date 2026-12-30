@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎮 미니게임 복습</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root{--ink:#2b2a33;--sub:#7a7584;--accent:#f07b3f;--accent2:#ffd36e;--ok:#2e9e6a;--okbg:#e6f6ee;--no:#d64545;--nobg:#fdeaea;--line:#efe6da}
+  *{box-sizing:border-box}
+  /* 이 화면은 모두 직각 (theme.css의 둥근 모서리를 덮어써요) */
+  html body *,html body *::before,html body *::after{border-radius:0px!important}
+  body{margin:0;color:var(--ink);font-size:20px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 48px}
+  .card{background:#fff;padding:18px 16px;margin-top:14px}
+  h1{font-size:26px;margin:0}
+  h2{font-size:22px;margin:0 0 6px}
+  button{font:inherit;font-size:21px;width:100%;margin-top:12px;padding:14px 16px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+  button.soft{background:#f3ece3;color:var(--ink)}
+  button:disabled{cursor:default}
+  .ar-home{display:inline-block;padding:4px 12px;border:2px solid #f0bf2a;background:#fff;color:#6b4f00;text-decoration:none;font-size:17px}
+  .ar-sub{color:var(--sub);font-size:16px}
+  .ar-set{text-align:left}
+  .ar-set small{display:block;font-size:14px;opacity:.95}
+  .ar-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+  button.ar-quit{width:auto;margin:0;padding:6px 12px;font-size:15px}
+  .ar-time{height:16px;background:var(--line);margin-top:10px}
+  .ar-time i{display:block;height:100%;width:100%;background:var(--accent)}
+  .ar-time i.low{background:var(--no)}
+  .ar-info{display:flex;justify-content:space-between;gap:8px;font-size:17px;min-height:28px}
+  .ar-q{font-size:25px;margin:6px 0}
+  .ar-q.ar-en{font-size:40px;text-align:center}
+  html body button.ar-opt{background:#fff;color:var(--ink);border:3px solid #ffe0a0;text-align:center}
+  html body button.ar-opt.ok{background:var(--okbg);border-color:var(--ok)}
+  html body button.ar-opt.no{background:var(--nobg);border-color:var(--no)}
+  .ar-fb{margin-top:12px;padding:10px 12px}
+  .ar-fb.ok{background:var(--okbg);color:var(--ok)}
+  .ar-fb.no{background:var(--nobg);color:var(--no)}
+  .ar-score{font-size:48px;text-align:center;margin:8px 0}
+  .ar-stats{display:flex;gap:6px;text-align:center;font-size:15px}
+  .ar-stats div{flex:1;min-width:0;background:#fff8ef;padding:8px 4px}
+  .ar-stats b{display:block;font-size:24px}
+  .ar-stats small{display:block;color:var(--sub)}
+  .ar-wrong{border-top:2px solid var(--line);padding:10px 0;font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="ar-home" href="winter-vocab.html">← 영어단어로</a>
+  <div id="arcade"></div>
+  <noscript>자바스크립트를 켜야 게임을 할 수 있어요.</noscript>
+</div>
+<script src="winter-vocab-data.js"></script>
+<script src="seolhun/bank.js"></script>
+<script src="arcade-review.js"></script>
+</body>
+</html>
