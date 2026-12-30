@@ -300,3 +300,72 @@ function party(msg){
   @media (prefers-reduced-motion:reduce){.party{animation:none}}`;
   document.head.appendChild(s);
 })();
+
+
+/* ===== 문제 풀기 중간 저장 (study.html) ===== */
+const RESUME_KEY="seola_resume_v1";
+function getResume(){
+  const v=_ld(RESUME_KEY,null);
+  if(!v||v.v!==1||!v.s||!Array.isArray(v.qs)||!v.qs.length||!Array.isArray(v.res)||v.res.length>v.qs.length) return null;
+  return v.qs.every(q=>q&&q.o&&Array.isArray(q.c)&&q.a>=0&&q.a<q.c.length)?v:null;
+}
+function clearResume(){try{localStorage.removeItem(RESUME_KEY)}catch(e){}}
+function resumeBannerHTML(v){
+  const n=v.qs.length,i=v.res.length;
+  return `<div class="rsm"><a class="rsm-go" href="study.html?s=${encodeURIComponent(v.s)}&resume=1"><b>▶ 아까 ${i<n?`풀던 문제 이어풀기 (${i+1}/${n})`:`푼 문제 결과 보기 (${n}/${n})`}</b><small>${escH(v.label||"")}</small></a><button type="button" class="rsm-new">새로 시작 (저장한 것 지우기)</button></div>`;
+}
+(function(){
+  const s=document.createElement("style");
+  s.textContent=`.rsm{margin-top:12px;background:#e6f6ee;border:3px solid #8fd0ae;border-radius:22px;padding:10px 12px;text-align:center}
+  .rsm-go{display:block;text-decoration:none;color:#1f5c40;font-size:18px;line-height:1.35;word-break:keep-all}.rsm-go small{display:block;font-size:13px;color:#4d7a66;overflow-wrap:anywhere}
+  html body .rsm .rsm-new{width:auto;margin:6px 0 0;padding:4px 12px;font-size:14px;font-weight:normal;background:#fff;color:#5b6b62;border:2px solid #cfe6da;border-radius:99px;box-shadow:none}`;
+  document.head.appendChild(s);
+})();
+
+/* ===== 설아 학습 기록 백업 / 복원 =====
+   대상: seola_* · wv_*(방학 영어단어) · 설아 겨울방학 기록. 날씨·급식 임시 저장과 풀던 문제는 빼요. */
+const BK_SKIP=["seola_wx","seola_meal",RESUME_KEY];
+const bkMine=k=>/^(seola_[A-Za-z0-9_]+|wv_[A-Za-z0-9_]+|winter_eval_seola_\d{4}-\d{2}-\d{2}|winter_reward_seola)$/.test(k)&&!BK_SKIP.includes(k);
+const BK_NUM=["seola_penguin_xp","seola_xp_ver","seola_admin_bak","seola_inputmode","seola_goal_sets","seola_hackers_n"];
+const BK_ARR=["seola_review","seola_review_hanja_bak","seola_wrong_log","seola_acad","seola_notes","seola_hackers_sel"];
+const BK_OBJ=["seola_mastery","seola_day_log","seola_todo","seola_bag","seola_attend","seola_seen","seola_school","seola_hanja_unlock","seola_goal_day","winter_reward_seola"];
+function backupKeys(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(bkMine(k))out.push(k)}return out.sort()}
+function backupText(){
+  getXP();
+  const data={}; backupKeys().forEach(k=>data[k]=localStorage.getItem(k));
+  return JSON.stringify({app:"seola",ver:1,at:new Date().toISOString(),data});
+}
+/* 문제가 없으면 {data,at}, 있으면 {error} */
+function parseBackup(text){
+  const bad=m=>({error:m});
+  text=String(text||"").trim();
+  if(!text) return bad("백업 코드를 붙여넣거나 파일을 골라 주세요.");
+  if(text.length>5e6) return bad("파일이 너무 커요. 설아 백업 파일이 맞는지 확인해 주세요.");
+  let o; try{o=JSON.parse(text)}catch(e){return bad("백업 내용이 잘렸거나 올바르지 않아요.")}
+  if(o&&o.app==="seolhun") return bad("설훈이 백업이에요. 설훈이 앱에서 복원해 주세요.");
+  const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+  if(!isObj(o)||o.app!=="seola"||o.ver!==1||!isObj(o.data)) return bad("설아 백업이 아니에요.");
+  const keys=Object.keys(o.data);
+  if(!keys.length) return bad("백업에 담긴 기록이 없어요.");
+  for(const k of keys){
+    const v=o.data[k];
+    if(!bkMine(k)||typeof v!=="string") return bad("알 수 없는 항목이 있어요: "+k.slice(0,40));
+    if(BK_NUM.includes(k)){ if(!/^\d+(\.\d+)?$/.test(v)) return bad("숫자 기록이 손상됐어요: "+k); continue; }
+    let j; try{j=JSON.parse(v)}catch(e){return bad("기록이 손상됐어요: "+k)}
+    if(BK_ARR.includes(k)&&!Array.isArray(j)) return bad("기록 형식이 달라요: "+k);
+    if((BK_OBJ.includes(k)||k.startsWith("winter_eval_"))&&!isObj(j)) return bad("기록 형식이 달라요: "+k);
+    if(k==="seola_review"&&!j.every(x=>isObj(x)&&Array.isArray(x.c))) return bad("오답 기록이 손상됐어요.");
+    if(k==="seola_attend"&&!Array.isArray(j.d)) return bad("출석 기록이 손상됐어요.");
+    if(k==="seola_day_log"&&!Array.isArray(j.items)) return bad("오늘 기록이 손상됐어요.");
+  }
+  return {data:o.data,at:String(o.at||"")};
+}
+/* 지금 기록을 백업 내용으로 바꿔요. 중간에 실패하면 원래대로 되돌려요. */
+function restoreBackup(data){
+  const old={}; backupKeys().forEach(k=>old[k]=localStorage.getItem(k));
+  const wipe=()=>backupKeys().forEach(k=>localStorage.removeItem(k));
+  try{ wipe(); for(const k in data) localStorage.setItem(k,data[k]); }
+  catch(e){ try{ wipe(); for(const k in old) localStorage.setItem(k,old[k]); }catch(x){} return false; }
+  BK_SKIP.forEach(k=>localStorage.removeItem(k));
+  return true;
+}
