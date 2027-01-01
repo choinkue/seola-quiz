@@ -43,7 +43,10 @@ test("데이터 파일(study-data · winter-vocab-data · seolhun/bank·json · 
 });
 test("seolhun/ 에서 새로 생긴 파일은 오답 노트(review.html) 하나뿐", () => {
   const changed = git("diff", "--name-only", "--diff-filter=A", BASE, "--", "seolhun").trim().split("\n").filter(Boolean);
-  assert.deepEqual(changed, ["seolhun/review.html"]);
+  // 기준 커밋이 PR #13 이후(이미 review.html 이 있는 커밋)면 새로 생긴 파일이 없어도 통과해야 해요
+  assert.ok(changed.every((f) => f === "seolhun/review.html"), changed.join(", "));
+  assert.ok(existsSync(path.join(ROOT, "seolhun/review.html")));
+  return changed.length ? changed.join(", ") : "기준에 이미 있음";
 });
 
 console.log("정적 검사");
