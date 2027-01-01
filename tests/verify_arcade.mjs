@@ -36,31 +36,55 @@ for (const [f, count] of Object.entries(COUNTS)) {
   });
 }
 test("중학 영단어 1,400문항", () => assert.equal(COUNTS["winter-vocab-data.js"](read("winter-vocab-data.js")), 1400));
-test("study-data.js · winter-vocab-data.js · seolhun/ · q1~q11 변경 없음", () => {
-  const paths = ["study-data.js", "winter-vocab-data.js", "seolhun", ...Array.from({ length: 11 }, (_, i) => "q" + (i + 1))];
-  assert.equal(git("diff", "--name-only", BASE, "--", ...paths).trim(), "");
+const DATA_PATHS = ["study-data.js", "winter-vocab-data.js", "seolhun/bank.js", "seolhun/preview.js", "seolhun/meal.json", "seolhun/notes.json",
+  ...Array.from({ length: 11 }, (_, i) => "q" + (i + 1))];
+test("데이터 파일(study-data · winter-vocab-data · seolhun/bank·json · q1~q11) 변경 없음", () => {
+  assert.equal(git("diff", "--name-only", BASE, "--", ...DATA_PATHS).trim(), "");
+});
+test("seolhun/ 에서 새로 생긴 파일은 오답 노트(review.html) 하나뿐", () => {
+  const changed = git("diff", "--name-only", "--diff-filter=A", BASE, "--", "seolhun").trim().split("\n").filter(Boolean);
+  assert.deepEqual(changed, ["seolhun/review.html"]);
 });
 
 console.log("정적 검사");
 const NEW = ["arcade-review.html", "arcade-review.js"];
 test("node --check 구문 오류 0", () => {
-  const files = [...readdirSync(ROOT).filter(f => f.endsWith(".js")), "seolhun/bank.js", "tests/verify_arcade.mjs"];
+  const files = [...readdirSync(ROOT).filter(f => f.endsWith(".js")), "seolhun/bank.js", "tests/verify_arcade.mjs", "tests/verify_review.mjs", "tests/e2e_review.mjs"];
   files.forEach(f => execFileSync(process.execPath, ["--check", path.join(ROOT, f)], { stdio: "pipe" }));
   return files.length + "개 파일";
 });
-const added = git("diff", "-U0", BASE, "--", "winter-vocab.html").split("\n").filter(l => /^[+-](?![+-])/.test(l));
-test("기존 파일 변경은 진입 버튼 1줄 추가뿐", () => {
-  assert.equal(git("diff", "--name-only", "--diff-filter=MDR", BASE).trim(), "winter-vocab.html");
-  assert.equal(added.length, 1);
-  assert.match(added[0], /^\+\s*<a href="arcade-review\.html".*미니게임 복습<\/a>$/);
+test("arcade-review.html: 수달 공부방 문제 은행(seolhun/bank.js)을 불러오지 않음", () => {
+  const html = read("arcade-review.html");
+  const srcs = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(srcs, ["winter-vocab-data.js", "arcade-review.js"]);
+  assert.doesNotMatch(html, /seolhun|bank\.js/i);
+  return srcs.join(" → ");
+});
+test("arcade-review.js: 설아 화면 세트는 중학 영단어 1~3단계 · 모두 섞기 뿐", () => {
+  const js = read("arcade-review.js");
+  const sets = [...js.matchAll(/\{\s*id:\s*"(\w+)",\s*name:\s*"([^"]+)"/g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(sets, [["mid1", "중학 영단어 1단계"], ["mid2", "중학 영단어 2단계"], ["mid3", "중학 영단어 3단계"], ["midall", "중학 영단어 모두 섞기"]]);
+  for (const bad of ["초2 수학", "초2 국어", "bankPool", "SEOLHUN_BANK", "seolhun", "\"ma2\"", "\"ko2\""]) assert.ok(!js.includes(bad), bad + " 가 남아 있음");
+  assert.ok(!("bankPool" in A));
+  return sets.map(s => s[0]).join(", ");
+});
+test("기존 미니게임 최고 기록 그대로 (arcade_best_v1 · mid1~midall 키)", () => {
+  assert.equal(A.BEST_KEY, "arcade_best_v1");
+  // 예전 기록에 ma2·ko2 가 섞여 있어도 updateBest 가 다른 키를 지우지 않아요
+  const oldStore = { mid1: { score: 120, combo: 4, at: "2026-12-30T00:00:00Z" }, ma2: { score: 90, combo: 5, at: "2026-12-30T00:00:00Z" }, ko2: { score: 70, combo: 3, at: "2026-12-30T00:00:00Z" } };
+  const r = A.updateBest(oldStore, "mid2", { score: 50, maxCombo: 2 }, "d1");
+  assert.deepEqual(Object.keys(r.store).sort(), ["ko2", "ma2", "mid1", "mid2"]);
+  assert.deepEqual(r.store.mid1, oldStore.mid1);
+  assert.deepEqual(r.store.ma2, oldStore.ma2);
+  assert.deepEqual(r.store.ko2, oldStore.ko2);
 });
 test("깨진 링크 0", () => {
-  const refs = [...(read("arcade-review.html") + added.join("\n")).matchAll(/(?:href|src)="([^"#?]+)/g)].map(m => m[1]);
+  const refs = [...read("arcade-review.html").matchAll(/(?:href|src)="([^"#?]+)/g)].map(m => m[1]);
   assert.deepEqual(refs.filter(r => /^https?:/.test(r) || !existsSync(path.join(ROOT, r))), []);
   return refs.length + "개 확인";
 });
 test("새 코드의 border-radius 는 모두 0px", () => {
-  const all = NEW.map(read).join("\n") + added.join("\n");
+  const all = NEW.map(read).join("\n");
   const vals = [...all.matchAll(/border-radius\s*:\s*([^;}"']+)/g)].map(m => m[1].replace("!important", "").trim());
   assert.ok(vals.length); assert.deepEqual(vals.filter(v => v !== "0px"), []);
   assert.doesNotMatch(all, /borderRadius|roundRect/);
@@ -90,9 +114,9 @@ test("최고점 갱신 규칙", () => {
 });
 
 console.log("문제 만들기 (전 문항)");
-const vocab = load(read("winter-vocab-data.js"), "window.WINTER_VOCAB"), bank = load(read("seolhun/bank.js"), "SEOLHUN_BANK");
+const vocab = load(read("winter-vocab-data.js"), "window.WINTER_VOCAB");
 const pools = { mid1: A.vocabPool(vocab, ["mid1"]), mid2: A.vocabPool(vocab, ["mid2"]), mid3: A.vocabPool(vocab, ["mid3"]),
-  midall: A.vocabPool(vocab, ["mid1", "mid2", "mid3"]), ma2: A.bankPool(bank, "ma"), ko2: A.bankPool(bank, "ko") };
+  midall: A.vocabPool(vocab, ["mid1", "mid2", "mid3"]) };
 for (const [id, pool] of Object.entries(pools)) {
   test(id + ": 모든 문항이 서로 다른 보기 4개 + 정답 1개", () => {
     assert.ok(pool.length >= A.ROUND);
