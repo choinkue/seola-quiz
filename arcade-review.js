@@ -1,5 +1,5 @@
-/* 🎮 미니게임 복습 (타임어택 · 연속 정답 콤보)
- * 문제 데이터는 읽기만 해요: winter-vocab-data.js (중학 영단어) · seolhun/bank.js (초2 문제 은행)
+/* 🎮 미니게임 복습 (타임어택 · 연속 정답 콤보) — 펭귄 공부방(설아) 전용
+ * 문제 데이터는 읽기만 해요: winter-vocab-data.js (중학 영단어 1~3단계). 수달 공부방 문제 은행은 쓰지 않아요.
  * 저장 키(localStorage): arcade_best_v1 하나만 써요 — { 게임종류: {score, combo, at} }
  * 위쪽은 화면과 상관없는 순수 함수(tests/verify_arcade.mjs 에서 검사), 아래쪽은 화면이에요. */
 (function(){
@@ -43,11 +43,6 @@
     return trackIds.reduce(function(a, id){ return a.concat(vocabWords(raw, id)); }, [])
       .map(function(w){ return { q: w.en, a: w.ko, note: "", kind: "vocab" }; });
   }
-  function bankPool(bank, subject){
-    var g = (bank && bank[subject]) || {};
-    return Object.keys(g).reduce(function(a, u){ return a.concat(g[u]); }, [])
-      .map(function(r){ return { q: r[0], a: r[1], wrongs: r[2], note: r[3] || "", kind: "bank" }; });
-  }
   function shuffle(list, rng){
     rng = rng || Math.random;
     var a = list.slice();
@@ -57,19 +52,14 @@
   function parts(ko){ return String(ko).split(",").map(function(x){ return x.trim(); }).filter(Boolean); }
   /* 영단어 보기: 정답과 뜻이 겹치는 말은 오답 보기에서 빼요. 같은 단어가 다른 뜻으로 또 있어도 빼요 */
   function makeQuestion(item, pool, rng){
-    var wrongs;
-    if(item.kind === "bank") wrongs = item.wrongs.slice();
-    else {
-      var used = {};
-      pool.forEach(function(p){ if(p.q === item.q) parts(p.a).forEach(function(x){ used[x] = true; }); });
-      wrongs = [];
-      var cand = shuffle(pool, rng);
-      for(var i = 0; i < cand.length && wrongs.length < 3; i++){
-        var ps = parts(cand[i].a);
-        if(cand[i].q === item.q || ps.some(function(x){ return used[x]; })) continue;
-        ps.forEach(function(x){ used[x] = true; });
-        wrongs.push(cand[i].a);
-      }
+    var used = {}, wrongs = [];
+    pool.forEach(function(p){ if(p.q === item.q) parts(p.a).forEach(function(x){ used[x] = true; }); });
+    var cand = shuffle(pool, rng);
+    for(var i = 0; i < cand.length && wrongs.length < 3; i++){
+      var ps = parts(cand[i].a);
+      if(cand[i].q === item.q || ps.some(function(x){ return used[x]; })) continue;
+      ps.forEach(function(x){ used[x] = true; });
+      wrongs.push(cand[i].a);
     }
     return { q: item.q, a: item.a, note: item.note, kind: item.kind, choices: shuffle([item.a].concat(wrongs), rng) };
   }
@@ -78,21 +68,18 @@
   var core = { LIMIT_MS: LIMIT_MS, BASE_POINT: BASE_POINT, MAX_MULT: MAX_MULT, ROUND: ROUND, BEST_KEY: BEST_KEY,
     newState: newState, comboMultiplier: comboMultiplier, applyAnswer: applyAnswer, accuracy: accuracy,
     remainingMs: remainingMs, isTimeUp: isTimeUp, updateBest: updateBest,
-    vocabPool: vocabPool, bankPool: bankPool, shuffle: shuffle, makeQuestion: makeQuestion, makeRound: makeRound };
+    vocabPool: vocabPool, shuffle: shuffle, makeQuestion: makeQuestion, makeRound: makeRound };
   if(typeof module !== "undefined" && module.exports) module.exports = core;
   if(typeof document === "undefined") return;
 
   /* ---------- 화면 ---------- */
   var app = document.getElementById("arcade");
   var RAW = window.WINTER_VOCAB || {};
-  var BANK = typeof SEOLHUN_BANK !== "undefined" ? SEOLHUN_BANK : {};
   var SETS = [
     { id: "mid1", name: "중학 영단어 1단계", pool: function(){ return vocabPool(RAW, ["mid1"]); } },
     { id: "mid2", name: "중학 영단어 2단계", pool: function(){ return vocabPool(RAW, ["mid2"]); } },
     { id: "mid3", name: "중학 영단어 3단계", pool: function(){ return vocabPool(RAW, ["mid3"]); } },
-    { id: "midall", name: "중학 영단어 모두 섞기", pool: function(){ return vocabPool(RAW, ["mid1", "mid2", "mid3"]); } },
-    { id: "ma2", name: "초2 수학", pool: function(){ return bankPool(BANK, "ma"); } },
-    { id: "ko2", name: "초2 국어", pool: function(){ return bankPool(BANK, "ko"); } }
+    { id: "midall", name: "중학 영단어 모두 섞기", pool: function(){ return vocabPool(RAW, ["mid1", "mid2", "mid3"]); } }
   ];
   var game = null, tick = null, later = null;
 

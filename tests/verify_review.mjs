@@ -44,10 +44,12 @@ for (const [name, f] of counts) {
 const data = files.filter((f) => /^(study-data|study-winter|study-hackers|winter-vocab-data)\.js$|^seolhun\/(bank|preview)\.js$|^seolhun\/.*\.json$|^q\d+\//.test(f));
 const touched = data.filter((f) => old(f) !== now(f));
 check(data.length > 0 && !touched.length, `데이터 파일 ${data.length}개 한 글자도 안 바뀜 ${touched.join(" ")}`);
-// 화면 파일에 문제가 직접 들어 있는 경우(seolhun/index.html 등): script 한 줄 추가 말고는 그대로여야 함
+// 화면 파일에 문제가 직접 들어 있는 경우(seolhun/index.html 등): review.js 캐시 번호 한 줄 말고는 그대로여야 함
+const rvTag = /<script src="(\.\.\/)?review\.js\?v=\d+"><\/script>/;
 for (const f of ["index.html", "study.html", "seolhun/index.html"]) {
-  const stripped = now(f).replace(/<script src="(\.\.\/)?review\.js\?v=1"><\/script>\n/, "");
-  check(stripped === old(f), `${f}: review.js script 1줄 외에는 기준과 동일`);
+  const src = f === "seolhun/index.html" ? "../" : "";
+  check(now(f).includes(`<script src="${src}review.js?v=2"></script>`), `${f}: review.js?v=2 로 불러옴`);
+  check(now(f).replace(rvTag, "") === old(f).replace(rvTag, ""), `${f}: review.js 캐시 번호 한 줄 외에는 기준과 동일`);
 }
 
 console.log("\n[2] JS 구문 (node --check)");
@@ -79,7 +81,7 @@ check(!broken.length, `링크 ${links}개 검사, 깨짐 ${broken.length}개 ${b
 
 console.log("\n[4] 둥근 모서리(border-radius) 새로 들이지 않기");
 const added = git("diff", "-U0", BASE, "--", "*.html", "*.css", "*.js").split("\n").filter((l) => l.startsWith("+") && !l.startsWith("+++"));
-const mine = ["review.js", "review.html"].flatMap((f) => now(f).split("\n"));
+const mine = ["review.js", "review.html", "seolhun/review.html"].flatMap((f) => now(f).split("\n"));
 const round = [...added, ...mine].flatMap((l) => [...l.matchAll(/border-(?:[a-z]+-)*radius\s*:\s*([^;}"'!]+)/g)].map((m) => m[1].trim())).filter((v) => !/^0(px)?$/.test(v));
 check(!round.length, `0px 이 아닌 값 ${round.length}개 ${round.join(" ")}`);
 
@@ -128,6 +130,30 @@ check(S.xp === 7 && S.wbox.length === 2 && S.wbox[0].n === 2 && S.wbox[0].due ==
 
 mem.set("seola_review", "{깨짐");
 check(R.answer({ src: "study", id: "a" }, true, false) === "" && mem.get("seola_review") === "{깨짐", "깨진 기록은 덮어쓰지 않음");
+
+console.log("\n[6] 펭귄 공부방 · 수달 공부방 오답 노트 분리");
+const seolaPage = now("review.html");
+const hasSt = existsSync("seolhun/review.html");
+const seolhunPage = hasSt ? now("seolhun/review.html") : "";
+check(hasSt, "seolhun/review.html 파일 있음");
+check(!/seolhun|수달/i.test(seolaPage), "review.html: seolhun · 수달 공부방 언급 없음");
+check(!/id="other"/.test(seolaPage) && !/review\.html\?/.test(seolaPage), "review.html: 공부방 전환 링크 없음");
+check(seolaPage.includes("<title>🐧 펭귄 공부방 오답 노트</title>") && seolaPage.includes(">🐧 펭귄 공부방 오답 노트</h1>"), "review.html: 제목 '🐧 펭귄 공부방 오답 노트'");
+check(seolaPage.includes('<a id="home" href="index.html">'), "review.html: 홈 링크 index.html");
+check(seolaPage.includes('var who = "seola";') && !/location\.search|URLSearchParams/.test(seolaPage), "review.html: who 는 seola 고정, 주소의 ?who= 를 읽지 않음");
+
+check(!/seola|펭귄|mid[1-3]|wv_wrong|winter-vocab/i.test(seolhunPage), "seolhun/review.html: seola · 펭귄 · mid1~3 · winter-vocab 언급 없음");
+check(seolhunPage.includes("<title>🦦 수달 공부방 오답 노트</title>") && seolhunPage.includes(">🦦 수달 공부방 오답 노트</h1>"), "seolhun/review.html: 제목 '🦦 수달 공부방 오답 노트'");
+check(seolhunPage.includes('<a id="home" href="index.html">') && seolhunPage.includes('<link rel="stylesheet" href="../theme.css">'), "seolhun/review.html: 홈 index.html · ../theme.css");
+check(seolhunPage.includes('<script src="../review.js?v=2"></script>') && !/winter-vocab-data\.js/.test(seolhunPage), "seolhun/review.html: ../review.js?v=2 만 불러옴 (winter-vocab-data 없음)");
+check(seolhunPage.includes('var who = "seolhun";') && !/location\.search|URLSearchParams/.test(seolhunPage), "seolhun/review.html: who 는 seolhun 고정, 주소의 ?who= 를 읽지 않음");
+check(!/href="[^"]*review\.html/.test(seolhunPage), "seolhun/review.html: 루트 review.html 로 가는 링크 없음");
+const stRadii = seolhunPage.match(/border-radius\s*:\s*[^;}!"']+/g) || [];
+check(stRadii.length > 0 && stRadii.every((v) => /^border-radius\s*:\s*0px$/.test(v.trim())), `seolhun/review.html: 모서리 전부 0px (${stRadii.length}개)`);
+
+const rvjs = now("review.js");
+check(!rvjs.includes("?who=seolhun") && rvjs.includes('new URL("review.html", g.location.href).href'), "review.js: 수달 공부방 '오답' 탭은 seolhun/review.html 로 이동");
+check(rvjs.includes('a.className = "rvn-tab"; a.href = page;'), "review.js: 펭귄 공부방 '오답' 탭은 루트 review.html 유지");
 
 console.log(fail ? `\n실패 ${fail}개` : "\n모두 통과");
 process.exit(fail ? 1 : 0);

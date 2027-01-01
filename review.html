@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>📒 오답 노트</title>
+<title>🐧 펭귄 공부방 오답 노트</title>
 <link rel="stylesheet" href="theme.css">
 <style>
   :root{--bg:#fff8ef;--card:#ffffff;--ink:#2b2a33;--sub:#7a7584;--accent:#f07b3f;--accent2:#ffd36e;--ok:#2e9e6a;--okbg:#e6f6ee;--no:#d64545;--nobg:#fdeaea;--line:#efe6da}
@@ -47,25 +47,19 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a id="home" href="index.html">🏠 홈</a><a id="other" href="review.html?who=seolhun">🦦 수달 공부방 노트</a></div>
-  <h1 id="title">📒 오답 노트</h1>
+  <div class="top"><a id="home" href="index.html">🏠 홈</a></div>
+  <h1 id="title">🐧 펭귄 공부방 오답 노트</h1>
   <div id="app"></div>
 </div>
 <script src="winter-vocab-data.js"></script>
-<script src="review.js?v=1"></script>
+<script src="review.js?v=2"></script>
 <script>
 (function () {
   "use strict";
   var R = window.ReviewNote, app = document.getElementById("app");
-  var who = new URLSearchParams(location.search).get("who") === "seolhun" ? "seolhun" : "seola";
+  /* 펭귄 공부방 전용 화면 — 주소에 어떤 값이 붙어도 늘 설아 기록(seola_review · wv_wrong_mid1~3)만 보여요 */
+  var who = "seola";
   var subject = "전체", sort = "count";
-
-  if (who === "seolhun") {
-    document.getElementById("home").href = "seolhun/";
-    var o = document.getElementById("other");
-    o.href = "review.html"; o.textContent = "🐧 펭귄 공부방 노트";
-  }
-  document.getElementById("title").textContent = who === "seolhun" ? "🦦 수달 공부방 오답 노트" : "🐧 펭귄 공부방 오답 노트";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -93,7 +87,7 @@
     var all = R.list(who), subs = [];
     all.forEach(function (it) { if (subs.indexOf(it.subject) < 0) subs.push(it.subject); });
     if (subject !== "전체" && subs.indexOf(subject) < 0) subject = "전체";
-    var L = view(), due = L.filter(R.isDue), hidden = R.hiddenCount(who), dueAll = all.filter(R.isDue).length;
+    var L = view(), due = L.filter(R.isDue), dueAll = all.filter(R.isDue).length;
     function chip(attr, v, label, on) { return '<button type="button" data-' + attr + '="' + esc(v) + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '">' + esc(label) + "</button>"; }
     var h = '<div class="card"><span class="today' + (dueAll ? "" : " zero") + '">📅 오늘 복습 ' + dueAll + "개</span>" +
       '<div class="muted">틀린 다음날 → 3일 뒤 → 7일 뒤에 다시 나와요. 세 번 다 맞히면 졸업! 🎓</div>';
@@ -110,7 +104,6 @@
       return '<div class="row' + (often ? " often" : "") + '"><div class="qt">' + esc(title(it)) + '</div><div class="meta"><span>' + esc(it.subject) + "</span><b>" +
         (often ? "🔥 자주 틀려요! " : "") + it.n + "번 틀림</b>" + dueText(it) + "</div></div>";
     }).join("");
-    if (hidden) h += '<div class="muted" style="margin-top:10px">🔒 아직 안 배운 급수일 수 있는 한자 ' + hidden + "개는 잠시 숨겼어요. 수달 공부방을 한 번 열면 다시 확인해요.</div>";
     app.innerHTML = h;
     app.querySelectorAll("[data-sub]").forEach(function (b) { b.onclick = function () { subject = b.dataset.sub; home(); }; });
     app.querySelectorAll("[data-sort]").forEach(function (b) { b.onclick = function () { sort = b.dataset.sort; home(); }; });
