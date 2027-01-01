@@ -93,6 +93,13 @@ check((await page.locator(".today").textContent()).includes("0개") && (await pa
 L = await ls("seola_review");
 check(L[0].st === 1 && L[0].n === 2, "같은 저장소(seola_review)에 단계 반영");
 
+// 주소에 ?who=seolhun 을 붙여도 루트 review.html 은 펭귄 공부방만 보여요
+await go("review.html?who=seolhun");
+check((await page.title()) === "🐧 펭귄 공부방 오답 노트" && (await page.locator("h1").textContent()) === "🐧 펭귄 공부방 오답 노트", "review.html?who=seolhun: 제목은 펭귄 공부방 오답 노트");
+check((await page.locator("#other").count()) === 0 && (await page.locator('a[href*="seolhun"]').count()) === 0, "review.html: 수달 공부방 전환 링크 없음");
+check(!(await page.locator("body").innerText()).includes("수달"), "review.html: 화면에 '수달' 글자 없음");
+check((await page.locator(".row").count()) === 2 && (await page.locator(".row").first().textContent()).includes("번 틀림"), "review.html?who=seolhun: 설아 기록 2개 그대로 보임(수달 아님)");
+
 console.log("[수달 공부방]");
 await page.evaluate(() => localStorage.clear());
 await go("seolhun/");
@@ -111,14 +118,45 @@ await go("seolhun/");
 check((await page.locator("nav.tabs .rvn-tab .rvn-n").textContent()) === "1", "수달 공부방 하단 탭 배지 1개");
 await noOverflow("수달 홈"); await shot("seolhun-home");
 await page.click("nav.tabs .rvn-tab");
-await page.waitForURL(/review\.html\?who=seolhun/);
+await page.waitForURL(/seolhun\/review\.html$/);
 check((await page.locator(".row").count()) === 1 && (await page.locator(".meta").textContent()).includes("한자"), "수달 오답 노트에 한자 표시");
+check((await page.title()) === "🦦 수달 공부방 오답 노트" && (await page.locator("h1").textContent()) === "🦦 수달 공부방 오답 노트", "수달 오답 노트: 제목은 수달 공부방 오답 노트");
+check((await page.locator("#home").getAttribute("href")) === "index.html" && (await page.locator('a[href*="seola"], a[href="review.html"], a[href="../review.html"]').count()) === 0, "수달 오답 노트: 홈은 seolhun/index.html, 펭귄 공부방 링크 없음");
+check(!(await page.locator("body").innerText()).includes("펭귄"), "수달 오답 노트: 화면에 '펭귄' 글자 없음");
+const stRes = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name));
+check((await page.evaluate(() => typeof window.WINTER_VOCAB === "undefined")) && !stRes.some((u) => /winter-vocab-data\.js/.test(u)), "수달 오답 노트: winter-vocab-data.js 를 불러오지 않음");
+await noOverflow("수달 오답 노트"); await shot("seolhun-list");
+await go("seolhun/review.html?who=seola");
+check((await page.title()) === "🦦 수달 공부방 오답 노트" && (await page.locator(".row").count()) === 1, "seolhun/review.html?who=seola: 여전히 수달 공부방만");
 await page.click("#go");
 const k = await page.evaluate(() => { const x = ReviewNote.list("seolhun")[0].raw; return [...document.querySelectorAll(".opt")].findIndex((b) => b.textContent === x.c[x.a]); });
 await page.locator(".opt").nth(k).click();
 await noOverflow("수달 복습"); await shot("seolhun-quiz");
 S = await ls("seolhun_v2");
 check(S.wbox[0].st === 1 && S.wbox[0].due > "2026-01-01", "정답 → 다음 단계");
+
+// 수달 기록이 있어도 루트 review.html(?who=seolhun 포함)에는 보이지 않아요
+await go("review.html?who=seolhun");
+check((await page.locator(".row").count()) === 0 && (await page.locator("body").innerText()).includes("아직 틀린 문제가 없어요"), "review.html?who=seolhun: 수달 기록이 있어도 펭귄 화면엔 안 보임");
+
+console.log("[미니게임 복습]");
+await go("arcade-review.html");
+const setLabels = await page.locator("[data-set]").allInnerTexts();
+check(setLabels.length === 4 && setLabels.every((t) => t.includes("중학 영단어")), "미니게임 복습: 중학 영단어 세트 4개만 보임 " + setLabels.length + "개");
+check(!setLabels.some((t) => /초2|수학|국어/.test(t)), "미니게임 복습: 초2 수학 · 초2 국어 없음");
+const arRes = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name));
+check((await page.evaluate(() => typeof window.SEOLHUN_BANK === "undefined")) && !arRes.some((u) => /seolhun|bank\.js/.test(u)), "미니게임 복습: seolhun/bank.js 를 불러오지 않음");
+// 예전 최고 기록(arcade_best_v1)은 그대로 읽어요 (ma2 키가 섞여 있어도 보존)
+await page.evaluate(() => localStorage.setItem("arcade_best_v1", JSON.stringify({ mid1: { score: 123, combo: 4, at: "2026-12-31T00:00:00Z" }, ma2: { score: 88, combo: 3, at: "2026-12-31T00:00:00Z" } })));
+await go("arcade-review.html");
+check((await page.locator('[data-set="mid1"]').innerText()).includes("최고 123점"), "미니게임 복습: 예전 최고 기록(mid1 123점) 그대로 표시");
+await noOverflow("미니게임 복습"); await shot("arcade-home");
+await page.click('[data-set="mid1"]');
+check((await page.locator(".opt").count()) === 4 && (await page.locator(".ar-q").count()) === 1, "미니게임 복습: 영단어 문제 4지선다 시작");
+await page.click("#quit");
+await page.click('[data-set="midall"]');
+check((await page.locator(".opt").count()) === 4, "미니게임 복습: 모두 섞기 시작");
+check((await page.evaluate(() => JSON.parse(localStorage.arcade_best_v1).ma2.score)) === 88, "미니게임 복습: arcade_best_v1 의 예전 키 그대로");
 
 check(errors.length === 0, "페이지 오류 0개 " + errors.join(" | "));
 await browser.close(); server.close();

@@ -166,6 +166,7 @@
   /* ================= 아래는 기존 화면에 붙는 부분 ================= */
   var doc = g.document;
   if (!doc || !doc.currentScript) return;
+  /* 루트 review.html = 펭귄 공부방 전용. 수달 공부방은 seolhun/review.html 로 따로 가요 */
   var page = new URL("review.html", doc.currentScript.src).href;
 
   /* 펭귄 공부방 문제 화면: 틀릴 때마다 횟수·시각 기록 */
@@ -258,7 +259,7 @@
       var b = doc.createElement("button");
       b.type = "button"; b.className = "rvn-tab";
       b.innerHTML = '<i class="rvn-i" aria-hidden="true">📝</i>오답 노트';
-      b.onclick = function () { g.location.href = page + "?who=seolhun"; };
+      b.onclick = function () { g.location.href = new URL("review.html", g.location.href).href; };
       nav.appendChild(b);
       badge(b, "seolhun");
     };
