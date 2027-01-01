@@ -29,7 +29,7 @@
 #${LAYER_ID} .sn-fl{font-size:var(--sn-sz);filter:drop-shadow(0 0 4px rgba(130,205,255,.95));animation:sn-flake var(--sn-dur) cubic-bezier(.16,.62,.3,1) var(--sn-del) forwards}
 #${LAYER_ID} .sn-sp{font-size:var(--sn-sz);filter:drop-shadow(0 0 5px rgba(255,240,150,.95));animation:sn-sparkle var(--sn-dur) ease-out var(--sn-del) forwards}
 #${LAYER_ID} .sn-gem{font-size:var(--sn-sz);filter:drop-shadow(0 0 6px rgba(140,220,255,.98)) drop-shadow(0 0 16px rgba(70,150,255,.7));animation:sn-gem var(--sn-dur) ease-out var(--sn-del) forwards}
-#${LAYER_ID} .sn-ring{width:18px;height:18px;border-radius:50%;border:3px solid rgba(150,225,255,.95);box-shadow:0 0 14px rgba(120,205,255,.85),inset 0 0 10px rgba(150,225,255,.55);animation:sn-ring var(--sn-dur) ease-out var(--sn-del) forwards}
+#${LAYER_ID} .sn-ring{width:44px;height:44px;background:radial-gradient(circle closest-side,rgba(150,225,255,0) 0 8%,rgba(150,225,255,.12) 20%,rgba(150,225,255,.2) 26%,rgba(150,225,255,0) 27.2%),radial-gradient(circle closest-side,rgba(150,225,255,0) 0 27%,rgba(150,225,255,.95) 27.4% 40%,rgba(150,225,255,0) 41.5%),radial-gradient(circle closest-side,rgba(120,205,255,0) 0 40%,rgba(120,205,255,.55) 41.8%,rgba(120,205,255,.22) 48%,rgba(120,205,255,0) 58%);animation:sn-ring var(--sn-dur) ease-out var(--sn-del) forwards}
 @keyframes sn-flake{
   0%{opacity:0;transform:translate3d(var(--sn-x0),var(--sn-y0),0) translate(-50%,-50%) scale(.3) rotate(0deg)}
   16%{opacity:1}

@@ -45,11 +45,20 @@ const data = files.filter((f) => /^(study-data|study-winter|study-hackers|winter
 const touched = data.filter((f) => old(f) !== now(f));
 check(data.length > 0 && !touched.length, `데이터 파일 ${data.length}개 한 글자도 안 바뀜 ${touched.join(" ")}`);
 // 화면 파일에 문제가 직접 들어 있는 경우(seolhun/index.html 등): review.js 캐시 번호 한 줄 말고는 그대로여야 함
+// (설아 앱 터치 눈송이 PR #14 가 index.html·study.html 에 넣은 seola-snow.js 한 줄만 예외로 정규화해서 비교)
 const rvTag = /<script src="(\.\.\/)?review\.js\?v=\d+"><\/script>/;
+const snowTag = /<script src="seola-snow\.js\?v=\d+"><\/script>\n/;
+const sameExceptScripts = (s) => s.replace(rvTag, "").replace(snowTag, "");
 for (const f of ["index.html", "study.html", "seolhun/index.html"]) {
   const src = f === "seolhun/index.html" ? "../" : "";
   check(now(f).includes(`<script src="${src}review.js?v=2"></script>`), `${f}: review.js?v=2 로 불러옴`);
-  check(now(f).replace(rvTag, "") === old(f).replace(rvTag, ""), `${f}: review.js 캐시 번호 한 줄 외에는 기준과 동일`);
+  check(sameExceptScripts(now(f)) === sameExceptScripts(old(f)), `${f}: review.js 캐시 번호 한 줄 외에는 기준과 동일`);
+}
+for (const f of ["index.html", "study.html"]) {
+  check(now(f).includes('<script src="seola-snow.js?v=1"></script>\n'), `${f}: seola-snow.js?v=1 로 불러옴`);
+}
+for (const f of ["seolhun/index.html", "seolhun/review.html"]) {
+  check(existsSync(f) && !now(f).includes("seola-snow"), `${f}: seola-snow.js 없음`);
 }
 
 console.log("\n[2] JS 구문 (node --check)");
