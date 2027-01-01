@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초등학생 공모전 · 설아의 공부 일과 노트</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root{
+    --bg:#fff8ef;--card:#ffffff;--ink:#2b2a33;--sub:#716b7c;
+    --accent:#f07b3f;--accent-deep:#a94d18;--line:#efe6da;
+    --blue:#e6f5ff;--blue-line:#b9defa;--blue-ink:#245a83;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Gowun Dodum",system-ui,sans-serif;font-size:18px;line-height:1.65;
+    padding-bottom:calc(104px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 14px 34px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .homebtn{
+    display:inline-flex;align-items:center;min-height:42px;padding:4px 12px;
+    background:#fff;border:2px solid #f0bf2a;border-radius:12px;
+    color:#6b4f00;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;
+  }
+  .today{font-size:13.5px;color:var(--sub);white-space:nowrap}
+  .hero{margin-top:14px}
+  .hero h1{
+    font-family:"Jua","Gowun Dodum",sans-serif;font-size:32px;line-height:1.25;
+    margin:4px 0 2px;letter-spacing:-.4px;color:#332b24;
+  }
+  .hero p{margin:4px 0 0;color:var(--sub);font-size:15.5px;line-height:1.55;word-break:keep-all}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat{
+    background:#fff;border:2px solid #f3e1a8;border-radius:18px;padding:10px 13px 11px;
+    box-shadow:0 4px 0 #f3e1a8;
+  }
+  .stat span{display:block;font-size:14px;color:#8b7754;line-height:1.35}
+  .stat b{display:block;font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;font-size:29px;line-height:1.25;color:var(--accent);margin-top:1px}
+  .filters{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+    margin-top:14px;padding:5px;background:#f6ecdc;border:2px solid #efe0c9;border-radius:15px;
+  }
+  .fbtn{
+    appearance:none;border:2px solid transparent;background:transparent;color:#71634f;
+    border-radius:10px;min-height:46px;padding:7px 2px;cursor:pointer;
+    font-family:inherit;font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;
+  }
+  .fbtn .fc{margin-left:1px;font-size:12px;opacity:.75;font-weight:400}
+  .fbtn.active{background:#fff;border-color:#edc88f;color:var(--accent-deep);box-shadow:0 2px 0 #e3c59d}
+  .fbtn:focus-visible,.btoggle:focus-visible,.homebtn:focus-visible,.go:focus-visible{
+    outline:3px solid #f3b06d;outline-offset:2px;
+  }
+  #contestList{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+  .contest-card{
+    background:#fff;border:2px solid #f0dfc8;border-radius:20px;
+    padding:16px 15px 15px;box-shadow:0 4px 0 #f0e1cd;
+  }
+  .contest-card.cat-drawing{border-color:#f6cfb0;box-shadow:0 4px 0 #f6cfb0}
+  .contest-card.cat-report{border-color:#b9defa;box-shadow:0 4px 0 #b9defa}
+  .contest-card.cat-pb{border-color:#bfe6b5;box-shadow:0 4px 0 #bfe6b5}
+  .contest-card.over{background:#fbf8f4;border-color:#ddd2c3;box-shadow:0 4px 0 #e2d9cc}
+  .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .cat{
+    display:inline-block;font-size:13.5px;font-weight:700;line-height:1.4;
+    padding:4px 9px;border-radius:8px;letter-spacing:.2px;
+  }
+  .cat.cat-drawing{background:#fff0e4;color:#a54a17}
+  .cat.cat-report{background:#e6f5ff;color:#245a83}
+  .cat.cat-pb{background:#eaf9e5;color:#2b6c3f}
+  .dd{
+    flex:none;min-width:66px;text-align:center;white-space:nowrap;
+    font-family:"Jua","Gowun Dodum",sans-serif;font-size:20px;line-height:1.15;
+    padding:6px 10px;border-radius:10px;border:2px solid #b9defa;background:#eaf5ff;color:#28608f;
+  }
+  .dd.soon{border-color:#f1d27b;background:#fff3c9;color:#8a6111}
+  .dd.urgent{border-color:#f5b0a4;background:#ffe7e1;color:#b53e2a}
+  .dd.today{border-color:#a9dcbf;background:#e6f6ee;color:#24704b}
+  .dd.over{border-color:#d6cdc0;background:#f0ece6;color:#7e766d}
+  .ctitle{
+    font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;
+    font-size:22px;line-height:1.38;letter-spacing:-.2px;margin:9px 0 0;word-break:keep-all;
+  }
+  .contest-card.over .ctitle{color:#5f5a54}
+  .deadline{margin:5px 0 0;font-size:15px;font-weight:700;color:#7d5c2b;line-height:1.5}
+  .warn{
+    display:flex;gap:7px;align-items:flex-start;margin-top:10px;
+    background:#fff2ef;border:1.5px solid #f6c2b6;color:#983927;
+    border-radius:12px;padding:8px 10px;font-size:15px;font-weight:700;line-height:1.5;
+    word-break:keep-all;
+  }
+  .warn b{flex:none;font-size:13.5px;padding:1px 5px;border-radius:6px;background:#e57a66;color:#fff;margin-top:1px}
+  .meta{display:grid;grid-template-columns:66px 1fr;column-gap:9px;row-gap:7px;margin:11px 0 0}
+  .meta dt{margin:0;color:#8a7d6b;font-size:14.5px;font-weight:700;line-height:1.65}
+  .meta dd{margin:0;font-size:15.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+  .meta dd strong{font-weight:700;color:#3c3027}
+  .meta .email{color:#245a83;font-weight:700}
+  .prep{
+    margin-top:13px;border:2px solid #eee4d6;border-radius:14px;background:#fffdf9;overflow:hidden;
+  }
+  .prep summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:48px;padding:9px 12px;font-weight:700;font-size:15.5px;color:#5d5142;
+    user-select:none;
+  }
+  .prep summary::-webkit-details-marker{display:none}
+  .pright{display:inline-flex;align-items:center;gap:7px;flex:none}
+  .cprog{font-size:13.5px;font-weight:400;color:#8b7d69}
+  .pchev{display:inline-block;font-size:13px;color:#9a8b76;transition:transform .15s ease}
+  .prep[open] .pchev{transform:rotate(180deg)}
+  .clist{border-top:1.5px dashed #eadfce;padding:4px 10px 8px}
+  .citem{
+    display:flex;align-items:flex-start;gap:10px;padding:9px 2px;cursor:pointer;
+    border-bottom:1px solid #f5ede2;font-size:15px;line-height:1.5;
+  }
+  .citem:last-child{border-bottom:0}
+  .citem input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+  .citem.done span{text-decoration:line-through;color:#99919e}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+  .go{
+    flex:1 1 130px;min-height:46px;display:flex;align-items:center;justify-content:center;
+    text-align:center;text-decoration:none;font-weight:700;font-size:15.5px;line-height:1.3;
+    padding:10px 10px;border-radius:13px;background:var(--accent);color:#fff;
+    border:2px solid var(--accent);box-shadow:0 3px 0 #c85d27;
+  }
+  .go.alt{background:#fff;color:var(--accent-deep);border-color:#efb58a;box-shadow:0 3px 0 #efd2bb}
+  .go.blue{background:#e6f5ff;color:#23567d;border-color:#b9defa;box-shadow:0 3px 0 #b9defa}
+  .go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+  .links.wide .go{flex-basis:100%}
+  .tiny{margin:9px 0 0;font-size:13.5px;color:var(--sub);line-height:1.55;word-break:keep-all}
+  .empty{display:none;text-align:center;background:#fff;border:2px dashed #e7d7bf;border-radius:18px;padding:24px 14px;color:var(--sub);font-size:16px}
+
+  .books{
+    background:#fff;border:2px solid var(--blue-line);border-radius:20px;
+    box-shadow:0 4px 0 var(--blue-line);padding:17px 15px 16px;margin-top:24px;scroll-margin-top:12px;
+  }
+  .books h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;font-size:25px;line-height:1.3;margin:0 0 3px;color:#233f55}
+  .bkdesc{margin:0;color:#5f778a;font-size:14.5px;line-height:1.55;word-break:keep-all}
+  .bsearch{margin-top:13px}
+  .bsearch label{display:block;font-size:13.5px;font-weight:700;color:#4c6c84;margin-bottom:5px}
+  .bsearch input{
+    width:100%;min-height:48px;padding:10px 12px;border:2px solid #d5e5f2;border-radius:12px;
+    background:#fbfdff;color:var(--ink);font-family:inherit;font-size:16px;outline:none;
+  }
+  .bsearch input:focus{border-color:#6fb5e8;box-shadow:0 0 0 3px #dcefff}
+  .bsearch input::placeholder{color:#9892a1}
+  .brow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+  .bcount{font-size:13.5px;color:#58738b}
+  .btoggle{
+    width:100%;min-height:48px;margin:0;padding:10px 12px;cursor:pointer;
+    background:#e6f5ff;color:#23567d;border:2px solid #b9defa;border-radius:12px;
+    font-family:inherit;font-size:16.5px;font-weight:700;
+  }
+  .btoggle:active{transform:translateY(1px)}
+  .blist{margin-top:12px;border-top:2px solid #edf4fa;padding-top:5px}
+  .book{display:flex;align-items:flex-start;gap:10px;padding:10px 2px;border-bottom:1px solid #eaf1f7}
+  .book:last-child{border-bottom:0}
+  .bnum{
+    flex:none;width:31px;height:31px;display:flex;align-items:center;justify-content:center;
+    background:#eaf4ff;color:#2c63a8;border-radius:8px;font-family:"Jua","Gowun Dodum",sans-serif;
+    font-size:16px;line-height:1;margin-top:1px;
+  }
+  .btxt{min-width:0}
+  .btxt .bt{display:block;font-size:16.5px;font-weight:700;line-height:1.45;word-break:keep-all}
+  .btxt small{display:block;font-size:13.5px;color:#7f7787;line-height:1.45;margin-top:1px}
+  .bempty{padding:22px 8px;text-align:center;color:var(--sub);font-size:15.5px}
+  .booknote{margin:12px 0 0;padding:9px 11px;background:#f1f8fe;border-radius:11px;color:#4c6c84;font-size:13.5px;line-height:1.55;word-break:keep-all}
+  .booknote a{color:#23567d;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:3px solid #ffe0a0;max-width:600px;margin:0 auto}
+  #tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;border-radius:22px;border:3px solid transparent;text-decoration:none;color:#6b6575;font-size:16px;line-height:1.25}
+  #tabs a.on{background:#ffecb8;border-color:#ffd27a;box-shadow:0 4px 0 #f0c06a;color:#7a4a0c}
+  .ico{display:inline-block;flex:none}.ico svg{display:block;width:100%;height:100%}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="homebtn" href="index.html#home">← 설아 홈</a>
+    <span class="today" id="todayLabel"></span>
+  </div>
+
+  <header class="hero">
+    <h1>🏆 초등학생 공모전</h1>
+    <p>설아·설훈이 바로 준비할 수 있는 무료 공모전 6개를 모았어요. 마감일을 확인하고 차근차근 준비해 봐요!</p>
+  </header>
+
+  <div class="stats" aria-label="공모전 현황">
+    <div class="stat"><span>지금 도전 가능</span><b id="openCount">–</b></div>
+    <div class="stat"><span>가장 급한 마감</span><b id="nextDeadline">–</b></div>
+  </div>
+
+  <div class="filters" id="filters" role="group" aria-label="분야별 공모전 보기">
+    <button class="fbtn active" type="button" data-filter="all" aria-pressed="true">전체<span class="fc">6</span></button>
+    <button class="fbtn" type="button" data-filter="drawing" aria-pressed="false">그림<span class="fc">4</span></button>
+    <button class="fbtn" type="button" data-filter="report" aria-pressed="false">독후감<span class="fc">1</span></button>
+    <button class="fbtn" type="button" data-filter="book" aria-pressed="false">그림책<span class="fc">1</span></button>
+  </div>
+
+  <main id="contestList" aria-live="polite"></main>
+  <div class="empty" id="emptyFilter">이 분야의 공모전이 없어요.</div>
+
+  <section class="books" id="books" aria-labelledby="booksTitle">
+    <h2 id="booksTitle">📚 독후감 추천도서 25권</h2>
+    <p class="bkdesc">숲속동화문학회 제15회 전국어린이독후감 쓰기 대회 · 25권 중 1권을 골라 읽고 써요.</p>
+    <div class="bsearch">
+      <label for="bookSearch">책 찾아보기</label>
+      <input id="bookSearch" type="search" autocomplete="off" placeholder="제목, 작가, 출판사로 검색">
+    </div>
+    <div class="brow"><span class="bcount" id="bookCount">25권</span></div>
+    <button class="btoggle" type="button" id="bookToggle" aria-expanded="false" aria-controls="bookList">25권 펼쳐 보기 ▼</button>
+    <div class="blist" id="bookList" hidden></div>
+    <p class="booknote">책을 꼭 사지 않아도 돼요! 학교나 공공도서관에서 빌려 읽어도 됩니다. 대상 도서·양식은 <a href="https://book.cap89.com/" target="_blank" rel="noopener noreferrer">대회 공식 홈페이지</a>에서 한 번 더 확인해요.</p>
+  </section>
+
+  <p class="tiny">※ 마감일·규격·시상은 바뀔 수 있어요. 접수 전에 꼭 공식 페이지에서 확인하고, AI 사용이 금지된 대회에서는 아이가 직접 생각하고 써요.</p>
+</div>
+
+<nav id="tabs" aria-label="메뉴">
+  <a href="index.html#home" data-t="home"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M6 24L24 8l18 16z" fill="#ff8f8f" stroke="#e86a6a" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="23" width="26" height="18" rx="3" fill="#fff3d6" stroke="#f0c06a" stroke-width="2"/><rect x="20" y="29" width="8" height="12" rx="2" fill="#ffb35c"/><circle cx="36" cy="14" r="3" fill="#ffd23f"/></svg></span><span>홈</span></a>
+  <a href="index.html#study" data-t="study"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M24 12C19 8 11 8 6 10v26c5-2 13-2 18 2 5-4 13-4 18-2V10c-5-2-13-2-18 2z" fill="#e6f5ff" stroke="#6fb5e8" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 12v26" stroke="#6fb5e8" stroke-width="2.5"/><path d="M11 17h8M11 23h8M29 17h8M29 23h8" stroke="#9fd0f2" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>공부</span></a>
+  <a href="index.html#plan" data-t="plan"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><rect x="7" y="9" width="34" height="32" rx="6" fill="#fff" stroke="#b79cf0" stroke-width="2.5"/><path d="M7 19h34V15a6 6 0 0 0-6-6H13a6 6 0 0 0-6 6z" fill="#c9b6f7" stroke="#b79cf0" stroke-width="2.5"/><path d="M16 5v8M32 5v8" stroke="#8d6ee0" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="28" r="2.6" fill="#ff8f8f"/><circle cx="24" cy="28" r="2.6" fill="#ffd23f"/><circle cx="32" cy="28" r="2.6" fill="#7fc8ff"/><circle cx="16" cy="35" r="2.6" fill="#8fd694"/><circle cx="24" cy="35" r="2.6" fill="#ffb35c"/></svg></span><span>일정</span></a>
+  <a href="index.html#reward" data-t="reward"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M38 24L46 14V34Z" fill="#ffb35c"/><ellipse cx="22" cy="24" rx="20" ry="13" fill="#ffc77a" stroke="#f0a040" stroke-width="2"/><circle cx="10" cy="21" r="2.6" fill="#2c3a4f"/><path d="M21 13q7 11 0 22" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/><path d="M36 6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L36 14l-3.3 2 .8-3.7-2.8-2.5 3.7-.4z" fill="#ffd23f" stroke="#f2b705" stroke-width="1"/></svg></span><span>보상</span></a>
+  <a class="on" href="contest.html" data-t="contest" aria-current="page"><span class="ico" style="width:32px;height:32px"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M14 9h20v10a10 10 0 0 1-20 0z" fill="#ffe27a" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 12H8v4a7 7 0 0 0 7 7M34 12h6v4a7 7 0 0 1-7 7" fill="none" stroke="#e0a800" stroke-width="2.5"/><path d="M24 29v7M17 41h14" stroke="#b07d00" stroke-width="3" stroke-linecap="round"/><path d="M24 16l1.7 3.5 3.8.5-2.8 2.7.7 3.8L24 24.7 20.6 26.5l.7-3.8-2.8-2.7 3.8-.5z" fill="#ff8f8f"/></svg></span><span>공모전</span></a>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var CHECK_KEY = "seola_contest_checks_v1";
+  var WEEK = ["일","월","화","수","목","금","토"];
+
+  var CONTESTS = [
+    {
+      id: "toyota", cat: "drawing", catLabel: "그림", emoji: "🚗",
+      title: "제20회 토요타 드림 카 아트 콘테스트",
+      deadline: "2027-01-13", deadlineText: "2027년 1월 13일 (수)",
+      rows: [
+        ["대상", "만 15세 이하"],
+        ["주제", "<strong>YOUR DREAM CAR</strong> — 내가 꿈꾸는 자동차"],
+        ["규격", "550×400mm 이하 (A3 권장, A4 허용, 두께 5mm 미만) 또는 CG 300dpi·1~5MB"],
+        ["접수", "신청·동의서를 손으로 쓴 뒤 작품과 함께 스캔·촬영 → 구글폼 또는 우편"],
+        ["시상", "국내 금상 3명(200만 원 상품권) · 은상 3명(150만 원) · 동상 3명(100만 원) · 입선 21명"]
+      ],
+      warn: "AI 아이디어 금지",
+      links: [
+        {label: "공식 안내 ↗", url: "https://www.toyota.co.kr/dcacgallery/", style: ""},
+        {label: "신청서·동의서 ↗", url: "https://drive.google.com/drive/folders/1zKRzLMOo7zdLu0KYr_FzwXtn_dI8qnzF", style: "alt"}
+      ],
+      checks: ["신청·동의서 손으로 쓰기", "A3 도화지에 ‘YOUR DREAM CAR’ 그리기", "작품 앞면을 스캔하거나 밝게 촬영하기", "신청서·작품을 구글폼 또는 우편으로 접수하기"]
+    },
+    {
+      id: "hyundai", cat: "drawing", catLabel: "그림", emoji: "🎨",
+      title: "제11회 현대키즈모터쇼",
+      deadline: "2027-02-21", deadlineText: "2027년 2월 21일 (일) 23:59",
+      rows: [
+        ["대상", "초등 저학년(1~3학년) · 고학년(4~6학년)"],
+        ["주제", "<strong>자동차에 특별한 능력이 생긴다면?</strong> (배경 포함)"],
+        ["규격", "<strong>반드시 8절 도화지</strong> (도구 자유, 1인 수량 제한 없음)"],
+        ["접수", "앞·뒷면(제목·이름·연락처) 모두 스캔·촬영 후 온라인 접수 · 원본 보관 필수"],
+        ["시상·본선", "저·고각 100명 → 2027년 5월 오프라인 본선 / 총 300명 수상 + 전원 온라인 인증서"]
+      ],
+      warn: "8절 도화지로 그려요 · 원본 꼭 보관!",
+      links: [
+        {label: "대회 안내 ↗", url: "https://kidsmotorshow.com/about/", style: ""},
+        {label: "작품 접수 ↗", url: "https://kidsmotorshow.com/register/", style: "alt"}
+      ],
+      checks: ["8절 도화지 준비하기", "‘자동차의 특별한 능력’ 생각하며 그림 그리기", "앞면과 뒷면(제목·이름·연락처) 모두 촬영하기", "온라인으로 작품 접수하기", "그린 원본을 안전하게 보관하기"]
+    },
+    {
+      id: "bookreport", cat: "report", catLabel: "독후감", emoji: "📖",
+      title: "제15회 전국어린이독후감 쓰기 대회",
+      deadline: "2027-01-20", deadlineText: "2027년 1월 20일 (수) 16:00",
+      rows: [
+        ["대상", "전국 초등학생 (저·고학년 분리 시상)"],
+        ["분량·양식", "홈페이지 양식 · 바탕체 12pt · 줄간격 160 · A4 2매 이내"],
+        ["파일명", "<strong>학년_지역_학교명_학생명_도서명.hwp</strong><br>예) 5학년_서울_경기초_김경북_꿈의공책.hwp"],
+        ["도서", "추천도서 25권 중 1권 — 아래 ‘독후감 추천도서 25권’에서 골라요"],
+        ["시상", "대상 1명(5만 원) · 최우수 저·고 각 1명(4만 원) · 우수 각 2명(3만 원) · 가작 각 2명(2만 원) · 장려 각 3명(1만 원) · 입상 각 10명"],
+        ["발표", "2027년 2월 4일 16:00"]
+      ],
+      warn: "AI 작성 금지 · 다른 공모전 수상작·표절 금지",
+      note: "초등학생은 보호자가 온라인 접수 화면에서 정보를 입력하고 동의해요.",
+      links: [
+        {label: "접수·양식 ↗", url: "https://book.cap89.com/", style: ""},
+        {label: "공식 공고 ↗", url: "https://cafe.daum.net/chorokiya/eB5/510", style: "alt"}
+      ],
+      bookLink: true,
+      checks: ["추천도서 25권 중 1권 고르고 읽기", "홈페이지에서 출품 양식 내려받기", "바탕체 12pt · 줄간격 160 · A4 2매 이내 확인하기", "파일명 규칙대로 저장하기", "보호자와 함께 온라인 접수하기"]
+    },
+    {
+      id: "pocheon", cat: "drawing", catLabel: "그림", emoji: "❄️",
+      title: "제1회 포천백운계곡 동장군축제 전국어린이 그림대회",
+      deadline: "2027-01-15", deadlineText: "2027년 1월 15일 (금)",
+      rows: [
+        ["대상", "유치·초등"],
+        ["주제", "겨울 · 동장군 · 행복한 가족 · 친구 (기타 자유 주제)"],
+        ["접수", "완성한 그림을 촬영해 이메일로 제출<br><span class=\"email\">1577-1056@hanmail.net</span>"],
+        ["제출", "참가자 이름·학교명·학년/반·연락처, 작품 제목과 간단한 작품 설명 적기"],
+        ["시상", "대상 태블릿PC · 총 69명 시상"]
+      ],
+      warn: "일부 공고에 마감 1/9 표기 — 공식 홈페이지에서 꼭 확인!",
+      note: "그림 사진과 함께 이름·학교·학년·연락처·작품 설명을 적어 보내요.",
+      links: [
+        {label: "축제 공식 홈페이지 ↗", url: "https://www.dongjangkun.com/", style: ""},
+        {label: "이메일로 접수", url: "mailto:1577-1056@hanmail.net", style: "alt"}
+      ],
+      checks: ["공식 홈페이지에서 마감일(1/15·1/9)과 요강 확인하기", "겨울·동장군·가족·친구 주제로 그림 그리기", "작품 전체가 선명하게 보이도록 촬영하기", "이름·학교·학년/반·연락처·작품 설명 적기", "이메일로 접수하기"]
+    },
+    {
+      id: "picturebook", cat: "book", catLabel: "그림책", emoji: "📚",
+      title: "어린이가 펴낸 그림책 월간 공모전",
+      deadline: "2026-12-31", deadlineText: "2026년 12월 31일 (목) · 매월 말일",
+      rows: [
+        ["대상", "유치·초등"],
+        ["분야", "아이가 직접 만든 그림책"],
+        ["접수", "이메일 접수 — 자세한 주소와 양식은 공식 홈페이지에서 확인"],
+        ["혜택", "선정 시 <strong>실제 출간 + 50부 선인세</strong>"]
+      ],
+      warn: "AI 금지 — 아이가 직접 쓴 이야기와 그림으로!",
+      note: "매월 말일 마감이에요. 이번 달은 12월 31일!",
+      links: [
+        {label: "공식 홈페이지 ↗", url: "https://www.sisihan.com/", style: ""}
+      ],
+      checks: ["아이가 쓴 이야기와 그림인지 확인하기", "그림책 원고 만들기", "공식 홈페이지에서 접수 방법 확인하기", "이메일로 접수하기"]
+    },
+    {
+      id: "kickboard", cat: "drawing", catLabel: "그림", emoji: "🛴",
+      title: "제2회 어린이 킥보드&자전거 안전 그림 그리기 대회",
+      deadline: "2026-12-31", deadlineText: "2026년 12월 31일 (목)",
+      rows: [
+        ["대상", "유아·초등 저학년 / 고학년"],
+        ["주제", "어린이 킥보드&자전거 안전"],
+        ["규격", "8절지 (약 393×272mm)"],
+        ["접수", "온라인 접수 · 수상자에 한해 작품 원본 제출"],
+        ["발표·전시", "2027년 2월 3일 발표 · 3월 13일~22일 북서울꿈의숲 상상톡톡미술관 전시"]
+      ],
+      warn: "세부 요강은 주최 측 공고에서 한 번 더 확인!",
+      note: "주최 측 공고의 세부 요강(규격·일정)을 꼭 확인해요.",
+      links: [
+        {label: "공식 공고 ↗", url: "https://www.microscooters.co.kr/event/read.html?no=73520&board_no=2", style: ""},
+        {label: "온라인 접수 ↗", url: "https://forms.gle/ndbem7gENxMNWrJYA", style: "alt"}
+      ],
+      checks: ["공식 공고에서 세부 요강 확인하기", "8절지 도화지 준비하기", "킥보드·자전거 안전을 주제로 그림 그리기", "작품 전체를 촬영하기", "온라인 접수하고 원본 보관하기"]
+    }
+  ];
+
+  var BOOKS = [
+    {n:1, t:"34번째 민족대표 프랭크 스코필드", a:"박서영", p:"고래책빵"},
+    {n:2, t:"고민이 사르르 죽", a:"김하영", p:"웅진주니어"},
+    {n:3, t:"긴 한나절", a:"고현숙 외 11명", p:"도담소리"},
+    {n:4, t:"껌딱지 친구", a:"황혜진", p:"고래책빵"},
+    {n:5, t:"꼬복바위의 비밀", a:"안선희", p:"고래책빵"},
+    {n:6, t:"꽁이 구출 작전", a:"박정미", p:"고래책빵"},
+    {n:7, t:"꿈의 공책", a:"박선영", p:"도담소리"},
+    {n:8, t:"달섬 소년", a:"이우", p:"고래책빵"},
+    {n:9, t:"독도강치대왕을 아시나요?", a:"함영연", p:"별빛서재"},
+    {n:10, t:"돌로 만든 배", a:"김정배", p:"봄봄출판사"},
+    {n:11, t:"동우와 트라이앵글", a:"이희갑", p:"삼성당"},
+    {n:12, t:"마녀 우체국", a:"김정숙", p:"한그루"},
+    {n:13, t:"명찰 아저씨, 최고야", a:"신소담", p:"가문비어린이"},
+    {n:14, t:"목판에 새긴 꿈, 대동여지도", a:"도건영", p:"개암나무"},
+    {n:15, t:"복을 그리는 아이", a:"한현정", p:"시공주니어"},
+    {n:16, t:"비행소년 슈퍼맨", a:"김춘남", p:"초록달팽이"},
+    {n:17, t:"사랑별에서 온 아이", a:"이정순", p:"글라이더"},
+    {n:18, t:"신이 된 사람들", a:"김란", p:"한그루"},
+    {n:19, t:"열 살 내 인생", a:"이옥선", p:"바나나BOOK"},
+    {n:20, t:"인생 팥죽", a:"조현미", p:"잇츠북어린이"},
+    {n:21, t:"제비 똥받이 사건", a:"고현숙", p:"도담소리"},
+    {n:22, t:"천년의 휴가", a:"송재찬", p:"이오앤북스"},
+    {n:23, t:"콩콩이를 잠재운 도깨비 친구들", a:"배정순", p:"고래책빵"},
+    {n:24, t:"할아버지 집에 용이 살아요", a:"김정희", p:"한그루"},
+    {n:25, t:"허물 벗는 나비", a:"김정련", p:"한그루"}
+  ];
+
+  var state = {filter:"all", booksOpen:false, query:""};
+  var checks = loadChecks();
+
+  function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function parseDate(s){ var p=s.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  var TODAY = startOfDay(new Date());
+  function daysLeft(s){ return Math.round((parseDate(s) - TODAY) / 86400000); }
+
+  function dday(deadline){
+    var n = daysLeft(deadline);
+    if(n < 0) return {text:"마감", cls:"over", n:n};
+    if(n === 0) return {text:"D-DAY", cls:"today", n:n};
+    if(n <= 7) return {text:"D-" + n, cls:"urgent", n:n};
+    if(n <= 14) return {text:"D-" + n, cls:"soon", n:n};
+    return {text:"D-" + n, cls:"far", n:n};
+  }
+
+  function loadChecks(){
+    try{
+      var raw = localStorage.getItem(CHECK_KEY);
+      var v = raw ? JSON.parse(raw) : {};
+      return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+    }catch(e){ return {}; }
+  }
+  function saveChecks(){
+    try{ localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); }catch(e){}
+  }
+  function checkedCount(c){
+    var arr = checks[c.id] || [];
+    var n = 0;
+    for(var i=0;i<c.checks.length;i++){ if(arr[i]) n++; }
+    return n;
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  var CAT_CLASS = {drawing:"cat-drawing", report:"cat-report", book:"cat-pb"};
+
+  function cardHTML(c){
+    var dd = dday(c.deadline);
+    var over = dd.n < 0;
+    var rows = c.rows.map(function(r){
+      return "<dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd>";
+    }).join("");
+    var links = c.links.map(function(l){
+      return '<a class="go ' + l.style + '" href="' + esc(l.url) + '"' +
+        (l.url.indexOf("mailto:") === 0 ? '' : ' target="_blank" rel="noopener noreferrer"') + ">" + esc(l.label) + "</a>";
+    }).join("");
+    if(c.bookLink){
+      links += '<button class="go blue" type="button" data-book-open>추천도서 25권 보기</button>';
+    }
+    var items = c.checks.map(function(txt, i){
+      var on = !!(checks[c.id] && checks[c.id][i]);
+      var cid = "ck-" + c.id + "-" + i;
+      return '<label class="citem' + (on ? " done" : "") + '" for="' + cid + '">' +
+        '<input id="' + cid + '" type="checkbox" data-ck="' + c.id + '" data-i="' + i + '"' + (on ? " checked" : "") + ">" +
+        "<span>" + esc(txt) + "</span></label>";
+    }).join("");
+
+    return '<article class="contest-card ' + CAT_CLASS[c.cat] + (over ? " over" : "") + '" data-cat="' + c.cat + '" data-id="' + c.id + '">' +
+      '<div class="ctop"><span class="cat ' + CAT_CLASS[c.cat] + '">' + c.catLabel + "</span>" +
+      '<span class="dd ' + dd.cls + '" aria-label="' + (over ? "마감" : dd.text + " 남음") + '">' + dd.text + "</span></div>" +
+      '<h2 class="ctitle">' + c.emoji + " " + esc(c.title) + "</h2>" +
+      '<p class="deadline">⏰ ' + esc(c.deadlineText) + " 마감</p>" +
+      (c.warn ? '<div class="warn"><b>주의</b><span>' + esc(c.warn) + "</span></div>" : "") +
+      '<dl class="meta">' + rows + "</dl>" +
+      (c.note ? '<p class="tiny">' + esc(c.note) + "</p>" : "") +
+      '<details class="prep"><summary><span>✔ 준비 체크리스트</span>' +
+      '<span class="pright"><span class="cprog">' + checkedCount(c) + "/" + c.checks.length + '</span><span class="pchev" aria-hidden="true">▼</span></span></summary>' +
+      '<div class="clist">' + items + "</div></details>" +
+      '<div class="links">' + links + "</div>" +
+      "</article>";
+  }
+
+  function sortContests(list){
+    return list.slice().sort(function(a,b){
+      var da = daysLeft(a.deadline), db = daysLeft(b.deadline);
+      var oa = da < 0, ob = db < 0;
+      if(oa !== ob) return oa ? 1 : -1;
+      return oa ? (db - da) : (da - db);
+    });
+  }
+
+  function renderList(){
+    var list = CONTESTS.filter(function(c){
+      return state.filter === "all" || c.cat === state.filter;
+    });
+    var sorted = sortContests(list);
+    var box = document.getElementById("contestList");
+    box.innerHTML = sorted.map(cardHTML).join("");
+    document.getElementById("emptyFilter").style.display = sorted.length ? "none" : "block";
+  }
+
+  function renderStats(){
+    var active = CONTESTS.filter(function(c){ return daysLeft(c.deadline) >= 0; });
+    document.getElementById("openCount").textContent = active.length + "개";
+    if(active.length){
+      var next = sortContests(active)[0];
+      var dd = dday(next.deadline);
+      document.getElementById("nextDeadline").textContent = dd.text;
+    }else{
+      document.getElementById("nextDeadline").textContent = "없음";
+    }
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/\s+/g, ""); }
+  function renderBooks(){
+    var q = norm(state.query);
+    var filtered = BOOKS.filter(function(b){
+      if(!q) return true;
+      return norm(b.n + " " + b.t + " " + b.a + " " + b.p).indexOf(q) !== -1;
+    });
+    document.getElementById("bookCount").textContent = q
+      ? (BOOKS.length + "권 중 " + filtered.length + "권 찾음")
+      : BOOKS.length + "권";
+    var html = filtered.map(function(b){
+      return '<div class="book"><span class="bnum" aria-hidden="true">' + b.n + "</span>" +
+        '<div class="btxt"><span class="bt">' + esc(b.t) + "</span>" +
+        "<small>" + esc(b.a) + " · " + esc(b.p) + "</small></div></div>";
+    }).join("");
+    document.getElementById("bookList").innerHTML = html ||
+      '<div class="bempty">찾는 책이 없어요. 다른 낱말로 검색해 봐요.</div>';
+  }
+
+  function setBooksOpen(open){
+    state.booksOpen = !!open;
+    var list = document.getElementById("bookList");
+    var btn = document.getElementById("bookToggle");
+    list.hidden = !state.booksOpen;
+    btn.setAttribute("aria-expanded", state.booksOpen ? "true" : "false");
+    btn.textContent = state.booksOpen
+      ? "추천도서 25권 접기 ▲"
+      : "25권 펼쳐 보기 ▼";
+  }
+
+  function openBooksAndScroll(){
+    setBooksOpen(true);
+    var sec = document.getElementById("books");
+    if(sec && sec.scrollIntoView) sec.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function init(){
+    var now = new Date();
+    document.getElementById("todayLabel").textContent =
+      "오늘 " + (now.getMonth()+1) + "월 " + now.getDate() + "일 (" + WEEK[now.getDay()] + ")";
+
+    renderStats();
+    renderList();
+    renderBooks();
+    setBooksOpen(false);
+
+    document.getElementById("filters").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest(".fbtn") : null;
+      if(!btn) return;
+      state.filter = btn.dataset.filter || "all";
+      var all = this.querySelectorAll(".fbtn");
+      for(var i=0;i<all.length;i++){
+        var on = all[i] === btn;
+        all[i].classList.toggle("active", on);
+        all[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      renderList();
+    });
+
+    document.getElementById("contestList").addEventListener("change", function(e){
+      var input = e.target;
+      if(!input || !input.dataset || !input.dataset.ck) return;
+      var id = input.dataset.ck;
+      var idx = Number(input.dataset.i);
+      if(!checks[id]) checks[id] = [];
+      checks[id][idx] = input.checked;
+      saveChecks();
+      var label = input.closest(".citem");
+      if(label) label.classList.toggle("done", input.checked);
+      var card = input.closest(".contest-card");
+      if(card){
+        var c = CONTESTS.filter(function(x){ return x.id === id; })[0];
+        var prog = card.querySelector(".cprog");
+        if(c && prog) prog.textContent = checkedCount(c) + "/" + c.checks.length;
+      }
+    });
+
+    document.getElementById("contestList").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("[data-book-open]") : null;
+      if(btn) openBooksAndScroll();
+    });
+
+    var search = document.getElementById("bookSearch");
+    search.addEventListener("input", function(){
+      state.query = search.value || "";
+      if(state.query && !state.booksOpen) setBooksOpen(true);
+      renderBooks();
+    });
+
+    document.getElementById("bookToggle").addEventListener("click", function(){
+      setBooksOpen(!state.booksOpen);
+    });
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>
